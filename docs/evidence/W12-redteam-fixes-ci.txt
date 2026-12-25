@@ -1,0 +1,8 @@
+# full ci after the W12 fixes for the W8 findings (2026-12-22 13:26 PKT): bin/dlock docker compose --profile tools run --rm ci
+== brakeman (static security analysis; any warning fails the build)
+No warnings found
+== bundler-audit (offline here: the ci container has no internet; bin/security-scan updates the advisory DB)
+skipped: no advisory DB in this container
+== tests
+452 runs, 6393 assertions, 0 failures, 0 errors, 0 skips
+rc=0

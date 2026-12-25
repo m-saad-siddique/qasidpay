@@ -1,0 +1,58 @@
+<% nodes = Array(@health && @health["nodes"]) %>
+<div class="cx <%= 'cx-public' unless authenticated? %>"
+     <% if @ops %>data-controller="chain-trim"<% else %>data-controller="chain-poll chain-trim" data-chain-poll-url-value="<%= chain_live_path %>"<% end %>>
+  <% if @ops %><%= turbo_stream_from "qasidchain" %><% end %>
+  <div id="chain-cursor" hidden data-after="<%= @blocks.first&.number.to_i %>" data-tx-after="<%= @txs.first&.id.to_i %>"></div>
+
+  <section class="cx-hero">
+    <div>
+      <div class="cx-eyebrow"><span class="cx-live"></span> Live · <%= @ops ? "ops view (amounts visible)" : "public read-only view" %></div>
+      <h2 class="cx-title">QasidChain</h2>
+      <p class="cx-lead">A separate, permissioned blockchain that every ledger block is anchored to and every merchant settlement is receipted on.
+        Four independent validators must agree (QBFT) before a block exists — and once it exists it is <b>final</b>: no confirmations, no reorgs.</p>
+      <div class="cx-pills">
+        <span class="cx-pill">Hyperledger Besu</span><span class="cx-pill">QBFT · BFT f=1 of 4</span>
+        <span class="cx-pill">1 s blocks</span><span class="cx-pill">zero gas · permissioned</span><span class="cx-pill">chain id <%= Chain.chain_id %></span>
+      </div>
+    </div>
+    <%= render "chain/headline", stats: @stats, health: @health %>
+  </section>
+
+  <%= render "chain/stats", stats: @stats, health: @health %>
+
+  <div class="grid g-main mt">
+    <div class="stack">
+      <div class="card">
+        <div class="row between"><h2>Latest blocks</h2><span class="small muted">new blocks slide in as validators finalize them</span></div>
+        <div id="chain-blocks" class="cb-strip" data-chain-trim-target="list" data-keep="14">
+          <% @blocks.each do |b| %><%= render "chain/block", block: b, nodes: %><% end %>
+        </div>
+        <% if @blocks.empty? %><div class="empty">Waiting for the first block…</div><% end %>
+      </div>
+      <div class="card">
+        <div class="row between"><h2>Transactions</h2><span class="small muted">anchors of sealed ledger blocks · settlement receipts</span></div>
+        <table class="cx-table">
+          <thead><tr><th>Type</th><th>Tx hash</th><th>Block</th><th>Status</th><th class="r">Send → final</th></tr></thead>
+          <tbody id="chain-txs" data-chain-trim-target="list" data-keep="15">
+            <% @txs.each do |t| %><%= render "chain/tx_row", tx: t %><% end %>
+          </tbody>
+        </table>
+        <% if @txs.empty? %><div class="empty">No transactions yet.</div><% end %>
+      </div>
+    </div>
+    <div class="stack">
+      <%= render "chain/validators", health: @health %>
+      <%= render "chain/finality", stats: @stats %>
+      <div class="card">
+        <h2>Smart contracts</h2>
+        <% @contracts.each do |c| %>
+          <div class="cx-contract"><b><%= c.name %></b><span class="hash"><%= c.address %></span>
+            <span class="small muted">deployed in block <%= c.block_number ? link_to("##{c.block_number}", chain_block_path(c.block_number)) : "—" %></span></div>
+        <% end %>
+        <% if @contracts.empty? %><div class="small muted">Not deployed yet — the relayer deploys them on first start.</div><% end %>
+        <p class="hint mt">Only the QasidPay operator key may write (role check in the contract + account allowlist on every node).</p>
+      </div>
+      <% if @ops %><%= render "ops/chain/audit", audit: @audit %><% end %>
+    </div>
+  </div>
+</div>

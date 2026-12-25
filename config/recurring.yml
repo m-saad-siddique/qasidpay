@@ -1,0 +1,74 @@
+# Solid Queue recurring tasks (cron-like, stored in Postgres; no Redis/Sidekiq needed)
+production: &recurring
+  seal_ledger:
+    class: LedgerSealJob
+    queue: ledger
+    schedule: every 5 seconds
+  outbox:                 # W3: webhook fan-out + live notifications, swept in batches (OutboxJob loops ~5 s)
+    class: OutboxJob
+    queue: webhooks
+    schedule: every 5 seconds
+  balance_checkpoints:    # W3: hot-account balances = checkpoint + tail (see BalanceCheckpoint)
+    class: BalanceCheckpointJob
+    queue: ledger
+    schedule: every 5 seconds
+  idempotency_cleanup:    # W3: finished keys are replayable for 24 h (Stripe's window), then deleted in batches
+    command: "IdempotencyKey.where(status: 'finished').where('created_at < ?', 24.hours.ago).in_batches(of: 5000).delete_all"
+    queue: maintenance
+    schedule: every hour at minute 7
+  chain_sweep:            # QasidChain safety net (the chain-relayer normally does this in ms)
+    class: ChainSweepJob
+    queue: ledger
+    schedule: every 30 seconds
+  poll_bank:
+    class: BankStatusPollJob
+    schedule: every 30 seconds
+  settle_live:
+    class: SettlementJob
+    args: ["live"]
+    schedule: every day at 23:30
+  settle_test:
+    class: SettlementJob
+    args: ["test"]
+    schedule: every day at 23:35
+  bank_inbox_retry:       # W1: re-apply stored-but-unprocessed bank callbacks
+    class: InboundWebhookRetryJob
+    schedule: every 30 seconds
+  settlement_watchdog:    # W1: heal or alert settlement batches stuck in "paying"
+    class: SettlementWatchdogJob
+    schedule: every 5 minutes
+  csp_report_cleanup:     # W1: keep CSP reports 30 days
+    command: "CspReport.where('created_at < ?', CspReport::RETENTION.ago).in_batches.delete_all"
+    schedule: every day at 03:10
+  reconcile:
+    class: ReconciliationJob
+    schedule: every hour
+  # ---- W4 (FinancialOpsJob tasks) ----
+  w4_capture_expiry:      { class: FinancialOpsJob, args: ["capture_expiry"],    schedule: every 10 minutes }
+  w4_card_hold_expiry:    { class: FinancialOpsJob, args: ["card_hold_expiry"],  schedule: every 10 minutes }
+  w4_subscriptions:       { class: FinancialOpsJob, args: ["subscriptions"],     schedule: every 5 minutes }
+  w4_invoice_reminders:   { class: FinancialOpsJob, args: ["invoice_reminders"], schedule: every day at 09:00 }
+  w4_standing_orders:     { class: FinancialOpsJob, args: ["standing_orders"],   schedule: every day at 06:00 }
+  w4_dispute_deadlines:   { class: FinancialOpsJob, args: ["dispute_deadlines"], schedule: every hour at minute 20 }
+  w4_merchant_risk:       { class: FinancialOpsJob, args: ["merchant_risk"],     schedule: every day at 02:30 }
+  w6_pii_shred:           { class: FinancialOpsJob, args: ["pii_shred"],         schedule: every day at 04:10 }
+  w6_session_reaper:      { class: FinancialOpsJob, args: ["session_reaper"],    schedule: every minute }
+  w4_reserve_rebalance:   { class: FinancialOpsJob, args: ["reserve_rebalance"], schedule: every day at 23:15 }
+  w8_sanctions_rescreen:  { class: FinancialOpsJob, args: ["sanctions_rescreen"], schedule: every hour at minute 41 }   # no-op unless the list version changed
+  w8_flow_anomaly:        { class: FinancialOpsJob, args: ["flow_anomaly"],      schedule: every 30 seconds }   # W8 bots: money-flow anomalies + mules
+  w8_canary_sweep:        { class: FinancialOpsJob, args: ["canary_sweep"],      schedule: every 30 seconds }   # W8 bots: canary ledger accounts
+  w8_bot_nonce_cleanup:   { class: FinancialOpsJob, args: ["bot_nonce_cleanup"], schedule: every 10 minutes }
+  # W8 layers (docs/upgrade/W8-parts/layers-controls.md). Monitor: every 10 s = two seal intervals; it reads only
+  # what is new since its watermark (measured cost in the doc), so a broken invariant stops money out within ~10 s.
+  w8_ledger_monitor:      { class: FinancialOpsJob, args: ["ledger_monitor"],      queue: ledger, schedule: every 10 seconds }
+  w8_merchant_breakers:   { class: FinancialOpsJob, args: ["merchant_breakers"],   schedule: every minute }
+  w8_dual_control_expiry: { class: FinancialOpsJob, args: ["dual_control_expiry"], schedule: every 10 minutes }
+  w8_card_network_settle: { class: FinancialOpsJob, args: ["card_network_settle"], schedule: every day at 23:40 }
+  mobile_push:            # W12: notifications -> mobile pushes (batched sweep) + nonce-cache purge
+    class: MobilePushJob
+    queue: webhooks
+    schedule: every 5 seconds
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12
+development: *recurring

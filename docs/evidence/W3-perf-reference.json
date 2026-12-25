@@ -1,0 +1,1 @@
+{"p95_ms": 45.0, "med_ms": 16.0, "rps": 300.0, "dropped": 0, "failed_rate": 0.03, "note": "set from the quiet-host 450/s run (docs/evidence/W3-p2p-450rps-60s-timeseries.txt); a 300/s smoke run must stay within 1.25x"}

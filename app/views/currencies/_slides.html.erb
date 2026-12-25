@@ -1,0 +1,9 @@
+<turbo-frame id="fx-slides">
+  <% @balances.except("PKR").each do |ccy, minor| %>
+    <div class="slide" data-name="<%= ccy %>">
+      <div class="label"><%= icon("globe", cls: "sm") %> Available · <%= ccy %></div>
+      <div class="amount num"><%= Books.fmt(minor, ccy) %></div>
+      <div class="meta">Safeguarded in its own <%= ccy %> partner-bank account</div>
+    </div>
+  <% end %>
+</turbo-frame>

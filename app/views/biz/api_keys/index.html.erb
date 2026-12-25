@@ -1,0 +1,37 @@
+<%= page_header("Developers", "Server-side secret keys. We store only a SHA-256 hash; you see the full key once.") do %>
+  <%= button_to biz_api_keys_path(mode: "test"), class: "btn" do %><%= icon("flask", cls: "sm") %>New test key<% end %>
+  <%= button_to biz_api_keys_path(mode: "live"), class: "btn primary" do %><%= icon("key", cls: "sm") %>New live key<% end %>
+<% end %>
+<%= developer_tabs %>
+<% if flash[:raw_key] %>
+  <section class="card mb" data-controller="clipboard" data-clipboard-text-value="<%= flash[:raw_key] %>" aria-labelledby="nk-h">
+    <div class="card-head"><h2 id="nk-h"><%= icon("key") %> Copy your new key now</h2><button type="button" class="btn sm" data-action="clipboard#copy"><%= icon("copy", cls: "sm") %><span class="lbl">Copy</span></button></div>
+    <div class="secret wrap-any"><%= flash[:raw_key] %></div><p class="hint">It will never be shown again. Keep it in a secrets manager — never in your frontend or git.</p></section>
+<% end %>
+<% if flash[:raw_signing_secret] %>
+  <section class="card mb" data-controller="clipboard" data-clipboard-text-value="<%= flash[:raw_signing_secret] %>" aria-labelledby="ss-h">
+    <div class="card-head"><h2 id="ss-h"><%= icon("key") %> Copy your signing secret now</h2><button type="button" class="btn sm" data-action="clipboard#copy"><%= icon("copy", cls: "sm") %><span class="lbl">Copy</span></button></div>
+    <div class="secret wrap-any"><%= flash[:raw_signing_secret] %></div><p class="hint">Sign each request with HMAC-SHA256 (see <%= link_to "Developer docs", docs_path %>). It never travels with requests and is shown only once.</p></section>
+<% end %>
+<section class="card mb" aria-labelledby="sig-h"><h2 id="sig-h"><%= icon("shield") %> Signed requests</h2>
+  <p class="small muted">With signing, a leaked key alone cannot call the API: every request also carries an HMAC of its method, path, body, time and a one-time nonce.</p>
+  <%= button_to require_signing_biz_api_keys_path(on: merchant.require_signed_requests ? 0 : 1), class: "btn sm" do %><%= merchant.require_signed_requests ? "Stop requiring signed requests" : "Require signed requests" %><% end %>
+</section>
+<section class="card" aria-labelledby="k-h"><h2 id="k-h">Keys</h2>
+  <% if @keys.empty? %><%= empty_state("key", "No keys yet", "Create a test key to try the API against the sandbox book.") %><% else %>
+  <div class="table-wrap"><table class="rtable">
+    <thead><tr><th>Key</th><th>Mode</th><th>Last used</th><th>Status</th><th>Roll (old key expires in…)</th><th>Signing</th><th><span class="sr-only">Revoke</span></th></tr></thead>
+    <tbody><% @keys.each do |k| %>
+      <tr><td class="mono nowrap"><%= k.prefix %>••••••••</td><td><%= status_badge(k.mode == "test" ? "sandbox" : "live") %></td>
+        <td class="small muted nowrap"><%= k.last_used_at ? "#{time_ago_in_words(k.last_used_at)} ago" : "never" %></td>
+        <td><%= status_badge(k.status) %><% if k.status == "expiring" %><div class="small muted">until <%= l(k.expires_at, format: :short) %></div><% end %></td>
+        <td><% if %w[active expiring].include?(k.status) %>
+          <%= form_with url: roll_biz_api_key_path(k) do |f| %><div class="input-group">
+            <%= f.select :hours, [["now", 0], ["1 h", 1], ["24 h", 24], ["3 days", 72], ["7 days", 168]], { selected: 24 }, class: "sm", "aria-label": "Old key lifetime" %>
+            <%= f.submit "Roll", class: "btn sm" %></div>
+          <% end %><% end %></td>
+        <td class="nowrap"><% if %w[active expiring].include?(k.status) %><%= button_to(k.signing_secret.present? ? "New signing secret" : "Enable signing", signing_biz_api_key_path(k), class: "btn sm") %><% end %><% if k.signing_secret.present? %><div class="small muted">signing on<%= " · required" if k.signature_required? %></div><% end %></td>
+        <td class="r"><%= button_to("Revoke", biz_api_key_path(k), method: :delete, class: "btn sm danger", form: { data: { turbo_confirm: "Revoke this key? Calls with it fail at once." } }) unless k.revoked_at %></td></tr>
+    <% end %></tbody>
+  </table></div><% end %>
+</section>

@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows | hit  | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+------+------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     1 |     17.0 |  16.967 |   17.0 |    1 | 3673 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+    50 |     15.0 |   0.300 |    5.2 |    1 |  255 |    0 | INSERT INTO "idempotency_keys" ("scope","key","fingerprint","status","locked_until","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("scope","key") DO NOTHING RETURNING "id"
+    50 |      7.1 |   0.142 |    0.9 |   50 |  150 |    0 | SELECT "sessions".* FROM "sessions" WHERE "sessions"."id" = $1 LIMIT $2
+     1 |      5.2 |   5.162 |    5.2 |    1 | 2730 |    0 | SELECT COUNT(*) FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2
+    50 |      4.2 |   0.085 |    0.5 |   50 |  150 |    0 | SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2
+    49 |      3.5 |   0.072 |    0.4 |   49 |  196 |    0 | SELECT "idempotency_keys".* FROM "idempotency_keys" WHERE "idempotency_keys"."scope" = $1 AND "idempotency_keys"."key" = $2 LIMIT $3
+    49 |      3.1 |   0.063 |    0.4 |    0 |  196 |    0 | UPDATE "idempotency_keys" SET "locked_until" = $1, "updated_at" = $2 WHERE "idempotency_keys"."id" = $3 AND "idempotency_keys"."status" = $4 AND (locked_until < $5)
+     1 |      2.2 |   2.194 |    2.2 |    1 |  715 |    0 | SELECT COUNT(*) FROM "chain_blocks" WHERE "chain_blocks"."chain_id" = $1 AND (minted_at > $2)
+     1 |      1.6 |   1.570 |    1.6 |    1 |   32 |    1 | INSERT INTO "transfers" ("public_id", "mode", "sender_id", "recipient_id", "amount_minor", "currency", "status", "note", "failure_reason", "journal_entry_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $
+     3 |      1.5 |   0.502 |    1.0 |    3 |   56 |    1 | INSERT INTO "solid_queue_jobs" ("queue_name", "class_name", "arguments", "priority", "active_job_id", "scheduled_at", "finished_at", "concurrency_key", "created_at", "updated_at", "batch_id") VALUES ($1, $2, $3, $4, $5, 
+    13 |      1.4 |   0.111 |    0.8 |    0 |  104 |    0 | SELECT "events".* FROM "events" WHERE "events"."fanned_out_at" IS NULL ORDER BY "events"."id" ASC LIMIT $1 FOR UPDATE SKIP LOCKED
+     1 |      1.1 |   1.138 |    1.1 |    1 |    0 |    0 | SELECT pg_stat_statements_reset()
+    10 |      1.1 |   0.113 |    0.4 |    0 |    0 |    0 | SET application_name='/rails/bin/rails'
+    13 |      1.1 |   0.081 |    0.7 |    0 |   26 |    0 | SELECT "notifications".* FROM "notifications" WHERE "notifications"."pushed_at" IS NULL ORDER BY "notifications"."id" ASC LIMIT $1 FOR UPDATE SKIP LOCKED
+    14 |      1.0 |   0.071 |    0.2 |    0 |   56 |    0 | SELECT "payment_intents"."id" FROM "payment_intents" WHERE "payment_intents"."settlement_state" = $1 ORDER BY "payment_intents"."id" ASC LIMIT $2
+     1 |      1.0 |   0.958 |    1.0 |    2 |   44 |    0 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12) RETURNING "id"
+    17 |      0.9 |   0.054 |    0.2 |   17 |   36 |    0 | SELECT "solid_cache_entries"."key", "solid_cache_entries"."value" FROM "solid_cache_entries" WHERE "solid_cache_entries"."key_hash" IN ($1)
+     2 |      0.8 |   0.377 |    0.4 |    8 |  100 |    0 | INSERT INTO "solid_cable_messages" ("created_at","channel","payload","channel_hash") VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12), ($13, $14, $15, $16) ON CONFLICT DO NOTHING RETURNING "id"
+     2 |      0.7 |   0.338 |    0.4 |    2 |   25 |    0 | INSERT INTO "solid_queue_ready_executions" ("job_id", "queue_name", "priority", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id"
+     1 |      0.6 |   0.562 |    0.6 |    1 |    8 |    0 | SELECT COUNT(*) FILTER (WHERE created_at > $5), COUNT(*) FILTER (WHERE amount_minor >= $6 AND amount_minor < $7) FROM "transfers" WHERE "transfers"."sender_id" = $1 AND "transfers"."status" = $2 AND (created_at > $3) LIM
+     1 |      0.5 |   0.502 |    0.5 |    1 |   22 |    0 | DELETE FROM "solid_queue_jobs" WHERE "solid_queue_jobs"."id" = $1
+    20 |      0.4 |   0.022 |    0.1 |    0 |   20 |    0 | SELECT "solid_queue_ready_executions"."id", "solid_queue_ready_executions"."job_id" FROM "solid_queue_ready_executions" WHERE "solid_queue_ready_executions"."queue_name" = $1 ORDER BY "solid_queue_ready_executions"."prio
+     1 |      0.4 |   0.433 |    0.4 |    1 |    3 |    0 | SELECT "users".* FROM "users" WHERE "users"."email_address" = $1 LIMIT $2
+     1 |      0.4 |   0.429 |    0.4 |    0 |  146 |    0 | INSERT INTO chain_anchors (ledger_block_id, chain_id, mode, height, block_hash, status, sealed_at, created_at, updated_at) SELECT lb.id, $1, lb.mode, lb.height, lb.block_hash, $2, lb.sealed_at, now(), now() FROM ledger_b
+     2 |      0.4 |   0.212 |    0.2 |    2 |   38 |    0 | INSERT INTO "solid_queue_recurring_executions" ("job_id","task_key","run_at","created_at") VALUES ($1, $2, $3, CURRENT_TIMESTAMP) ON CONFLICT ("task_key","run_at") DO NOTHING RETURNING "id"
+(25 rows)
+
+       relname        | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+----------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements    |        1 |        82310 |       13 |         0 |         0 |             0
+ chain_blocks         |        1 |        20466 |        1 |         0 |         0 |             0
+ chain_txs            |        1 |        17199 |       22 |         0 |         0 |             0
+ chain_anchors        |        2 |         2328 |       24 |         0 |         0 |             0
+ accounts             |        1 |         2070 |        0 |         0 |         0 |             0
+ ledger_blocks        |        1 |         1164 |        2 |         0 |         0 |             0
+ bank_transfers       |        1 |           15 |        0 |         0 |         0 |             0
+ subscriptions        |        0 |            0 |        0 |         0 |         0 |             0
+ notifications        |        0 |            0 |       16 |         0 |         0 |             0
+ test_clocks          |        0 |            0 |        0 |         0 |         0 |             0
+ schema_migrations    |        0 |            0 |        0 |         0 |         0 |             0
+ postings             |        0 |            0 |        0 |         0 |         0 |             0
+ plans                |        0 |            0 |        0 |         0 |         0 |             0
+ cards                |        0 |            0 |        0 |         0 |         0 |             0
+ ar_internal_metadata |        0 |            0 |        0 |         0 |         0 |             0
+(15 rows)
+

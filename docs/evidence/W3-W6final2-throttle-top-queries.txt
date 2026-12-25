@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows |  hit  | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+------+-------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     4 |    183.7 |  45.923 |  113.7 |    4 | 14692 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+     5 |     62.4 |  12.472 |   61.5 |    0 |    70 |    0 | SELECT COUNT(*) AS "count_all", "webhook_deliveries"."webhook_endpoint_id" AS "webhook_deliveries_webhook_endpoint_id" FROM "webhook_deliveries" WHERE "webhook_deliveries"."status" = $1 AND (next_attempt_at <= $2) AND (l
+   508 |     44.3 |   0.087 |    3.4 |  508 |  4572 |    0 | SELECT a.id, COALESCE(c.balance_minor, $1) + COALESCE(SUM(CASE WHEN (p.direction = $2) = (a.kind = $3) THEN p.amount_minor ELSE -p.amount_minor END), $4) FROM accounts a LEFT JOIN LATERAL (SELECT balance_minor, txid_hori
+     4 |     38.0 |   9.509 |   13.9 |    4 | 10472 |    0 | SELECT COUNT(*) FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2
+   508 |     30.2 |   0.059 |    3.4 |  508 |  1524 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."code" = $1 LIMIT $2
+     4 |     29.4 |   7.345 |   17.0 |    4 |  2860 |    0 | SELECT COUNT(*) FROM "chain_blocks" WHERE "chain_blocks"."chain_id" = $1 AND (minted_at > $2)
+   508 |     22.6 |   0.045 |    1.1 |  508 |  1016 |    0 | SELECT "api_keys".* FROM "api_keys" WHERE "api_keys"."revoked_at" IS NULL AND (api_keys.expires_at IS NULL OR api_keys.expires_at > $1) AND "api_keys"."token_digest" = $2 LIMIT $3
+   508 |     17.2 |   0.034 |    2.8 |  508 |   508 |    0 | SELECT "merchants".* FROM "merchants" WHERE "merchants"."id" = $1 LIMIT $2
+    14 |     15.6 |   1.116 |    2.8 |  210 |  1181 |    0 | SELECT a.attname, format_type(a.atttypid, a.atttypmod), pg_get_expr(d.adbin, d.adrelid), a.attnotnull, a.atttypid, a.atttypmod, c.collname, col_description(a.attrelid, a.attnum) AS comment, attidentity AS identity, attge
+     6 |     14.5 |   2.419 |    4.7 |    6 |   110 |    4 | INSERT INTO "solid_queue_jobs" ("queue_name", "class_name", "arguments", "priority", "active_job_id", "scheduled_at", "finished_at", "concurrency_key", "created_at", "updated_at", "batch_id") VALUES ($1, $2, $3, $4, $5, 
+     5 |      9.8 |   1.956 |    4.5 |    5 |    60 |    0 | INSERT INTO "solid_queue_ready_executions" ("job_id", "queue_name", "priority", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id"
+    11 |      7.9 |   0.721 |    1.1 |    0 |  1595 |    0 | INSERT INTO chain_anchors (ledger_block_id, chain_id, mode, height, block_hash, status, sealed_at, created_at, updated_at) SELECT lb.id, $1, lb.mode, lb.height, lb.block_hash, $2, lb.sealed_at, now(), now() FROM ledger_b
+   125 |      5.2 |   0.042 |    0.1 |  125 |   258 |    0 | SELECT "solid_cache_entries"."key", "solid_cache_entries"."value" FROM "solid_cache_entries" WHERE "solid_cache_entries"."key_hash" IN ($1)
+   109 |      5.2 |   0.047 |    0.3 |    0 |   109 |    0 | SELECT "payment_intents"."id" FROM "payment_intents" WHERE "payment_intents"."settlement_state" = $1 ORDER BY "payment_intents"."id" ASC LIMIT $2
+    32 |      5.1 |   0.159 |    1.1 |   32 |   228 |    0 | SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey) WHERE i.indrelid = $1::regclass AND i.indisprimary ORDER BY array_position(i.indkey, a.attnum)
+     4 |      4.5 |   1.134 |    2.8 |    4 |   516 |    0 | SELECT percentile_cont($1) WITHIN GROUP (ORDER BY v) AS p50, percentile_cont($2) WITHIN GROUP (ORDER BY v) AS p95, count(*) AS n FROM (SELECT finality_ms AS v FROM "chain_settlements" WHERE "chain_settlements"."chain_id"
+    29 |      4.2 |   0.145 |    1.7 |    0 |     0 |    0 | SET application_name='/rails/bin/rails'
+    99 |      4.0 |   0.041 |    1.8 |    0 |    99 |    0 | SELECT "chain_settlements".* FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2 ORDER BY "chain_settlements"."id" ASC LIMIT $3
+    99 |      3.8 |   0.038 |    0.3 |    0 |    99 |    0 | SELECT DISTINCT "chain_anchors"."mode" FROM "chain_anchors" WHERE "chain_anchors"."chain_id" = $1 AND "chain_anchors"."status" = $2
+     7 |      3.7 |   0.532 |    1.0 |   28 |   347 |    0 | INSERT INTO "solid_cable_messages" ("created_at","channel","payload","channel_hash") VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12), ($13, $14, $15, $16) ON CONFLICT DO NOTHING RETURNING "id"
+    46 |      3.1 |   0.068 |    0.1 |    0 |   368 |    0 | SELECT "events".* FROM "events" WHERE "events"."fanned_out_at" IS NULL ORDER BY "events"."id" ASC LIMIT $1 FOR UPDATE SKIP LOCKED
+     4 |      3.1 |   0.779 |    1.8 |    4 |   124 |    0 | SELECT percentile_cont($1) WITHIN GROUP (ORDER BY v) AS p50, percentile_cont($2) WITHIN GROUP (ORDER BY v) AS p95, count(*) AS n FROM (SELECT lag_ms AS v FROM "chain_anchors" WHERE "chain_anchors"."chain_id" = $3 AND "ch
+   157 |      3.0 |   0.019 |    0.1 |    5 |   162 |    0 | SELECT "solid_queue_ready_executions"."id", "solid_queue_ready_executions"."job_id" FROM "solid_queue_ready_executions" WHERE "solid_queue_ready_executions"."queue_name" = $1 ORDER BY "solid_queue_ready_executions"."prio
+    17 |      2.5 |   0.149 |    0.5 |   17 |   162 |    0 | INSERT INTO "solid_cache_entries" ("key","value","key_hash","byte_size","created_at") VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP) ON CONFLICT ("key_hash") DO UPDATE SET "key"=excluded."key","value"=excluded."value","byte_
+     1 |      2.3 |   2.325 |    2.3 |    1 |     0 |    0 | SELECT pg_stat_statements_reset()
+(25 rows)
+
+       relname        | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+----------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements    |        5 |       409035 |      116 |         0 |         0 |             0
+ chain_blocks         |        5 |       102033 |       11 |         3 |         0 |             0
+ chain_txs            |        5 |        83765 |      221 |         0 |         0 |             0
+ chain_anchors        |       10 |        11530 |      236 |         0 |         0 |             0
+ ledger_blocks        |       10 |        11530 |       20 |         0 |         0 |             0
+ accounts             |        2 |         4140 |      905 |         0 |         0 |             0
+ merchants            |      451 |          451 |        0 |         0 |         0 |             0
+ subscriptions        |        0 |            0 |        0 |         0 |         0 |             0
+ notifications        |        0 |            0 |       50 |         0 |         0 |             0
+ test_clocks          |        0 |            0 |        0 |         0 |         0 |             0
+ schema_migrations    |        0 |            0 |        0 |         0 |         0 |             0
+ postings             |        0 |            0 |      472 |         0 |         0 |             0
+ plans                |        0 |            0 |        0 |         0 |         0 |             0
+ cards                |        0 |            0 |        0 |         0 |         0 |             0
+ ar_internal_metadata |        0 |            0 |        0 |         0 |         0 |             0
+(15 rows)
+

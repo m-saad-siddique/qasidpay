@@ -1,0 +1,87 @@
+<%= page_header("Design system", "Tokens, icons and components used across QasidPay. Toggle the theme (⌘K → “dark mode”) to see both. Rules: docs/upgrade/W5-ui.md") %>
+<% icons = File.read(Rails.root.join("app/assets/images/icons.svg")).scan(/<symbol id="([a-z0-9-]+)"/).flatten %>
+<nav class="tabs" aria-label="Sections"><a class="tab" href="#tokens">Tokens</a><a class="tab" href="#type">Type</a><a class="tab" href="#icons">Icons</a><a class="tab" href="#controls">Controls</a><a class="tab" href="#data">Data</a><a class="tab" href="#feedback">Feedback</a><a class="tab" href="#charts">Charts</a></nav>
+
+<h2 class="section-title" id="tokens">Colour tokens</h2>
+<div class="auto-grid">
+  <% %w[bg surface surface-2 ink ink-3 brand brand-soft pos warn neg c1 c2 c3 c4 c5 c6].each do |t| %>
+    <div class="sg-swatch"><div class="sw sw-<%= t %>"></div><code>--<%= t %></code></div>
+  <% end %>
+</div>
+<p class="hint">Every pair used for text meets WCAG AA (≥ 4.5:1) in light and dark. Spacing 4/8/12/16/20/24/32/40 · radius 6/10/14/18/26 · elevation e-1/e-2/e-3.</p>
+
+<h2 class="section-title" id="type">Typography — Geist variable (self-hosted), tabular numerals for money</h2>
+<div class="card sg-type">
+  <h1>Display / h1 — Send money</h1><h2>h2 — Recent activity</h2><h3>h3 — Section label</h3>
+  <p>Body 15px. The ledger is the book of record; the chain only holds anchors and receipts.</p>
+  <p class="small muted">Small muted 13.5px — hints and meta.</p>
+  <div class="big-amount">Rs 48,250.00</div><div class="mono">pi_UY7gDRfIlbca8qAK96Az · Geist Mono</div>
+</div>
+
+<h2 class="section-title" id="icons">Icons (<%= icons.size %>) — one SVG sprite, 24 px grid, 1.8 stroke</h2>
+<div class="sg-icons"><% icons.each do |n| %><div><%= icon(n, cls: "lg") %><code><%= n %></code></div><% end %></div>
+
+<h2 class="section-title" id="controls">Controls</h2>
+<div class="grid g2">
+  <section class="card"><h2>Buttons</h2>
+    <div class="sg-row"><button class="btn primary">Primary</button><button class="btn">Secondary</button><button class="btn subtle">Subtle</button><button class="btn ghost">Ghost</button><button class="btn danger">Danger</button><button class="btn primary" disabled>Disabled</button></div>
+    <div class="sg-row mt"><button class="btn primary sm">Small</button><button class="btn primary lg"><%= icon("send") %>Large with icon</button><button class="btn icon" aria-label="Copy"><%= icon("copy") %></button></div>
+    <button class="btn primary xl block mt">Send Rs 1,000 to Bilal</button>
+    <p class="hint">One primary action per screen; its label names the outcome.</p></section>
+  <section class="card"><h2>Inputs</h2>
+    <div class="field"><label for="sg-a">Label</label><input id="sg-a" type="text" placeholder="Placeholder"></div>
+    <div class="field"><label for="sg-b">Select</label><select id="sg-b"><option>Monthly</option><option>Weekly</option></select></div>
+    <div class="field invalid"><label for="sg-c">Invalid</label><input id="sg-c" type="text" value="12.345" aria-invalid="true" aria-describedby="sg-c-e"><span class="field-error" id="sg-c-e">Use up to 2 decimals.</span></div>
+    <label class="check"><input type="checkbox" checked> Checkbox sits next to its label</label>
+    <label class="check"><input type="checkbox" class="switch-input" checked> Toggle switch</label></section>
+  <section class="card"><h2>Segmented · chips · tabs</h2>
+    <div class="seg"><label><input type="radio" name="sg-seg" checked>Day</label><label><input type="radio" name="sg-seg">Week</label><label><input type="radio" name="sg-seg">Month</label></div>
+    <div class="seg mode mt-s"><button class="on live" type="button">Live</button><button type="button">Sandbox</button></div>
+    <div class="chips mt"><button class="chip">Rs 500</button><button class="chip on">Rs 1,000</button><button class="chip">Rs 2,000</button></div>
+    <nav class="tabs mt" aria-label="Example tabs"><a class="tab on" href="#controls">Payment links</a><a class="tab" href="#controls">Invoices</a><a class="tab" href="#controls">Plans</a></nav>
+    <ol class="steps"><li class="done">Quote</li><li class="on">Confirm</li><li>Done</li></ol></section>
+  <section class="card" data-controller="amount" data-amount-verb-value="Send" data-amount-to-value="Bilal" data-amount-max-value="2500000"><h2>Amount input</h2>
+    <%= render "shared/amount_field", chips: [500, 1000], required: false %>
+    <button class="btn primary block xl" data-amount-target="button" type="button">Send</button>
+    <p class="hint">Big numerals, quick chips, inline validation against the balance, phone keypad on touch screens.</p></section>
+</div>
+
+<h2 class="section-title" id="data">Data display</h2>
+<div class="grid g2">
+  <section class="card"><h2>Stat tiles</h2><div class="grid g2 eq">
+    <div class="card stat"><span class="k">Gross today</span><span class="v">Rs 12,400</span><span class="d pos">+18% vs yesterday</span></div>
+    <div class="card stat"><span class="k">Success rate</span><span class="v">98.2%</span><span class="d">last 24 h</span></div></div></section>
+  <section class="card"><h2>List + avatars + badges</h2><div class="list">
+    <div class="li"><%= avatar("Bilal Ahmed") %><div class="li-main"><span class="t">Bilal Ahmed</span><span class="s">Transfer · 14:02</span></div><%= money(250000, incoming: true) %></div>
+    <div class="li"><%= avatar("Chai Corner", square: true) %><div class="li-main"><span class="t">Chai Corner</span><span class="s">QR payment</span></div><%= money(38000, incoming: false) %></div>
+    <div class="li"><%= icon_avatar("bank", incoming: true) %><div class="li-main"><span class="t">Bank top-up</span><span class="s">Confirmed</span></div><div class="li-end"><%= status_badge("succeeded") %></div></div></div>
+    <div class="sg-row mt"><%= status_badge("succeeded") %><%= status_badge("pending") %><%= status_badge("failed") %><%= status_badge("sandbox") %><span class="badge outline">Outline</span></div></section>
+  <section class="card"><h2>Table (sticky header)</h2><div class="table-wrap tall"><table><thead><tr><th>Payment</th><th>Status</th><th class="r">Amount</th></tr></thead><tbody>
+    <% 6.times do |i| %><tr><td class="mono small">pi_demo<%= i %></td><td><%= status_badge(i.even? ? "succeeded" : "pending") %></td><td class="r num"><%= rs(12_500 * (i + 1)) %></td></tr><% end %></tbody></table></div></section>
+  <section class="card"><h2>Timeline</h2><ul class="timeline">
+    <li class="ok"><div class="t">Posted</div><div class="s">One balanced entry</div></li><li class="warn"><div class="t">Sealing</div><div class="s">≤ 5 s</div></li><li class="info"><div class="t">Anchored</div><div class="s">QasidChain</div></li></ul></section>
+</div>
+
+<h2 class="section-title" id="feedback">Feedback</h2>
+<div class="grid g3">
+  <section class="card"><h2>Empty state</h2><%= empty_state("activity", "No activity yet", "Add money to get started.", action: link_to("Add money", new_topup_path, class: "btn primary sm")) %></section>
+  <section class="card"><h2>Skeleton</h2><div class="skel line"></div><div class="skel line w60"></div><div class="skel line w40"></div><div class="skel skel-chart mt"></div></section>
+  <section class="card"><h2>Toasts · callouts · dialog</h2>
+    <div class="sg-row"><button class="btn sm" data-controller="demo-toast" data-demo-toast-text-value="Bilal sent you Rs 2,500" data-action="demo-toast#fire">Toast</button>
+      <span data-controller="dialog"><button class="btn sm" type="button" data-action="dialog#open">Open sheet</button>
+        <dialog class="sheet" data-dialog-target="dialog" data-action="click->dialog#backdrop" aria-labelledby="sg-d"><div class="sheet-body"><h2 id="sg-d">Bottom sheet / modal</h2><p class="muted">Native &lt;dialog&gt;: focus is trapped, Esc closes.</p></div>
+          <div class="sheet-actions"><button class="btn" type="button" data-action="dialog#close">Cancel</button><button class="btn primary" type="button" data-action="dialog#close">Confirm</button></div></dialog></span></div>
+    <div class="callout ok mt"><%= icon("check") %><div>Saved.</div></div><div class="callout warn mt-s"><%= icon("alert") %><div>Check this.</div></div>
+    <div class="success mt"><svg class="success-mark" viewBox="0 0 84 84" aria-hidden="true"><circle class="c" cx="42" cy="42" r="36"/><path class="k" d="m27 43 10 10 20-21"/></svg></div></section>
+</div>
+
+<h2 class="section-title" id="charts">Charts (chart_controller.js — SVG, keyboard focusable, data table for screen readers)</h2>
+<% demo = %w[Mon Tue Wed Thu Fri Sat Sun].each_with_index.map { |d, i| { l: d, v: [42, 55, 38, 71, 64, 90, 77][i] * 1000 } } %>
+<div class="grid g3">
+  <section class="card"><h2>Area</h2><div class="chart-box" data-controller="chart" data-chart-kind-value="area" data-chart-format-value="rs" data-chart-data-value="<%= demo.to_json %>" aria-label="Demo area chart"><%= chart_table("Demo", demo.map { [_1[:l], rs(_1[:v])] }) %></div></section>
+  <section class="card"><h2>Bar</h2><div class="chart-box" data-controller="chart" data-chart-kind-value="bar" data-chart-format-value="rs" data-chart-data-value="<%= demo.to_json %>" aria-label="Demo bar chart"><%= chart_table("Demo", demo.map { [_1[:l], rs(_1[:v])] }) %></div></section>
+  <section class="card"><h2>Gauge</h2><div class="chart-box gauge" data-controller="chart" data-chart-kind-value="gauge" data-chart-options-value="<%= { value: 98, center: '98%', sub: 'success rate', tone: 'ok' }.to_json %>"><%= chart_table("Gauge", [["Value", "98%"]]) %></div></section>
+  <section class="card"><h2>Donut</h2><div class="chart-box square" data-controller="chart" data-chart-kind-value="donut" data-chart-format-value="rs" data-chart-data-value="<%= demo.first(4).to_json %>" aria-label="Demo donut"><%= chart_table("Demo", demo.first(4).map { [_1[:l], rs(_1[:v])] }) %></div></section>
+  <section class="card"><h2>Heat-map</h2><div class="chart-box heat" data-controller="chart" data-chart-kind-value="heat" data-chart-data-value="<%= %w[Mon Tue Wed].each_with_index.map { |d, r| { l: d, cells: (0..7).map { |c| (r * 3 + c * 5) % 7 } } }.to_json %>" data-chart-options-value="<%= { cols: %w[00h 03h 06h 09h 12h 15h 18h 21h] }.to_json %>" aria-label="Demo heat-map"><%= chart_table("Demo", [["Mon", "…"]]) %></div></section>
+  <section class="card"><h2>Sparkline</h2><div class="chart-box spark" data-controller="chart" data-chart-kind-value="spark" data-chart-format-value="rs" data-chart-data-value="<%= demo.to_json %>" aria-label="Demo sparkline"><%= chart_table("Demo", demo.map { [_1[:l], rs(_1[:v])] }) %></div></section>
+</div>

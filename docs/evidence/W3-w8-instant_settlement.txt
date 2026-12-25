@@ -1,0 +1,244 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/instant_settlement.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 600 max VUs, 1m30s max duration (incl. graceful stop):
+              * pay: 40.00 iterations/s for 1m0s (maxVUs: 150-600, gracefulStop: 30s)
+
+
+running (0m00.8s), 033/150 VUs, 0 complete and 0 interrupted iterations
+pay    [   1% ] 033/150 VUs  0m00.8s/1m0s  40.00 iters/s
+
+running (0m01.8s), 066/150 VUs, 7 complete and 0 interrupted iterations
+pay    [   3% ] 066/150 VUs  0m01.8s/1m0s  40.00 iters/s
+
+running (0m02.8s), 084/150 VUs, 29 complete and 0 interrupted iterations
+pay    [   5% ] 084/150 VUs  0m02.8s/1m0s  40.00 iters/s
+
+running (0m03.8s), 091/150 VUs, 62 complete and 0 interrupted iterations
+pay    [   6% ] 091/150 VUs  0m03.8s/1m0s  40.00 iters/s
+
+running (0m04.8s), 066/150 VUs, 127 complete and 0 interrupted iterations
+pay    [   8% ] 066/150 VUs  0m04.8s/1m0s  40.00 iters/s
+
+running (0m05.8s), 036/150 VUs, 197 complete and 0 interrupted iterations
+pay    [  10% ] 036/150 VUs  0m05.8s/1m0s  40.00 iters/s
+
+running (0m06.8s), 037/150 VUs, 236 complete and 0 interrupted iterations
+pay    [  11% ] 037/150 VUs  0m06.8s/1m0s  40.00 iters/s
+
+running (0m07.8s), 036/150 VUs, 277 complete and 0 interrupted iterations
+pay    [  13% ] 036/150 VUs  0m07.8s/1m0s  40.00 iters/s
+
+running (0m08.8s), 039/150 VUs, 314 complete and 0 interrupted iterations
+pay    [  15% ] 039/150 VUs  0m08.8s/1m0s  40.00 iters/s
+
+running (0m09.8s), 043/150 VUs, 350 complete and 0 interrupted iterations
+pay    [  16% ] 043/150 VUs  0m09.8s/1m0s  40.00 iters/s
+
+running (0m10.8s), 040/150 VUs, 393 complete and 0 interrupted iterations
+pay    [  18% ] 040/150 VUs  0m10.8s/1m0s  40.00 iters/s
+
+running (0m11.8s), 039/150 VUs, 434 complete and 0 interrupted iterations
+pay    [  20% ] 039/150 VUs  0m11.8s/1m0s  40.00 iters/s
+
+running (0m12.8s), 036/150 VUs, 477 complete and 0 interrupted iterations
+pay    [  21% ] 036/150 VUs  0m12.8s/1m0s  40.00 iters/s
+
+running (0m13.8s), 040/150 VUs, 513 complete and 0 interrupted iterations
+pay    [  23% ] 040/150 VUs  0m13.8s/1m0s  40.00 iters/s
+
+running (0m14.8s), 038/150 VUs, 555 complete and 0 interrupted iterations
+pay    [  25% ] 038/150 VUs  0m14.8s/1m0s  40.00 iters/s
+
+running (0m15.8s), 036/150 VUs, 597 complete and 0 interrupted iterations
+pay    [  26% ] 036/150 VUs  0m15.8s/1m0s  40.00 iters/s
+
+running (0m16.8s), 034/150 VUs, 639 complete and 0 interrupted iterations
+pay    [  28% ] 034/150 VUs  0m16.8s/1m0s  40.00 iters/s
+
+running (0m17.8s), 036/150 VUs, 677 complete and 0 interrupted iterations
+pay    [  30% ] 036/150 VUs  0m17.8s/1m0s  40.00 iters/s
+
+running (0m18.8s), 038/150 VUs, 715 complete and 0 interrupted iterations
+pay    [  31% ] 038/150 VUs  0m18.8s/1m0s  40.00 iters/s
+
+running (0m19.8s), 037/150 VUs, 756 complete and 0 interrupted iterations
+pay    [  33% ] 037/150 VUs  0m19.8s/1m0s  40.00 iters/s
+
+running (0m20.8s), 042/150 VUs, 791 complete and 0 interrupted iterations
+pay    [  35% ] 042/150 VUs  0m20.8s/1m0s  40.00 iters/s
+
+running (0m21.8s), 043/150 VUs, 830 complete and 0 interrupted iterations
+pay    [  36% ] 043/150 VUs  0m21.8s/1m0s  40.00 iters/s
+
+running (0m22.8s), 037/150 VUs, 876 complete and 0 interrupted iterations
+pay    [  38% ] 037/150 VUs  0m22.8s/1m0s  40.00 iters/s
+
+running (0m23.8s), 053/150 VUs, 900 complete and 0 interrupted iterations
+pay    [  40% ] 053/150 VUs  0m23.8s/1m0s  40.00 iters/s
+
+running (0m24.8s), 057/150 VUs, 936 complete and 0 interrupted iterations
+pay    [  41% ] 057/150 VUs  0m24.8s/1m0s  40.00 iters/s
+
+running (0m25.8s), 039/150 VUs, 994 complete and 0 interrupted iterations
+pay    [  43% ] 039/150 VUs  0m25.8s/1m0s  40.00 iters/s
+
+running (0m26.8s), 035/150 VUs, 1038 complete and 0 interrupted iterations
+pay    [  45% ] 035/150 VUs  0m26.8s/1m0s  40.00 iters/s
+
+running (0m27.8s), 042/150 VUs, 1071 complete and 0 interrupted iterations
+pay    [  46% ] 042/150 VUs  0m27.8s/1m0s  40.00 iters/s
+
+running (0m28.8s), 039/150 VUs, 1114 complete and 0 interrupted iterations
+pay    [  48% ] 039/150 VUs  0m28.8s/1m0s  40.00 iters/s
+
+running (0m29.8s), 051/150 VUs, 1142 complete and 0 interrupted iterations
+pay    [  50% ] 051/150 VUs  0m29.8s/1m0s  40.00 iters/s
+
+running (0m30.8s), 036/150 VUs, 1197 complete and 0 interrupted iterations
+pay    [  51% ] 036/150 VUs  0m30.8s/1m0s  40.00 iters/s
+
+running (0m31.8s), 035/150 VUs, 1238 complete and 0 interrupted iterations
+pay    [  53% ] 035/150 VUs  0m31.8s/1m0s  40.00 iters/s
+
+running (0m32.8s), 034/150 VUs, 1279 complete and 0 interrupted iterations
+pay    [  55% ] 034/150 VUs  0m32.8s/1m0s  40.00 iters/s
+
+running (0m33.8s), 036/150 VUs, 1317 complete and 0 interrupted iterations
+pay    [  56% ] 036/150 VUs  0m33.8s/1m0s  40.00 iters/s
+
+running (0m34.8s), 039/150 VUs, 1354 complete and 0 interrupted iterations
+pay    [  58% ] 039/150 VUs  0m34.8s/1m0s  40.00 iters/s
+
+running (0m35.8s), 042/150 VUs, 1391 complete and 0 interrupted iterations
+pay    [  60% ] 042/150 VUs  0m35.8s/1m0s  40.00 iters/s
+
+running (0m36.8s), 037/150 VUs, 1436 complete and 0 interrupted iterations
+pay    [  61% ] 037/150 VUs  0m36.8s/1m0s  40.00 iters/s
+
+running (0m37.8s), 045/150 VUs, 1468 complete and 0 interrupted iterations
+pay    [  63% ] 045/150 VUs  0m37.8s/1m0s  40.00 iters/s
+
+running (0m38.8s), 041/150 VUs, 1512 complete and 0 interrupted iterations
+pay    [  65% ] 041/150 VUs  0m38.8s/1m0s  40.00 iters/s
+
+running (0m39.8s), 039/150 VUs, 1554 complete and 0 interrupted iterations
+pay    [  66% ] 039/150 VUs  0m39.8s/1m0s  40.00 iters/s
+
+running (0m40.8s), 036/150 VUs, 1597 complete and 0 interrupted iterations
+pay    [  68% ] 036/150 VUs  0m40.8s/1m0s  40.00 iters/s
+
+running (0m41.8s), 037/150 VUs, 1636 complete and 0 interrupted iterations
+pay    [  70% ] 037/150 VUs  0m41.8s/1m0s  40.00 iters/s
+
+running (0m42.8s), 038/150 VUs, 1675 complete and 0 interrupted iterations
+pay    [  71% ] 038/150 VUs  0m42.8s/1m0s  40.00 iters/s
+
+running (0m43.8s), 038/150 VUs, 1715 complete and 0 interrupted iterations
+pay    [  73% ] 038/150 VUs  0m43.8s/1m0s  40.00 iters/s
+
+running (0m44.8s), 037/150 VUs, 1756 complete and 0 interrupted iterations
+pay    [  75% ] 037/150 VUs  0m44.8s/1m0s  40.00 iters/s
+
+running (0m45.8s), 036/150 VUs, 1797 complete and 0 interrupted iterations
+pay    [  76% ] 036/150 VUs  0m45.8s/1m0s  40.00 iters/s
+
+running (0m46.8s), 035/150 VUs, 1838 complete and 0 interrupted iterations
+pay    [  78% ] 035/150 VUs  0m46.8s/1m0s  40.00 iters/s
+
+running (0m47.8s), 037/150 VUs, 1876 complete and 0 interrupted iterations
+pay    [  80% ] 037/150 VUs  0m47.8s/1m0s  40.00 iters/s
+
+running (0m48.8s), 035/150 VUs, 1918 complete and 0 interrupted iterations
+pay    [  81% ] 035/150 VUs  0m48.8s/1m0s  40.00 iters/s
+
+running (0m49.8s), 036/150 VUs, 1957 complete and 0 interrupted iterations
+pay    [  83% ] 036/150 VUs  0m49.8s/1m0s  40.00 iters/s
+
+running (0m50.8s), 038/150 VUs, 1995 complete and 0 interrupted iterations
+pay    [  85% ] 038/150 VUs  0m50.8s/1m0s  40.00 iters/s
+
+running (0m51.8s), 037/150 VUs, 2036 complete and 0 interrupted iterations
+pay    [  86% ] 037/150 VUs  0m51.8s/1m0s  40.00 iters/s
+
+running (0m52.8s), 037/150 VUs, 2076 complete and 0 interrupted iterations
+pay    [  88% ] 037/150 VUs  0m52.8s/1m0s  40.00 iters/s
+
+running (0m53.8s), 036/150 VUs, 2117 complete and 0 interrupted iterations
+pay    [  90% ] 036/150 VUs  0m53.8s/1m0s  40.00 iters/s
+
+running (0m54.8s), 036/150 VUs, 2157 complete and 0 interrupted iterations
+pay    [  91% ] 036/150 VUs  0m54.8s/1m0s  40.00 iters/s
+
+running (0m55.8s), 036/150 VUs, 2197 complete and 0 interrupted iterations
+pay    [  93% ] 036/150 VUs  0m55.8s/1m0s  40.00 iters/s
+
+running (0m56.8s), 036/150 VUs, 2237 complete and 0 interrupted iterations
+pay    [  95% ] 036/150 VUs  0m56.8s/1m0s  40.00 iters/s
+
+running (0m57.8s), 038/150 VUs, 2275 complete and 0 interrupted iterations
+pay    [  96% ] 038/150 VUs  0m57.8s/1m0s  40.00 iters/s
+
+running (0m58.8s), 038/150 VUs, 2315 complete and 0 interrupted iterations
+pay    [  98% ] 038/150 VUs  0m58.8s/1m0s  40.00 iters/s
+
+running (0m59.8s), 066/150 VUs, 2327 complete and 0 interrupted iterations
+pay    [ 100% ] 066/150 VUs  0m59.8s/1m0s  40.00 iters/s
+
+running (1m00.8s), 005/150 VUs, 2396 complete and 0 interrupted iterations
+pay  ↓ [ 100% ] 074/150 VUs  1m0s  40.00 iters/s
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.32%
+
+    settlement_final_ms
+    ✓ 'p(95)<2500' p(95)=1.5s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2401   39.140459/s
+    checks_succeeded...: 98.25% 2359 out of 2401
+    checks_failed......: 1.74%  42 out of 2401
+
+    ✗ paid
+      ↳  98% — ✓ 2359 / ✗ 42
+
+    CUSTOM
+    payments_paid..................: 2359   38.455786/s
+    poll_304_not_modified..........: 3272   53.339268/s
+    settlement_final_ms............: avg=974.72ms med=1.03s   p(95)=1.5s     p(99)=1.9s     max=2.47s
+
+    HTTP
+    http_req_duration..............: avg=37.88ms  med=15.94ms p(95)=142.34ms p(99)=385.05ms max=1.11s
+      { expected_response:true }...: avg=37.91ms  med=15.91ms p(95)=142.45ms p(99)=386.22ms max=1.11s
+    http_req_failed................: 0.32%  42 out of 13046
+    http_reqs......................: 13046  212.672398/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.06s    med=1.07s   p(95)=1.82s    p(99)=2.48s    max=3.1s 
+    iterations.....................: 2401   39.140459/s
+    vus............................: 5      min=5           max=92 
+    vus_max........................: 150    min=150         max=150
+
+    NETWORK
+    data_received..................: 21 MB  335 kB/s
+    data_sent......................: 3.6 MB 59 kB/s
+
+
+
+
+running (1m01.3s), 000/150 VUs, 2401 complete and 0 interrupted iterations
+pay  ✓ [ 100% ] 000/150 VUs  1m0s  40.00 iters/s

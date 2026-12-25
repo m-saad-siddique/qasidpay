@@ -1,0 +1,47 @@
+<% if turbo_frame_request_id == "fx-slides" %><%= render "currencies/slides" %><% else %>
+<%= page_header("Currencies", "Hold USD, AED, GBP, EUR and SAR next to rupees. Firm 60-second quotes at mid-market + a visible 0.5% fee.", back: ["More", more_path]) %>
+<div class="auto-grid">
+  <% @balances.each do |ccy, minor| %>
+    <div class="card stat"><span class="k"><%= icon("globe", cls: "sm") %> <%= ccy %></span><span class="v"><%= Books.fmt(minor, ccy) %></span></div>
+  <% end %>
+</div>
+<div class="grid g2 mt">
+  <section class="card" aria-labelledby="fx-h">
+    <h2 id="fx-h">Convert or send abroad-style</h2>
+    <ol class="steps" aria-label="Steps"><li class="<%= @quote ? 'done' : 'on' %>">Quote</li><li class="<%= 'on' if @quote && !@quote.expired? %>">Confirm</li></ol>
+    <%= form_with url: quote_currencies_path, class: "stack-form" do |f| %>
+      <div class="form-grid">
+        <label>You send <%= f.select :sell, Books::CURRENCIES, selected: params[:sell].presence_in(Books::CURRENCIES) || "PKR" %></label>
+        <label>They get <%= f.select :buy, Books::CURRENCIES, selected: params[:buy].presence_in(Books::CURRENCIES) || "USD" %></label>
+        <label class="full">Amount (in the currency you send) <%= f.text_field :amount, inputmode: "decimal", placeholder: "10,000", value: params[:amount], required: true %></label>
+        <label class="full">To someone else? (optional) <%= f.text_field :recipient, placeholder: "@handle" %></label>
+      </div>
+      <%= f.submit "Get a firm quote", class: "btn primary lg" %>
+    <% end %>
+  </section>
+  <section class="card" aria-labelledby="q-h" aria-live="polite">
+    <h2 id="q-h">Your quote</h2>
+    <% if @quote && !@quote.expired? %><div data-controller="countdown" data-countdown-until-value="<%= @quote.expires_at.to_i %>">
+      <div class="big-amount"><%= Books.fmt(@quote.buy_minor, @quote.buy_currency) %></div>
+      <p class="muted">for <%= Books.fmt(@quote.sell_minor, @quote.sell_currency) %> · <span class="badge warn" data-countdown-target="label"></span></p>
+      <table class="kv">
+        <tr><td>Rate (after fee)</td><td class="num">1 <%= @quote.sell_currency %> = <%= @quote.rate %> <%= @quote.buy_currency %></td></tr>
+        <tr><td>Mid-market rate</td><td class="num"><%= @quote.mid_rate %></td></tr>
+        <tr><td>Our fee (<%= @quote.spread_bps / 100.0 %>%)</td><td class="num"><%= Books.fmt(@quote.spread_minor, @quote.sell_currency) %></td></tr>
+        <% if @quote.recipient %><tr><td>Recipient</td><td>@<%= @quote.recipient.handle %></td></tr><% end %>
+        <tr><td>Valid until</td><td><%= @quote.expires_at.strftime("%H:%M:%S") %></td></tr>
+      </table>
+      <%= form_with url: execute_currencies_path, class: "mt" do |f| %>
+        <%= f.hidden_field :quote, value: @quote.public_id %><%= f.hidden_field :idempotency_key, value: @idempotency_key %>
+        <% if current_user.totp_enabled %><details class="disclose mb"><summary>2FA code (large amounts)</summary><div class="field mt-s"><%= f.label :totp_code, "2FA code", class: "sr-only" %><%= f.text_field :totp_code, class: "otp", autocomplete: "one-time-code", inputmode: "numeric", maxlength: 6 %></div></details><% end %>
+        <%= f.submit "Convert #{Books.fmt(@quote.sell_minor, @quote.sell_currency)}", class: "btn primary block xl", data: { turbo_submits_with: "Converting…", countdown_target: "submit" } %>
+      <% end %></div>
+    <% elsif @quote %>
+      <%= empty_state("clock", "That quote expired", "Rates move — get a fresh one.") %>
+    <% else %>
+      <%= empty_state("exchange", "No quote yet", "See exactly what arrives before you confirm.") %>
+    <% end %>
+    <p class="hint">Each currency is safeguarded in its own partner-bank account; a conversion is one ledger entry balanced in each currency.</p>
+  </section>
+</div>
+<% end %>

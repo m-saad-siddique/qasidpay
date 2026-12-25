@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "QasidPay (sandbox)",
+  "short_name": "QasidPay",
+  "description": "Sandbox wallet and payment gateway: send, scan, pay, get paid.",
+  "start_url": "/wallet?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4f46e5",
+  "background_color": "#f5f6f8",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" },
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Send money", "url": "/transfers/new", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Scan to pay", "url": "/scan", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

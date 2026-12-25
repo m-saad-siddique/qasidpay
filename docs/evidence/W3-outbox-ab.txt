@@ -1,0 +1,72 @@
+=== LEGACY=1  14:33:37
+payments: 1184  (rate 150/s for 30s)  OUTBOX_LEGACY_JOBS=1  host load: { 26.26 26.43 25.49 }
+jobs enqueued during the run: 2545
+    http_req_duration..............: avg=7.75s  med=8.31s  p(95)=12.6s  p(99)=14.01s max=16.84s
+    http_req_failed................: 0.00%  0 out of 2368
+    dropped_iterations.............: 3324   67.610698/s
+web              100958 ms total   85.27 ms/payment
+db                99720 ms total   84.22 ms/payment
+jobs              59661 ms total   50.39 ms/payment
+chain-relayer     20265 ms total   17.12 ms/payment
+pgbouncer         19992 ms total   16.88 ms/payment
+redis              3132 ms total    2.65 ms/payment
+caddy               795 ms total    0.67 ms/payment
+chain-node-1      22083 ms total   18.65 ms/payment
+chain-node-2      18752 ms total   15.84 ms/payment
+chain-node-3      20257 ms total   17.11 ms/payment
+chain-node-4      19946 ms total   16.85 ms/payment
+ALL              385559 ms total  325.64 ms/payment
+=== LEGACY=0  14:39:17
+payments: 1005  (rate 150/s for 30s)  OUTBOX_LEGACY_JOBS=0  host load: { 33.28 30.48 27.49 }
+jobs enqueued during the run: 31
+    http_req_duration..............: avg=8.63s  med=9.12s p(95)=14.44s p(99)=15.78s max=16.63s
+    http_req_failed................: 0.00%  0 out of 2010
+    dropped_iterations.............: 3497   71.745629/s
+web               97128 ms total   96.64 ms/payment
+db                86028 ms total   85.60 ms/payment
+jobs              34108 ms total   33.94 ms/payment
+chain-relayer     30191 ms total   30.04 ms/payment
+pgbouncer         17477 ms total   17.39 ms/payment
+redis              4464 ms total    4.44 ms/payment
+caddy               863 ms total    0.86 ms/payment
+chain-node-1      33425 ms total   33.26 ms/payment
+chain-node-2      25536 ms total   25.41 ms/payment
+chain-node-3      30587 ms total   30.43 ms/payment
+chain-node-4      26356 ms total   26.22 ms/payment
+ALL              386163 ms total  384.24 ms/payment
+=== LEGACY=1  14:43:48
+payments: 600  (rate 150/s for 30s)  OUTBOX_LEGACY_JOBS=1  host load: { 39.31 35.62 30.90 }
+jobs enqueued during the run: 1117
+    http_req_duration..............: avg=14.46s med=15.69s p(95)=26.83s p(99)=32.4s  max=35.54s
+    http_req_failed................: 0.00%  0 out of 1333
+    dropped_iterations.............: 3766   62.50979/s
+web              126377 ms total  210.63 ms/payment
+db               112793 ms total  187.99 ms/payment
+jobs              66925 ms total  111.54 ms/payment
+chain-relayer     23365 ms total   38.94 ms/payment
+pgbouncer         26475 ms total   44.12 ms/payment
+redis              5316 ms total    8.86 ms/payment
+caddy               784 ms total    1.31 ms/payment
+chain-node-1      31363 ms total   52.27 ms/payment
+chain-node-2      27598 ms total   46.00 ms/payment
+chain-node-3      28143 ms total   46.91 ms/payment
+chain-node-4      24809 ms total   41.35 ms/payment
+ALL              473948 ms total  789.91 ms/payment
+=== LEGACY=0  14:49:37
+payments: 829  (rate 150/s for 30s)  OUTBOX_LEGACY_JOBS=0  host load: { 46.69 41.35 34.77 }
+jobs enqueued during the run: 26
+    http_req_duration..............: avg=10.86s med=10.39s p(95)=19.57s p(99)=21.86s max=26.17s
+    http_req_failed................: 0.00%  0 out of 1658
+    dropped_iterations.............: 3672   70.874027/s
+web              104365 ms total  125.89 ms/payment
+db                95980 ms total  115.78 ms/payment
+jobs              37775 ms total   45.57 ms/payment
+chain-relayer     28673 ms total   34.59 ms/payment
+pgbouncer         17842 ms total   21.52 ms/payment
+redis              5409 ms total    6.53 ms/payment
+caddy              1091 ms total    1.32 ms/payment
+chain-node-1      27643 ms total   33.34 ms/payment
+chain-node-2      24298 ms total   29.31 ms/payment
+chain-node-3      26342 ms total   31.78 ms/payment
+chain-node-4      26596 ms total   32.08 ms/payment
+ALL              396014 ms total  477.70 ms/payment

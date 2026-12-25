@@ -1,0 +1,7 @@
+# QasidPay Sandbox - vulnerability disclosure (RFC 9116)
+# This is a learning sandbox, not a licensed payment service. No real money moves.
+Contact: mailto:security@qasidpay.test
+Expires: 2027-06-30T23:59:59.000Z
+Preferred-Languages: en, ur
+Canonical: https://localhost:8443/.well-known/security.txt
+Policy: https://localhost:8443/docs#security

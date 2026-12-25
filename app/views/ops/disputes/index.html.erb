@@ -1,0 +1,12 @@
+<%= page_header("Risk & KYC", "Sandbox: decide submitted test disputes as the card network would. Live disputes are decided by the network.") %>
+<%= risk_tabs %>
+<section class="card">
+  <% if @disputes.empty? %><%= empty_state("flag", "No disputes") %><% else %>
+  <div class="table-wrap"><table class="rtable">
+    <thead><tr><th>Dispute</th><th>Merchant</th><th class="r">Amount</th><th>Status</th><th><span class="sr-only">Decide</span></th></tr></thead>
+    <tbody><% @disputes.each do |d| %>
+      <tr><td class="mono small"><%= d.public_id %><div class="muted"><%= d.reason.humanize %></div></td><td><%= d.merchant.name %></td><td class="r num"><%= rs(d.amount_minor) %></td><td><%= status_badge(d.status) %></td>
+        <td class="r"><% if d.mode == "test" && d.status == "under_review" %><div class="td-actions"><%= button_to "Won", resolve_ops_dispute_path(d.public_id, outcome: "won"), class: "btn sm" %><%= button_to "Lost", resolve_ops_dispute_path(d.public_id, outcome: "lost"), class: "btn sm danger" %></div><% end %></td></tr>
+    <% end %></tbody>
+  </table></div><% end %>
+</section>

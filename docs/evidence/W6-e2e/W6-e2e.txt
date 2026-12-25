@@ -1,0 +1,8 @@
+W6 e2e 2026-12-20T23:28:36.611Z  steps 43/43 passed, console/CSP/5xx errors: 1
+customer-onboarding: 7/7 steps passed; errors: 0
+customer-payments: 6/6 steps passed; errors: 0
+customer-card-3ds: 7/7 steps passed; errors: 0
+customer-fx-bills-pots: 7/7 steps passed; errors: 0
+merchant-journey: 11/11 steps passed; errors: 0
+ops-journey: 5/5 steps passed; errors: 1
+   ERR ops console: Failed to load resource: the server responded with a status of 404 ()

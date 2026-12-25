@@ -1,0 +1,1 @@
+{"requests":600,"ms_per_request":17.3,"sql_per_request":20.0,"yjit":true,"sql_ms_per_request":7.85,"note":"before W3 (direct to Postgres, 6x10 Puma); per-kind breakdown in docs/upgrade/W3-performance.md"}

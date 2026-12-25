@@ -1,0 +1,5 @@
+<%= page_header("QasidChain") %>
+<div class="card cx-down"><h2><svg class="i" aria-hidden="true"><use href="<%= asset_path('icons.svg') %>#blocks"></use></svg> QasidChain is unreachable</h2>
+  <p>No validator answered. Payments and settlements keep working — the Postgres ledger is the book of record — and every
+     anchor and settlement receipt is queued and written as soon as the chain has quorum again.</p>
+  <p class="small muted"><%= @error %></p></div>

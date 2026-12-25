@@ -1,0 +1,7 @@
+<%= page_header("Notifications", "Live: new ones appear here the moment they happen.") do %>
+  <%= button_to read_all_notifications_path, class: "btn sm" do %><%= icon("check", cls: "sm") %>Mark all read<% end %>
+<% end %>
+<section class="card" aria-label="Notifications">
+  <div id="notifications-list" class="list"><%= render partial: "notifications/notification", collection: @notifications %></div>
+  <% if @notifications.empty? %><%= empty_state("bell", "You're all caught up") %><% end %>
+</section>

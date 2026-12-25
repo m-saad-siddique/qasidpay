@@ -1,0 +1,29 @@
+db-1  | 2026-12-19 10:35:30.426 UTC [3560] LOG:  process 3560 still waiting for ShareLock on transaction 2503935 after 200.163 ms
+db-1  | 2026-12-19 10:35:30.498 UTC [3560] LOG:  duration: 270.362 ms  plan:
+db-1  | 2026-12-19 10:35:42.104 UTC [9725] LOG:  duration: 573.875 ms  plan:
+db-1  | 2026-12-19 10:36:00.522 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 200.039 ms
+db-1  | 2026-12-19 10:36:00.525 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 203.051 ms
+db-1  | 2026-12-19 10:36:00.532 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 209.739 ms
+db-1  | 2026-12-19 10:36:00.540 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 218.050 ms
+db-1  | 2026-12-19 10:36:00.543 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 220.612 ms
+db-1  | 2026-12-19 10:36:00.550 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 228.027 ms
+db-1  | 2026-12-19 10:36:00.553 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 230.143 ms
+db-1  | 2026-12-19 10:36:00.583 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 260.985 ms
+db-1  | 2026-12-19 10:36:00.591 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 268.226 ms
+db-1  | 2026-12-19 10:36:00.594 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 271.606 ms
+db-1  | 2026-12-19 10:36:00.602 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 279.576 ms
+db-1  | 2026-12-19 10:36:00.617 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 294.566 ms
+db-1  | 2026-12-19 10:36:00.621 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 298.648 ms
+db-1  | 2026-12-19 10:36:00.649 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 326.923 ms
+db-1  | 2026-12-19 10:36:00.651 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 328.927 ms
+db-1  | 2026-12-19 10:36:00.663 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2567489 after 340.160 ms
+db-1  | 2026-12-19 10:36:00.672 UTC [9151] LOG:  duration: 348.014 ms  plan:
+db-1  | 2026-12-19 10:36:00.895 UTC [9725] LOG:  process 9725 still waiting for ShareLock on transaction 2567656 after 201.044 ms
+db-1  | 2026-12-19 10:36:01.164 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 200.027 ms
+db-1  | 2026-12-19 10:36:01.167 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 202.775 ms
+db-1  | 2026-12-19 10:36:01.170 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 205.185 ms
+db-1  | 2026-12-19 10:36:01.189 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 225.114 ms
+db-1  | 2026-12-19 10:36:01.210 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 245.740 ms
+db-1  | 2026-12-19 10:36:01.224 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 259.820 ms
+db-1  | 2026-12-19 10:36:01.259 UTC [9151] LOG:  process 9151 still waiting for ShareLock on transaction 2568513 after 294.550 ms
+db-1  | 2026-12-19 10:36:01.275 UTC [9151] LOG:  duration: 310.369 ms  plan:

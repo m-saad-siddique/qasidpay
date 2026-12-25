@@ -1,0 +1,62 @@
+<% if turbo_frame_request_id == "spend-summary" %>
+  <turbo-frame id="spend-summary"><%= render "insights/summary" %></turbo-frame>
+<% else %>
+<% total = @spend.values.sum %>
+<%= page_header("Insights", "Where your money went in #{@month.strftime('%B %Y')} — with budgets that warn you at 80% and 100%.") do %>
+  <%= link_to statement_path(format: "pdf", month: @month.strftime("%Y-%m")), class: "btn sm", data: { turbo: false } do %><%= icon("download", cls: "sm") %>PDF statement<% end %>
+<% end %>
+<nav class="seg mb" aria-label="Month">
+  <%= link_to insights_path(month: (@month << 1).strftime("%Y-%m")), "aria-label": "Previous month" do %><%= icon("chevron-left", cls: "sm") %><%= (@month << 1).strftime("%b") %><% end %>
+  <span class="on" aria-current="date"><%= @month.strftime("%B %Y") %></span>
+  <% if @month < Date.current.beginning_of_month %><%= link_to insights_path(month: (@month >> 1).strftime("%Y-%m")), "aria-label": "Next month" do %><%= (@month >> 1).strftime("%b") %><%= icon("chevron-right", cls: "sm") %><% end %><% end %>
+</nav>
+<div class="grid g4 eq mt">
+  <div class="card stat"><span class="k">Spent</span><span class="v"><%= rs(total) %></span><span class="d"><%= @spend.size %> categories</span></div>
+  <% peak = @trend.map(&:last).max.to_i %>
+  <div class="card stat"><span class="k">6-month average</span><span class="v"><%= rs(@trend.empty? ? 0 : @trend.sum(&:last) / @trend.size) %></span><span class="d">per month</span></div>
+  <div class="card stat"><span class="k">Biggest month</span><span class="v"><%= rs(peak) %></span><span class="d"><%= @trend.max_by(&:last)&.first %></span></div>
+  <div class="card stat"><span class="k">Budgets</span><span class="v"><%= @budgets.size %></span><span class="d"><%= @budgets.count { |c, b| @spend[c].to_i >= b.limit_minor * 8 / 10 } %> near or over</span></div>
+</div>
+<div class="grid g-main mt">
+  <section class="card" aria-labelledby="cat-h">
+    <div class="card-head"><h2 id="cat-h">By category</h2><span class="meta"><%= @month.strftime("%B") %></span></div>
+    <turbo-frame id="spend-summary"><%= render "insights/summary" %></turbo-frame>
+    <% if @spend.any? %>
+    <div class="list mt">
+      <% @spend.sort_by { -_2 }.each do |cat, minor| %>
+        <% meta = SpendingAnalytics::CATEGORIES.fetch(cat); b = @budgets[cat] %>
+        <div class="li"><%= icon_avatar(category_icon(cat)) %>
+          <div class="li-main"><span class="t"><%= meta[:label] %></span>
+            <% if b %><meter min="0" max="<%= b.limit_minor %>" low="<%= b.limit_minor * 8 / 10 %>" high="<%= b.limit_minor %>" optimum="0" value="<%= [minor, b.limit_minor].min %>" aria-label="<%= meta[:label] %> budget used"></meter>
+              <span class="s"><%= rs(minor) %> of <%= rs(b.limit_minor) %> budget</span>
+            <% else %><span class="s"><%= total.zero? ? 0 : (minor * 100 / total) %>% of spending</span><% end %></div>
+          <span class="amt"><%= rs(minor) %></span></div>
+      <% end %>
+    </div>
+    <% end %>
+  </section>
+  <div class="stack">
+    <section class="card" aria-labelledby="trend-h">
+      <div class="card-head"><h2 id="trend-h">Last 6 months</h2></div>
+      <div class="chart-box" data-controller="chart" data-chart-kind-value="bar" data-chart-format-value="rs"
+           data-chart-data-value="<%= @trend.each_with_index.map { |(l, v), i| { l: l, v: v, dim: i < @trend.size - 1 } }.to_json %>" aria-label="Spending per month">
+        <%= chart_table("Spending per month", @trend.map { |l, v| [l, rs(v)] }) %>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="bud-h">
+      <h2 id="bud-h">Budgets</h2>
+      <div class="list">
+        <% @budgets.each_value do |b| %><div class="li"><%= icon_avatar(category_icon(b.category)) %><div class="li-main"><span class="t"><%= SpendingAnalytics::CATEGORIES.dig(b.category, :label) %></span><span class="s num"><%= rs(b.limit_minor) %> / month</span></div><%= button_to "Remove", budget_path(b), method: :delete, class: "btn sm ghost" %></div><% end %>
+        <% if @budgets.empty? %><p class="muted small m0">No budgets yet — set one and we'll warn you at 80%.</p><% end %>
+      </div>
+      <%= form_with url: budgets_path, class: "mt" do |f| %>
+        <div class="input-group">
+          <%= f.label :category, "Category", class: "sr-only" %><%= f.select :category, SpendingAnalytics::CATEGORIES.except("transfers", "other").map { |k, v| [v[:label], k] } %>
+          <%= f.label :limit, "Monthly limit", class: "sr-only" %><%= f.text_field :limit, placeholder: "Rs / month", inputmode: "decimal", required: true %>
+        </div>
+        <%= f.submit "Set budget", class: "btn primary block mt-s" %>
+      <% end %>
+    </section>
+  </div>
+</div>
+<% end %>

@@ -1,0 +1,30 @@
+<% content_for :heading, "Pay #{@recipient.first_name}" %>
+<div class="pay-card">
+  <section class="card pad-l">
+    <div class="pay-hero"><%= avatar(@recipient.full_name, size: "xl") %><div class="who"><%= @recipient.full_name %></div>
+      <div class="handle"><%= icon("verified", cls: "sm") %> @<%= @recipient.handle %> · verified QasidPay wallet</div></div>
+    <%= form_with url: quick_pay_path(@recipient.handle), class: "mt", data: { controller: "amount webauthn hold behaviour", amount_verb_value: "Pay", amount_to_value: @recipient.first_name,
+          amount_max_value: @wallet.balance_minor, action: "submit->webauthn#stepUp input->hold#sync", hold_threshold_value: User::STEP_UP_THRESHOLD,
+          webauthn_options_url_value: options_step_up_path, webauthn_enabled_value: current_user.passkeys?, webauthn_verify_url_value: step_up_path,
+          webauthn_purpose_value: "transfer", webauthn_threshold_value: params[:step_up] == "1" ? 0 : User::STEP_UP_THRESHOLD, webauthn_target_value: @recipient.handle } do |f| %>
+      <%= hidden_field_tag :idempotency_key, @key %>
+      <%= hidden_field_tag :bh, "", id: nil, data: { behaviour_target: "field" } %><%# W8: behaviour hint (behaviour_controller.js) %>
+      <%= hidden_field_tag :step_up, "1", id: nil if params[:step_up] == "1" %>
+      <%= hidden_field_tag :a, params[:a] if @fixed %>
+      <% if @fixed %>
+        <div class="big-amount center"><%= rs(@fixed["a"]) %></div>
+        <% if @fixed["n"].present? %><p class="muted center"><%= @fixed["n"] %></p><% end %>
+        <%= hidden_field_tag :amount, format("%.2f", @fixed["a"] / 100.0), data: { amount_target: "input" } %>
+        <p class="hint center"><%= icon("lock", cls: "sm") %> Amount fixed by the QR (signed — can't be edited)</p>
+      <% else %>
+        <%= render "shared/amount_field", chips: [200, 500, 1000, 2000], value: params[:amount] %>
+        <div class="field mt"><%= f.label :note, "Note (optional)", class: "sr-only" %><%= f.text_field :note, placeholder: "What's it for? (optional)", maxlength: 140 %></div>
+      <% end %>
+      <% if current_user.totp_enabled %><details class="disclose"<%= " open" if params[:step_up] == "1" %>><summary>2FA code (only above Rs <%= number_with_delimiter(User::STEP_UP_THRESHOLD / 100) %>)</summary><div class="field mt-s"><%= f.label :totp_code, "2FA code", class: "sr-only" %><%= f.text_field :totp_code, class: "otp", inputmode: "numeric", maxlength: 6, autocomplete: "one-time-code" %></div></details><% end %>
+      <%= f.submit "Pay", class: "btn primary block xl mt", data: { amount_target: "button", hold_target: "button", turbo_submits_with: "Paying…",
+            action: "pointerdown->hold#down pointerup->hold#up pointerleave->hold#up click->hold#click" } %>
+      <%= render "shared/confirm_sheet" %>
+      <p class="hint center">From your wallet · <b class="num"><%= rs(@wallet.balance_minor) %></b> available<% if current_user.passkeys? %> · big payments need your passkey <span data-webauthn-target="status"></span><% end %></p>
+    <% end %>
+  </section>
+</div>

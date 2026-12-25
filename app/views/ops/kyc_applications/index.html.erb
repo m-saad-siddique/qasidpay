@@ -1,0 +1,12 @@
+<%= page_header("Risk & KYC", "Approve sends a maker-checker request: a second ops user approves it under Approvals.") %>
+<%= risk_tabs %>
+<section class="card">
+  <% if @apps.empty? %><%= empty_state("id", "Queue is empty") %><% else %>
+  <div class="table-wrap"><table class="rtable">
+    <thead><tr><th>Applicant</th><th>Tier</th><th>NADRA</th><th>Status</th></tr></thead>
+    <tbody><% @apps.each do |a| %>
+      <tr><td><div class="row"><%= avatar(a.full_name, size: "sm") %><div><%= link_to a.full_name, ops_kyc_application_path(a.public_id) %><div class="small muted"><%= a.user.email_address %> · <%= a.created_at.to_date %></div></div></div></td>
+        <td class="nowrap"><%= a.user.kyc_tier %> → <%= a.target_tier %></td><td class="nowrap"><%= status_badge(a.nadra_status) %> <span class="num"><%= a.nadra_score %></span></td><td><%= status_badge(a.status) %></td></tr>
+    <% end %></tbody>
+  </table></div><% end %>
+</section>

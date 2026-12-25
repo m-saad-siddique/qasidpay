@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Compile the QasidChain contracts in Docker (solc 0.8.28, optimizer on, EVM "london"
+# to match the chain's genesis milestones - no PUSH0). Output is committed:
+#   chain/build/contracts.json   (abi + bytecode for every contract)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+docker run --rm --platform linux/amd64 -v "$PWD/contracts:/src:ro" ethereum/solc:0.8.28-alpine \
+  --combined-json abi,bin,bin-runtime,hashes --optimize --optimize-runs 200 --evm-version london \
+  --base-path /src /src/LedgerAnchor.sol /src/InstantSettlement.sol > build/contracts.json.tmp
+mv build/contracts.json.tmp build/contracts.json
+shasum -a 256 contracts/*.sol > build/SOURCES.sha256
+echo "compiled -> chain/build/contracts.json"

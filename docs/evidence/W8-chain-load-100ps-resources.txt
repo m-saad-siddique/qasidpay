@@ -1,0 +1,9 @@
+qasidpay-chain-node-1-1	12.64%	794.6MiB / 896MiB	88.69%	109MB / 99.3MB	1.18GB / 340MB
+qasidpay-chain-node-2-1	5.83%	799.1MiB / 896MiB	89.18%	59.6MB / 59.7MB	1.1GB / 419MB
+qasidpay-chain-node-3-1	71.99%	767.9MiB / 896MiB	85.71%	60.2MB / 73.1MB	1.01GB / 384MB
+qasidpay-chain-node-4-1	14.48%	852MiB / 896MiB	95.09%	31.9MB / 28.4MB	1.47GB / 228MB
+qasidpay-chain-relayer-1	18.55%	226.6MiB / 512MiB	44.26%	126MB / 136MB	113MB / 7.97MB
+volume qasidpay_chain_data_1: 207M
+volume qasidpay_chain_data_2: 206M
+volume qasidpay_chain_data_3: 204M
+volume qasidpay_chain_data_4: 205M

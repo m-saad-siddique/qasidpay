@@ -1,0 +1,11 @@
+<% cols = %w[00 03 06 09 12 15 18 21] %>
+<turbo-frame id="risk-heatmap">
+  <div class="chart-box heat" data-controller="chart" data-chart-kind-value="heat"
+       data-chart-data-value="<%= @days.each_with_index.map { |d, i| { l: d.strftime('%a'), cells: @grid[i] } }.to_json %>"
+       data-chart-options-value="<%= { cols: cols.map { "#{_1}h" } }.to_json %>" aria-label="Risk alerts by day and 3-hour window (PKT), last 7 days: <%= @total %> alerts">
+    <table><caption>Risk alerts per day and 3-hour window (PKT)</caption>
+      <thead><tr><th>Day</th><% cols.each do |c| %><th><%= c %>h</th><% end %></tr></thead>
+      <tbody><% @days.each_with_index do |d, i| %><tr><td><%= d.strftime("%a %-d") %></td><% @grid[i].each do |n| %><td><%= n %></td><% end %></tr><% end %></tbody></table>
+  </div>
+  <p class="hint"><%= pluralize(@total, "alert") %> in 7 days · darker = more alerts · Pakistan time (PKT)</p>
+</turbo-frame>

@@ -1,0 +1,229 @@
+Pager usage is off.
+hot account 13 has 113868 postings
+
+==================== 1. hot-account balance (instant settlement debit, ops tiles)
+---- BEFORE: SUM over the
+unterminated quoted string
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=24.928..24.929 rows=2 loops=1)
+   Group Key: direction
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=12962
+   ->  Index Only Scan using index_postings_account_txid on postings (actual time=0.015..14.224 rows=113868 loops=1)
+         Index Cond: (account_id = 13)
+         Heap Fetches: 19195
+         Buffers: shared hit=12962
+ Planning:
+   Buffers: shared hit=36
+ Planning Time: 0.194 ms
+ Execution Time: 24.959 ms
+(12 rows)
+
+---- AFTER: latest checkpoint + tail since its transaction horizon (BalanceCheckpoint.balances_of)
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=0.047..0.048 rows=1 loops=1)
+   Group Key: balance_checkpoints.balance_minor
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=10
+   ->  Nested Loop Left Join (actual time=0.036..0.041 rows=18 loops=1)
+         Buffers: shared hit=10
+         ->  Nested Loop Left Join (actual time=0.023..0.023 rows=1 loops=1)
+               Buffers: shared hit=5
+               ->  Index Scan using accounts_pkey on accounts a (actual time=0.008..0.008 rows=1 loops=1)
+                     Index Cond: (id = 13)
+                     Buffers: shared hit=3
+               ->  Limit (actual time=0.014..0.014 rows=1 loops=1)
+                     Buffers: shared hit=2
+                     ->  Index Scan Backward using index_balance_checkpoints_on_account_horizon on balance_checkpoints (actual time=0.013..0.013 rows=1 loops=1)
+                           Index Cond: (account_id = a.id)
+                           Buffers: shared hit=2
+         ->  Index Only Scan using index_postings_account_txid on postings p (actual time=0.013..0.015 rows=18 loops=1)
+               Index Cond: ((account_id = 13) AND (txid >= COALESCE(balance_checkpoints.txid_horizon, '0'::xid8)))
+               Heap Fetches: 18
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.477 ms
+ Execution Time: 0.097 ms
+(24 rows)
+
+
+==================== 2. AML risk rules (velocity + structuring) per transfer
+BEGIN
+DROP INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+---- BEFORE: two queries, plain (sender_id, created_at) index -> heap visits for status/amount
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.078..0.079 rows=1 loops=1)
+   Buffers: shared hit=3 read=3
+   I/O Timings: shared read=0.044
+   ->  Index Scan using index_transfers_on_sender_id_and_created_at on transfers (actual time=0.076..0.077 rows=0 loops=1)
+         Index Cond: ((sender_id = 12) AND (created_at > (now() - '00:01:00'::interval)))
+         Filter: ((status)::text = 'completed'::text)
+         Buffers: shared hit=3 read=3
+         I/O Timings: shared read=0.044
+ Planning:
+   Buffers: shared hit=18 read=2
+   I/O Timings: shared read=0.022
+ Planning Time: 0.217 ms
+ Execution Time: 0.106 ms
+(13 rows)
+
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.046..0.046 rows=1 loops=1)
+   Buffers: shared hit=27
+   ->  Index Scan using index_transfers_on_sender_id_and_created_at on transfers (actual time=0.045..0.045 rows=0 loops=1)
+         Index Cond: ((sender_id = 12) AND (created_at > (now() - '01:00:00'::interval)))
+         Filter: ((amount_minor >= 900000) AND (amount_minor < 1000000) AND ((status)::text = 'completed'::text))
+         Rows Removed by Filter: 24
+         Buffers: shared hit=27
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.073 ms
+ Execution Time: 0.061 ms
+(11 rows)
+
+---- BEFORE: daily limit
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.191..0.191 rows=1 loops=1)
+   Buffers: shared hit=139
+   ->  Index Scan using index_transfers_on_sender_id_and_created_at on transfers (actual time=0.016..0.182 rows=137 loops=1)
+         Index Cond: ((sender_id = 12) AND (created_at >= date_trunc('day'::text, now())) AND (created_at <= now()))
+         Filter: ((status)::text = 'completed'::text)
+         Buffers: shared hit=139
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.065 ms
+ Execution Time: 0.204 ms
+(10 rows)
+
+ROLLBACK
+VACUUM
+---- AFTER: one query, covering index (sender_id, created_at) INCLUDE (status, amount_minor) -> index-only scan
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.031..0.031 rows=1 loops=1)
+   Buffers: shared hit=4
+   ->  Index Only Scan using index_transfers_sender_recent on transfers (actual time=0.024..0.026 rows=24 loops=1)
+         Index Cond: ((sender_id = 12) AND (created_at > (now() - '01:00:00'::interval)))
+         Filter: ((status)::text = 'completed'::text)
+         Heap Fetches: 0
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.120 ms
+ Execution Time: 0.060 ms
+(11 rows)
+
+---- AFTER: daily limit
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.051..0.052 rows=1 loops=1)
+   Buffers: shared hit=5
+   ->  Index Only Scan using index_transfers_sender_recent on transfers (actual time=0.026..0.041 rows=137 loops=1)
+         Index Cond: ((sender_id = 12) AND (created_at >= date_trunc('day'::text, now())) AND (created_at <= now()))
+         Filter: ((status)::text = 'completed'::text)
+         Heap Fetches: 0
+         Buffers: shared hit=5
+ Planning Time: 0.076 ms
+ Execution Time: 0.084 ms
+(9 rows)
+
+
+==================== 3. wallet row locks (FOR UPDATE, ascending id) - unchanged plan, contention is the cost
+BEGIN
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ LockRows (actual time=0.032..0.034 rows=2 loops=1)
+   Buffers: shared hit=7
+   ->  Index Scan using accounts_pkey on accounts (actual time=0.014..0.015 rows=2 loops=1)
+         Index Cond: (id = ANY ('{22,1}'::bigint[]))
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=30
+ Planning Time: 0.182 ms
+ Execution Time: 0.049 ms
+(9 rows)
+
+==================== 4. balance update - BEFORE: one UPDATE per account
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Update on accounts (actual time=0.152..0.152 rows=0 loops=1)
+   Buffers: shared hit=21
+   ->  Index Scan using accounts_pkey on accounts (actual time=0.008..0.008 rows=1 loops=1)
+         Index Cond: (id = 22)
+         Buffers: shared hit=3
+ Planning Time: 0.026 ms
+ Execution Time: 0.214 ms
+(7 rows)
+
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Update on accounts (actual time=0.047..0.047 rows=0 loops=1)
+   Buffers: shared hit=7
+   ->  Index Scan using accounts_pkey on accounts (actual time=0.016..0.016 rows=1 loops=1)
+         Index Cond: (id = 1)
+         Buffers: shared hit=3
+ Planning Time: 0.017 ms
+ Execution Time: 0.061 ms
+(7 rows)
+
+---- AFTER: one UPDATE ... FROM unnest() for all accounts of the entry
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Update on accounts (actual time=0.275..0.275 rows=0 loops=1)
+   Buffers: shared hit=12
+   ->  Nested Loop (actual time=0.214..0.217 rows=2 loops=1)
+         Buffers: shared hit=6
+         ->  Function Scan on d (actual time=0.203..0.203 rows=2 loops=1)
+         ->  Index Scan using accounts_pkey on accounts (actual time=0.005..0.005 rows=1 loops=2)
+               Index Cond: (id = d.id)
+               Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.074 ms
+ Trigger for constraint fk_rails_b1e30bebc8: time=0.182 calls=2
+ Execution Time: 0.483 ms
+(13 rows)
+
+ROLLBACK
+
+==================== 5. postings insert (+ txid trigger, + covering index) and the balanced-entry check
+BEGIN
+INSERT 0 1
+                                QUERY PLAN                                 
+---------------------------------------------------------------------------
+ Insert on postings (actual time=0.542..0.542 rows=0 loops=1)
+   Buffers: shared hit=57
+   ->  Values Scan on "*VALUES*" (actual time=0.055..0.058 rows=2 loops=1)
+         Buffers: shared hit=13
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.052 ms
+ Trigger for constraint fk_rails_9e48d90554: time=0.202 calls=2
+ Trigger for constraint fk_rails_317b87bc60: time=0.111 calls=2
+ Trigger postings_stamp_txid: time=0.133 calls=2
+ Execution Time: 0.867 ms
+(11 rows)
+
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.012..0.013 rows=1 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan using index_postings_on_journal_entry_id on postings (actual time=0.008..0.009 rows=2 loops=1)
+         Index Cond: (journal_entry_id = 429593)
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.055 ms
+ Execution Time: 0.024 ms
+(9 rows)
+
+ROLLBACK

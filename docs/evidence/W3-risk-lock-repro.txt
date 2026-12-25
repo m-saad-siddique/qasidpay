@@ -1,0 +1,9 @@
+# W3: test/services/risk_case_lock_test.rb run against the OLD RiskCasesService.attach! (subject.lock! = FOR UPDATE):
+28:      subject.lock!
+Failure:
+Expected: [:ok, :ok]
+  Actual: [:ok, :deadlock]
+Finished in 12.687923s, 0.1576 runs/s, 0.0788 assertions/s.
+2 runs, 1 assertions, 1 failures, 1 errors, 0 skips
+# (the second test errors: attach! blocked behind the open transfer until lock_timeout)
+# With FOR NO KEY UPDATE: 2 runs, 0 failures, 0 errors (both tests are in the ci suite).

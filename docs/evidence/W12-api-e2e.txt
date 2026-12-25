@@ -1,0 +1,189 @@
+# W12 live API e2e (2026-12-22 13:24 PKT) - mobile/e2e/api-e2e.ts against https://localhost:8443 (Caddy -> web), app's own ApiClient + software P-256 keys
+# Re-run after the W8 red-team fixes (passkey credential shape, refresh race grace + leaked token, behaviour score on mobile money-out). 4 new steps.
+# The two '>Rs 10,000' steps are refused earlier by the new-device cool-off (also a 403, also correct); the presence path itself is covered by test/integration/w12_mobile_security_test.rb.
+# The behaviour step pays QP_NEW_PAYEE (default hamza@qasidpay.test) Rs 50 in the sandbox book; once that payee is known to the demo user it reports 'skipped: payee already known'.
+
+PASS  config is public and names the signing scheme  -- attestation=sandbox
+PASS  a TOTP user cannot enroll a new phone with the password alone  -- 401 otp_required
+PASS  enrollment: hardware-key proofs + sandbox attestation accepted  -- mdev_qUcP0BmxNz4mPGy9vPkd verdict=device risk=low
+PASS  signed GET /home  -- balances=PKR:1227000
+PASS  home ETag -> 304 when nothing changed  -- etag=W/"4aeeccc7d469b516cc43d2c8ee67d48a"
+PASS  people lookup  -- @ayesha2
+PASS  transfer Rs 50 is idempotent (same key -> same transfer)  -- tr_TydDZdqg9WMWAQm0
+PASS  above Rs 10,000 without biometrics -> 403 presence_required  -- 403 new_device_cooling_off
+PASS  biometric approval of a DIFFERENT amount is refused (dynamic linking)  -- 403 new_device_cooling_off
+PASS  replayed request (same nonce) -> nonce_replayed  -- 401 nonce_replayed
+PASS  tampered body -> signature_invalid  -- 401 signature_invalid
+PASS  10-minute-old request -> timestamp_skew  -- 401 timestamp_skew
+PASS  stolen access token signed by another key -> signature_invalid  -- 401 signature_invalid
+PASS  bearer token alone (no signature) is useless  -- 401
+PASS  card reveal  -- skipped: no sandbox card
+PASS  notifications list  -- unread=47
+PASS  sandbox push inbox reachable (signed)  -- 0 messages
+PASS  statement JSON  -- 34 postings
+PASS  KYC liveness challenges are issued by the server  -- turn_right,turn_left,smile
+PASS  refresh rotates the refresh token  -- new pair issued
+PASS  replaying the OLD refresh token -> refresh_token_reused  -- 401 refresh_token_reused
+PASS  ...and the whole device is revoked (even the newest token dies)  -- 401 device_revoked
+PASS  own parallel refresh inside the 2 s grace -> 409 refresh_conflict (no revocation)  -- 409 refresh_conflict
+PASS  ...the race loser rotates the winner's successor and stays signed in  -- rotated=true home=true
+PASS  a live refresh token sent without its device key signature (copied off the phone) -> device revoked  -- 401 signature_invalid, then device_revoked
+PASS  behaviour score on mobile money-out: new phone + new payee -> presence_required, same key + presence -> sent  -- 403 presence_required -> tr_h67TuXtYRfmAobUA
+PASS  Frida at enrollment -> risk high  -- verdict=failed
+PASS  ...money-out refused on that phone  -- 403 risk_blocked
+PASS  sign out revokes the device  -- 401 device_revoked
+
+29/29 steps passed
+{
+ "base": "https://localhost:8443",
+ "when": "2026-12-22T08:23:58.093Z",
+ "passed": 29,
+ "total": 29,
+ "results": [
+  {
+   "step": "config is public and names the signing scheme",
+   "ok": true,
+   "detail": "attestation=sandbox"
+  },
+  {
+   "step": "a TOTP user cannot enroll a new phone with the password alone",
+   "ok": true,
+   "detail": "401 otp_required"
+  },
+  {
+   "step": "enrollment: hardware-key proofs + sandbox attestation accepted",
+   "ok": true,
+   "detail": "mdev_qUcP0BmxNz4mPGy9vPkd verdict=device risk=low"
+  },
+  {
+   "step": "signed GET /home",
+   "ok": true,
+   "detail": "balances=PKR:1227000"
+  },
+  {
+   "step": "home ETag -> 304 when nothing changed",
+   "ok": true,
+   "detail": "etag=W/\"4aeeccc7d469b516cc43d2c8ee67d48a\""
+  },
+  {
+   "step": "people lookup",
+   "ok": true,
+   "detail": "@ayesha2"
+  },
+  {
+   "step": "transfer Rs 50 is idempotent (same key -> same transfer)",
+   "ok": true,
+   "detail": "tr_TydDZdqg9WMWAQm0"
+  },
+  {
+   "step": "above Rs 10,000 without biometrics -> 403 presence_required",
+   "ok": true,
+   "detail": "403 new_device_cooling_off"
+  },
+  {
+   "step": "biometric approval of a DIFFERENT amount is refused (dynamic linking)",
+   "ok": true,
+   "detail": "403 new_device_cooling_off"
+  },
+  {
+   "step": "replayed request (same nonce) -> nonce_replayed",
+   "ok": true,
+   "detail": "401 nonce_replayed"
+  },
+  {
+   "step": "tampered body -> signature_invalid",
+   "ok": true,
+   "detail": "401 signature_invalid"
+  },
+  {
+   "step": "10-minute-old request -> timestamp_skew",
+   "ok": true,
+   "detail": "401 timestamp_skew"
+  },
+  {
+   "step": "stolen access token signed by another key -> signature_invalid",
+   "ok": true,
+   "detail": "401 signature_invalid"
+  },
+  {
+   "step": "bearer token alone (no signature) is useless",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "step": "card reveal",
+   "ok": true,
+   "detail": "skipped: no sandbox card"
+  },
+  {
+   "step": "notifications list",
+   "ok": true,
+   "detail": "unread=47"
+  },
+  {
+   "step": "sandbox push inbox reachable (signed)",
+   "ok": true,
+   "detail": "0 messages"
+  },
+  {
+   "step": "statement JSON",
+   "ok": true,
+   "detail": "34 postings"
+  },
+  {
+   "step": "KYC liveness challenges are issued by the server",
+   "ok": true,
+   "detail": "turn_right,turn_left,smile"
+  },
+  {
+   "step": "refresh rotates the refresh token",
+   "ok": true,
+   "detail": "new pair issued"
+  },
+  {
+   "step": "replaying the OLD refresh token -> refresh_token_reused",
+   "ok": true,
+   "detail": "401 refresh_token_reused"
+  },
+  {
+   "step": "...and the whole device is revoked (even the newest token dies)",
+   "ok": true,
+   "detail": "401 device_revoked"
+  },
+  {
+   "step": "own parallel refresh inside the 2 s grace -> 409 refresh_conflict (no revocation)",
+   "ok": true,
+   "detail": "409 refresh_conflict"
+  },
+  {
+   "step": "...the race loser rotates the winner's successor and stays signed in",
+   "ok": true,
+   "detail": "rotated=true home=true"
+  },
+  {
+   "step": "a live refresh token sent without its device key signature (copied off the phone) -> device revoked",
+   "ok": true,
+   "detail": "401 signature_invalid, then device_revoked"
+  },
+  {
+   "step": "behaviour score on mobile money-out: new phone + new payee -> presence_required, same key + presence -> sent",
+   "ok": true,
+   "detail": "403 presence_required -> tr_h67TuXtYRfmAobUA"
+  },
+  {
+   "step": "Frida at enrollment -> risk high",
+   "ok": true,
+   "detail": "verdict=failed"
+  },
+  {
+   "step": "...money-out refused on that phone",
+   "ok": true,
+   "detail": "403 risk_blocked"
+  },
+  {
+   "step": "sign out revokes the device",
+   "ok": true,
+   "detail": "401 device_revoked"
+  }
+ ]
+}

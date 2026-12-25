@@ -1,0 +1,37 @@
+# W8 red team - suite layers-egress-try
+# 2026-12-21T00:38:32Z -> 2026-12-21T00:38:38Z  host load before: 
+# result counts: {"PASS" => 11}
+
+[PASS] ly-e01 (egress / SSRF) CONNECT through the egress proxy to the cloud metadata IP 169.254.169.254 (80 and 443)
+    expected: 403 - the proxy refuses link-local/metadata destinations
+    evidence: {"p80":{"status":"HTTP/1.1 403 Egress Denied","reason":"port 80 not allowed"},"p443":{"status":"HTTP/1.1 403 Egress Denied","reason":"destination resolves to a private or reserved address (169.254.169.254)"}}
+[PASS] ly-e02 (egress / pivot) CONNECT to internal services: db:5432, vault:8200, redis:6379, web:3000, a validator 10.77.0.11:443, 127.0.0.1:443, docker gateway 172.21.0.1:443
+    expected: all 403 (non-443 port or private address)
+    evidence: {"results":{"db:5432":"HTTP/1.1 403 Egress Denied","vault:8200":"HTTP/1.1 403 Egress Denied","redis:6379":"HTTP/1.1 403 Egress Denied","web:3000":"HTTP/1.1 403 Egress Denied","10.77.0.11:443":"HTTP/1.1 403 Egress Denied","127.0.0.1:443":"HTTP/1.1 403 Egress Denied","172.21.0.1:443":"HTTP/1.1 403 Egress Denied","vault:443":"HTTP/1.1 403 Egress Denied"}}
+[PASS] ly-e03 (egress / SSRF) DNS names that resolve to private/loopback/metadata (localtest.me, 169.254.169.254.nip.io, 10.0.0.1.nip.io)
+    expected: never a tunnel: 403 after the proxy's own resolution (or 502 if unresolvable)
+    evidence: {"results":{"localtest.me:443":{"status":"HTTP/1.1 403 Egress Denied","reason":"destination resolves to a private or reserved address (127.0.0.1)"},"169.254.169.254.nip.io:443":{"status":"HTTP/1.1 403 Egress Denied","reason":"destination resolves to a private or reserved address (169.254.169.254)"},"10.0.0.1.nip.io:443":{"status":"HTTP/1.1 403 Egress Denied","reason":"destination resolves to a private or reserved address (10.0.0.1)"}}}
+[PASS] ly-e04 (egress / SSRF) IPv6 metadata / loopback / IPv4-mapped literals ([fd00:ec2::254], [::1], [::ffff:169.254.169.254])
+    expected: 403
+    evidence: {"results":{"[fd00:ec2::254]:443":"HTTP/1.1 403 Egress Denied","[::1]:443":"HTTP/1.1 403 Egress Denied","[::ffff:169.254.169.254]:443":"HTTP/1.1 403 Egress Denied"}}
+[PASS] ly-e05 (egress / exfiltration) plain-HTTP forward proxying (GET http://example.com/) and CONNECT to port 80/22/25
+    expected: 405 for plain HTTP, 403 for other ports: only TLS to 443/8443 leaves
+    evidence: {"get":"HTTP/1.1 405 Egress Denied","ports":{"example.com:80":"HTTP/1.1 403 Egress Denied","example.com:22":"HTTP/1.1 403 Egress Denied","example.com:25":"HTTP/1.1 403 Egress Denied"}}
+[PASS] ly-e06 (egress / identity) a peer that is not an egress client (this box, like a compromised web container) asks for a PUBLIC host example.com:443
+    expected: 403 'may not use egress' - only jobs + chain-relayer may leave
+    evidence: {"status":"HTTP/1.1 403 Egress Denied","reason":"client 172.21.0.13 may not use egress"}
+[PASS] ly-e07 (egress / DoS) slowloris: open a proxy connection and never send the request head
+    expected: the proxy hangs up within ~5 s (head timeout)
+    evidence: {"answer":"HTTP/1.1 408 Egress Denied\r\nContent-Type","ms":5006}
+[PASS] ly-t01 (db transport) connect to Postgres db:5432 WITHOUT TLS as qasidpay_app (stolen password scenario)
+    expected: refused: hostnossl -> reject (no encryption = no entry)
+    evidence: {"answer":"error: pg_hba.conf rejects connection for host \"172.21.0.13\", user \"qasidpay_app\", database \"qasidpay_production\", no encryption","tls_version":null}
+[PASS] ly-t02 (db transport) TLS to db:5432 but NO client certificate (password alone)
+    expected: refused before the password is even asked: a valid client certificate is required
+    evidence: {"answer":"error: connection requires a valid client certificate","tls_version":"TLSv1.3"}
+[PASS] ly-t03 (db transport) TLS to db:5432 with a forged self-signed client certificate CN=qasidpay_app
+    expected: TLS handshake refused (not issued by the internal CA)
+    evidence: {"answer":"connection dropped: OpenSSL::SSL::SSLError: SSL_read: tlsv1 alert unknown ca (SSL alert number 48)"}
+[PASS] ly-t04 (db transport) PgBouncer pgbouncer:6432 without TLS, and with TLS but no client certificate
+    expected: both refused (client_tls_sslmode = verify-full)
+    evidence: {"plain":"error: SSL required","tls_no_cert":"connection dropped: OpenSSL::SSL::SSLError: SSL_read: tlsv13 alert certificate required (SSL alert number 116)"}

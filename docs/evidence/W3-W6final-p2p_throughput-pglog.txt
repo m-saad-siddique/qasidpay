@@ -1,0 +1,5 @@
+db-1  | 2026-12-20 10:26:30.410 UTC [128461] LOG:  duration: 304.304 ms  plan:
+db-1  | 2026-12-20 10:27:46.394 UTC [128728] LOG:  process 128728 still waiting for ShareLock on transaction 4802953 after 200.159 ms
+db-1  | 2026-12-20 10:27:49.955 UTC [129977] LOG:  process 129977 still waiting for ShareLock on transaction 4806193 after 206.126 ms
+db-1  | 2026-12-20 10:27:50.171 UTC [129977] LOG:  duration: 413.447 ms  plan:
+db-1  | 2026-12-20 10:27:50.330 UTC [125143] LOG:  duration: 298.264 ms  plan:

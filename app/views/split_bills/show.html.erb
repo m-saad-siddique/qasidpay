@@ -1,0 +1,13 @@
+<% reqs = @split.payment_requests.includes(:payer).order(:id); due = reqs.sum(&:amount_minor) %>
+<%= page_header(@split.note || "Split bill", "Total #{rs(@split.total_minor)} · collected #{rs(@split.collected_minor)}", back: ["Split a bill", new_split_bill_path]) %>
+<section class="card pad-l">
+  <div class="limit"><span>Collected</span><span class="num"><%= rs(@split.collected_minor) %> / <%= rs(due) %></span></div>
+  <progress max="<%= [due, 1].max %>" value="<%= @split.collected_minor %>" aria-label="Collected"></progress>
+  <div class="list mt">
+    <% reqs.each do |r| %>
+      <div class="li"><%= avatar(r.payer.full_name) %><div class="li-main"><span class="t">@<%= r.payer.handle %></span></div>
+        <div class="li-end"><span class="amt"><%= rs(r.amount_minor) %></span><%= status_badge(r.status) %></div>
+        <% if r.payer_id == current_user.id && r.status == "pending" %><%= link_to "Pay my share", payment_request_path(r.token), class: "btn sm primary" %><% end %></div>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,563 @@
+{
+  "baseline_of": "fuzz",
+  "note": "First fuzz run BEFORE the W8 appsec fixes (kept as the before-picture). Not a live suite: redteam/report.rb only counts files with a \"suite\" key.",
+  "started_at": "2026-12-20T23:56:38Z",
+  "finished_at": "2026-12-20T23:57:36Z",
+  "host_load_before": "56.81 44.55 34.22",
+  "base": "http://web:3000",
+  "counts": {
+    "FAIL": 3,
+    "PASS": 2
+  },
+  "notes": [
+    "seed 185120705, 3000 cases, 14 workers; personas rt-fuzz* (never funded)"
+  ],
+  "results": [
+    {
+      "id": "fz-01",
+      "category": "fuzz robustness",
+      "technique": "3000 mutated requests over 47 API operations (types, sizes, unicode, nesting, boundary numbers, encodings, headers, auth, ids)",
+      "expected": "no HTTP 5xx",
+      "result": "FAIL",
+      "ms": 0,
+      "evidence": {
+        "statuses": {
+          "200": 509,
+          "201": 105,
+          "202": 27,
+          "400": 884,
+          "401": 314,
+          "402": 10,
+          "403": 2,
+          "404": 805,
+          "409": 119,
+          "422": 116,
+          "500": 107
+        },
+        "five_xx": 107
+      },
+      "fix": "ApiParamGuard (scalar-only params + documented nesting, timestamp bounds, RangeError -> 400) included in Api::V1::BaseController"
+    },
+    {
+      "id": "fz-02",
+      "category": "fuzz info leak",
+      "technique": "every response body scanned for stack traces, SQL, Ruby/Rails class names, file paths",
+      "expected": "none (unless echoing the attacker's own text)",
+      "result": "FAIL",
+      "ms": 0,
+      "evidence": {
+        "leaks": {
+          "leak:#<ActionController::Parameters ": 23
+        }
+      }
+    },
+    {
+      "id": "fz-03",
+      "category": "fuzz error shape",
+      "technique": "every 4xx body parsed",
+      "expected": "JSON {error:{type,message}} (request_id in body or X-Request-Id)",
+      "result": "FAIL",
+      "ms": 0,
+      "evidence": {
+        "bad_shape": {
+          "error_shape": 780,
+          "not_json": 121
+        },
+        "no_request_id_in_body": 90,
+        "puma_level_plain": {}
+      },
+      "fix": "W8::ApiErrorsApp (config/initializers/w8_api_errors.rb): unparseable JSON/query, unknown /api routes and crashes use the API error shape"
+    },
+    {
+      "id": "fz-04",
+      "category": "fuzz coverage",
+      "technique": "signature-guided corpus (route, status, error type/code, message class)",
+      "expected": "corpus keeps finding new behaviour, then plateaus",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "unique_signatures": 596,
+        "corpus_size": 737,
+        "growth": [
+          [
+            1000,
+            336
+          ],
+          [
+            2000,
+            484
+          ],
+          [
+            3000,
+            596
+          ],
+          [
+            3000,
+            596
+          ],
+          [
+            3000,
+            596
+          ]
+        ],
+        "rate_per_s": 60.5
+      }
+    },
+    {
+      "id": "fz-05",
+      "category": "fuzz harness",
+      "technique": "transport errors + throttled answers",
+      "expected": "no connection resets/timeouts (a crash of a Puma worker would show here); 429s rare",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "transport": {
+          "Errno::ECONNRESET": 2
+        },
+        "throttled": 0
+      }
+    }
+  ],
+  "fuzz": {
+    "seed": 185120705,
+    "cases": 3000,
+    "elapsed_s": 49.567,
+    "unique_signatures": 596,
+    "violations": {
+      "http_500": 107,
+      "error_shape": 780,
+      "not_json": 121,
+      "leak:#<ActionController::Parameters ": 23
+    },
+    "examples": [
+      {
+        "violations": [
+          "http_500",
+          "error_shape"
+        ],
+        "op": "POST /auth/token",
+        "verb": "post",
+        "path": "/api/v1/auth/token",
+        "body": "{\"email\":\"fuzz+580@redteam.test\",\"password\":\"not-the-password\",\"otp\":\"000000\"}",
+        "headers": {
+          "Content-Type": "application/json",
+          "QasidPay-Version": "\ud83d\ude00"
+        },
+        "status": 500,
+        "response": "{\"status\":500,\"error\":\"Internal Server Error\"}",
+        "mutations": [
+          "version"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /auth/token",
+        "verb": "post",
+        "path": "/api/v1/auth/token",
+        "body": "a=%%%%%",
+        "headers": {
+          "Content-Type": "application/json",
+          "QasidPay-Version": "2026-12-19"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "raw_body",
+          "drop_param",
+          "value"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /auth/token",
+        "verb": "post",
+        "path": "/api/v1/auth/token",
+        "body": "\ufffd\ufffd\u0000x",
+        "headers": {
+          "Content-Type": "application/json",
+          "QasidPay-Version": "2026-12-19"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "big_list",
+          "raw_body"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /auth/token",
+        "verb": "post",
+        "path": "/api/v1/auth/token",
+        "body": "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><x>&e;</x>",
+        "headers": {
+          "Content-Type": "application/json",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "00000000"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "value",
+          "raw_body",
+          "id",
+          "idem"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /payouts",
+        "verb": "post",
+        "path": "/api/v1/payouts",
+        "body": "true",
+        "headers": {
+          "Content-Type": "multipart/form-data; boundary=x",
+          "QasidPay-Version": "2026-12-19 ",
+          "Idempotency-Key": "fuzz-reused-key-2"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "version",
+          "duplicate_idem",
+          "raw_body"
+        ]
+      },
+      {
+        "violations": [
+          "http_500",
+          "error_shape"
+        ],
+        "op": "POST /plans",
+        "verb": "post",
+        "path": "/api/v1/plans",
+        "body": "name=fuzz+name+7647&amount=2141&interval%5Ba%5D%5Ba%5D%5Ba%5D%5B%5D%5Ba%5D%5Ba%5D%5Ba%5D%5Ba%5D%5B%5D%5Ba%5D%5Ba%5D%5B%5D%5B%5D%5B%5D%5Ba%5D%5B%5D%5Ba%5D%5B%5D%5B%5D%5B%5D%5Ba%5D%5Ba%5D%5B%5D%5B%5D%5B%5D%5B%5D%5Ba%5D%5B%5D%5B%5D%5Ba%5D=week&interval_count=1&trial_period_days=0",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "fz-fd10d81b42b754ba88ade064"
+        },
+        "status": 500,
+        "response": "{\"status\":500,\"error\":\"Internal Server Error\"}",
+        "mutations": [
+          "type_confuse"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "GET /plans/{id}",
+        "verb": "delete",
+        "path": "/api/v1/plans/plan_oZKiSqo4EedhIZ",
+        "body": "",
+        "headers": {
+          "Content-Type": "application/xml",
+          "QasidPay-Version": "2099-01-01",
+          "Idempotency-Key": "fz-bcb5d1eddab1e9e168c3d346"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "verb",
+          "ctype",
+          "idem",
+          "version"
+        ]
+      },
+      {
+        "violations": [
+          "not_json"
+        ],
+        "op": "GET /invoices",
+        "verb": "get",
+        "path": "/api/v1/invoices?lines%5B%5D%5Bdescription%5D=9007199254740993&lines%5B%5D%5Bamount%5D=100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "body": "",
+        "headers": {
+          "QasidPay-Version": "2026-12-19"
+        },
+        "status": 400,
+        "response": "",
+        "mutations": [
+          "big_list",
+          "auth",
+          "big_list"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /payment_links",
+        "verb": "options",
+        "path": "/api/v1/payment_links?description=fuzz+description+2340&amount%5B%5D=1499&amount%5B%5D=1499&amount%5B%5D%5Ba%5D%5B%5D=1499&max_uses=5&capture_method=manual&expires_at=1800726315",
+        "body": "",
+        "headers": {
+          "QasidPay-Version": "latest",
+          "Idempotency-Key": "fz-54513d17f89f0fc3004584f5"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "verb",
+          "type_confuse",
+          "id",
+          "version"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /plans",
+        "verb": "post",
+        "path": "/api/v1/plans",
+        "body": "name=fuzz+name+7647&amount=2141&interval=week&interval_count=100000000&trial_period_days=0",
+        "headers": {
+          "Content-Type": "multipart/form-data; boundary=x",
+          "QasidPay-Version": "2099-01-01"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "idem",
+          "ctype",
+          "version",
+          "value"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /invoices",
+        "verb": "put",
+        "path": "/api/v1/invoices",
+        "body": "{\"lines\":[{\"description\":\"fuzz lines[][description] 91\",\"amount\":{\"a\":[{\"a\":{\"a\":[{\"a\":{\"a\":[[[{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":[{\"a\":{\"a\":{\"a\":{\"a\":[{\"a\":[[[[{\"a\":[{\"a\":{\"a\":1860}}]}]]]]}]}}}}]}}}}}}]]]}}]}}]}}],\"due_date\":\"2027-01-15\",\"customer\":\"@red3016\",\"customer_email\":\"fuzz+78@redteam.test\",\"cus",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-16",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "fz-1c4104c4830d4397157be6d0"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "verb",
+          "type_confuse",
+          "ctype"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "GET /test_clocks/{id}",
+        "verb": "options",
+        "path": "/api/v1/test_clocks/clock_wPGjXWEyoZUqES",
+        "body": "",
+        "headers": {
+          "QasidPay-Version": "\ud83d\ude00",
+          "Idempotency-Key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "type_confuse",
+          "version",
+          "type_confuse",
+          "idem",
+          "verb"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "GET /invoices/{id}",
+        "verb": "patch",
+        "path": "/api/v1/invoices/in_9uKmyprtcvAwryVe",
+        "body": "k%00ey=v",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "00000000"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "unicode_key",
+          "verb",
+          "encoding",
+          "idem"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "GET /events",
+        "verb": "get",
+        "path": "/api/v1/events",
+        "body": "\ufeff{\"amount\":100}",
+        "headers": {
+          "Content-Type": "application/json",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "fuzz-reused-key-3"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "raw_body",
+          "duplicate_idem",
+          "encoding",
+          "unicode_key"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "GET /invoices/{id}",
+        "verb": "patch",
+        "path": "/api/v1/invoices/in_9uKmyprtcvAwryVe",
+        "body": "k%00ey%5B%5D=v&k%00ey%5B%5D=v&k%00ey%5B%5D%5Ba%5D%5B%5D=v&lines%5B%5D%5Bdescription%5D=true&lines%5B%5D%5Bamount%5D=+100+&lines%5B%5D%5Bdescription%5D=pi_&lines%5B%5D%5Bamount%5D=99&lines%5B%5D%5Bdescription%5D=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "00000000"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "unicode_key",
+          "verb",
+          "encoding",
+          "idem",
+          "type_confuse",
+          "big_list"
+        ]
+      },
+      {
+        "violations": [
+          "not_json"
+        ],
+        "op": "GET /plans/{id}",
+        "verb": "delete",
+        "path": "/api/v1/plans/plan_oZKiSqo4EedhIZ?lines%5B%5D%5Bdescription%5D=true&lines%5B%5D%5Bamount%5D=100&lines%5B%5D%5Bdescription%5D=%40%40&lines%5B%5D%5Bamount%5D=9223372036854775808&lines%5B%5D%5Bdescription%5D=e%CC%81%CC%81%CC%81&lines%5B%5D%5Bamount%5D=1000000000000000000000000000000&lines%5B%5D%5Bdescr",
+        "body": "",
+        "headers": {
+          "Content-Type": "application/xml",
+          "QasidPay-Version": "2099-01-01",
+          "Idempotency-Key": "fz-6b01f4d425c4f6ef8050a9e6"
+        },
+        "status": 400,
+        "response": "",
+        "mutations": [
+          "verb",
+          "ctype",
+          "idem",
+          "version",
+          "encoding",
+          "big_list"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "POST /payment_links",
+        "verb": "patch",
+        "path": "/api/v1/payment_links",
+        "body": "{\"description\":\"fuzz description 2340\",\"amount\":1499,\"max_uses\":[{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":[[{\"a\":[{\"a\":[{\"a\":{\"a\":{\"a\":[{\"a\":[[[[[{\"a\":[{\"a\":[[[{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":5}}}}}}}]]]}]}]]]]]}]}}}]}]}]]}}}}}}}}],\"capture_method\":\"manual\",\"expires_at\":1800726315,\"k\\u0000ey\":\"v\"}",
+        "headers": {
+          "Content-Type": "application/json",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "fz-229524da17550435ecdbcf7e"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "verb",
+          "unicode_key",
+          "type_confuse"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "GET /plans/{id}",
+        "verb": "post",
+        "path": "/api/v1/plans/plan_oZKiSqo4EedhIZ?limit=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "body": "",
+        "headers": {
+          "Content-Type": "multipart/form-data; boundary=x",
+          "QasidPay-Version": "2026-12-19"
+        },
+        "status": 404,
+        "response": "{\"status\":404,\"error\":\"Not Found\"}",
+        "mutations": [
+          "value",
+          "verb",
+          "encoding",
+          "ctype"
+        ]
+      },
+      {
+        "violations": [
+          "error_shape"
+        ],
+        "op": "PATCH /payment_links/{id}",
+        "verb": "patch",
+        "path": "/api/v1/payment_links/plink_lwYGuBRl73o9gAYb",
+        "body": "{\"amount\": -0}",
+        "headers": {
+          "Content-Type": "multipart/form-data; boundary=x",
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "ok-key-%%%"
+        },
+        "status": 400,
+        "response": "{\"status\":400,\"error\":\"Bad Request\"}",
+        "mutations": [
+          "idem",
+          "raw_body",
+          "big_list",
+          "unicode_key",
+          "big_list"
+        ]
+      },
+      {
+        "violations": [
+          "not_json"
+        ],
+        "op": "GET /invoices",
+        "verb": "get",
+        "path": "/api/v1/invoices?lines%5B%5D%5Bdescription%5D=9007199254740993&lines%5B%5D%5Bamount%5D=100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "body": "",
+        "headers": {
+          "QasidPay-Version": "2026-12-19",
+          "Idempotency-Key": "fuzz-reused-key-0"
+        },
+        "status": 400,
+        "response": "",
+        "mutations": [
+          "big_list",
+          "auth",
+          "big_list",
+          "auth",
+          "unicode_key",
+          "add_param",
+          "duplicate_idem"
+        ]
+      }
+    ]
+  }
+}

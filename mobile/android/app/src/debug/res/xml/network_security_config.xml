@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W12 DEBUG build only (overrides main/res/xml): identical pinning and trust for the API, plus
+     cleartext to the Metro bundler (localhost:8081 via adb reverse, 10.0.2.2 on the emulator).
+     There are deliberately NO <debug-overrides> - pinning is never switched off, even in debug. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false">
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">localhost</domain>
+    <domain includeSubdomains="false">10.0.2.2</domain>
+    <trust-anchors>
+      <certificates src="@raw/qasidpay_sandbox_ca" />
+    </trust-anchors>
+    <pin-set expiration="2028-12-31">
+      <pin digest="SHA-256">Tm5s7Dg8VrKYwU4CeIgRJl31sosZ5et8mGMFJz2H6Qg=</pin>
+      <pin digest="SHA-256">5sFeKJ5rWKbM7bNoiy+SRMGIirUcJi0hJkhzOmHPhlQ=</pin>
+    </pin-set>
+  </domain-config>
+</network-security-config>

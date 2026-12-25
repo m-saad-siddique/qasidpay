@@ -1,0 +1,14 @@
+<%= page_header("Accept payments", "Turn on a merchant account: API keys, hosted checkout, counter QR and daily settlement to your bank.") %>
+<div class="grid g-main">
+  <section class="card pad-l">
+    <%= form_with url: biz_onboarding_path do |f| %>
+      <div class="field"><%= f.label :name, "Business name" %><%= f.text_field :name, required: true, placeholder: "Chai Corner" %></div>
+      <div class="field"><%= f.label :iban, "Settlement IBAN" %><%= f.text_field :iban, value: "PK40MEZN0000001123456702", class: "mono" %></div>
+      <%= f.submit "Create merchant account", class: "btn primary lg" %>
+    <% end %>
+  </section>
+  <aside class="card soft"><h2>What you get</h2>
+    <ul class="timeline"><li class="ok"><div class="t">Counter QR</div><div class="s">Customers scan, you see green.</div></li>
+      <li class="ok"><div class="t">Links, invoices, subscriptions</div><div class="s">Get paid without a website.</div></li>
+      <li class="ok"><div class="t">API + webhooks</div><div class="s">Stripe-shaped, idempotent, signed.</div></li></ul></aside>
+</div>

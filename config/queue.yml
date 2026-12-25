@@ -1,0 +1,36 @@
+# W3: queues separated by what they must never wait behind (docs/upgrade/W3-performance.md "Jobs").
+#  ledger       seal every 5 s, balance checkpoints, chain sweep: short, latency-sensitive
+#  webhooks     merchant HTTP deliveries: I/O-bound (up to 10 s timeouts), so more threads
+#  payments/default  payouts, bank polling, reconciliation, settlement
+#  "*"          catch-all (maintenance cleanups, any new queue): one thread
+# Idle polling is one indexed query on solid_queue_ready_executions per interval.
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: [ledger]
+      threads: 2
+      processes: 1
+      polling_interval: 0.2
+    - queues: [webhooks]
+      threads: 5
+      processes: 1
+      polling_interval: 0.2
+    - queues: [payments, default]
+      threads: 3
+      processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
+      polling_interval: 0.5
+    - queues: "*"            # catch-all: maintenance + any queue added later never starves
+      threads: 1
+      processes: 1
+      polling_interval: 2
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

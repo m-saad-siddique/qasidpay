@@ -1,0 +1,12 @@
+# W8 final perf-check (bin/dlock bin/perf-check, 300 transfers/s for 20 s, W8 build with every fix)  2026-12-21T22:22:35Z
+# cold run (web restarted 2 min before, new bench pool): load 4.02 5.95 10.52 -> 5.49 6.04 10.34
+perf-check now: {'p95_ms': 1105.8, 'med_ms': 22.6, 'rps': 293.3, 'dropped': 130, 'failed_rate': 0}
+# warm runs, same pool (pwarm), back to back:
+run 1 load before: { 4.00 5.67 10.11 }
+perf-check now: {'p95_ms': 37.1, 'med_ms': 17.5, 'rps': 299.7, 'dropped': 0, 'failed_rate': 0}
+load after: { 4.53 5.56 9.81 }
+run 2 load before: { 4.53 5.56 9.81 }
+perf-check now: {'p95_ms': 45.6, 'med_ms': 17.6, 'rps': 299.6, 'dropped': 0, 'failed_rate': 0.0283}
+load after: { 4.77 5.52 9.60 }
+
+# reference: p95 45 ms, p50 16 ms, 300 rps, 0 dropped (gate: p95 <= 1.25 x 45 = 56 ms) -> both warm runs PASS

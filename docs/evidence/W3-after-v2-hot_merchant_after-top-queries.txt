@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows  |  hit   | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+-------+--------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    96 |   6330.3 |  65.941 | 1078.3 |   192 |   1458 |    0 | SELECT "accounts"."id" FROM "accounts" WHERE "accounts"."id" IN ($1, $2) ORDER BY "accounts"."id" ASC FOR UPDATE
+ 14099 |   3946.9 |   0.280 |   72.9 | 14099 | 226631 |    0 | INSERT INTO "solid_queue_ready_executions" ("job_id", "queue_name", "priority", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id"
+  3927 |   2410.5 |   0.614 |   52.6 | 11781 | 254739 |   94 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12), ($13, $14, $15, $16, $17, $18) RETURNING "id"
+ 14099 |   2038.1 |   0.145 |   17.4 | 14099 | 264445 |    0 | INSERT INTO "solid_queue_jobs" ("queue_name", "class_name", "arguments", "priority", "active_job_id", "scheduled_at", "finished_at", "concurrency_key", "created_at", "updated_at", "batch_id") VALUES ($1, $2, $3, $4, $5, 
+  3927 |   1733.9 |   0.442 |   46.9 |  3927 | 176282 |    0 | UPDATE "payment_intents" SET "status" = $1, "customer_id" = $2, "journal_entry_id" = $3, "succeeded_at" = $4, "updated_at" = $5, "settlement_state" = $6, "lock_version" = $7 WHERE "payment_intents"."id" = $8 AND "payment
+   132 |   1539.6 |  11.663 |   76.1 |   132 | 212124 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+  7854 |   1241.2 |   0.158 |   16.9 |  7854 |  81640 |  142 | INSERT INTO "idempotency_keys" ("scope","key","fingerprint","status","locked_until","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("scope","key") DO NOTHING RETURNING "id"
+  3927 |   1228.1 |   0.313 |   28.7 |  3927 | 124697 |    0 | INSERT INTO "payment_intents" ("public_id", "merchant_id", "mode", "amount_minor", "fee_minor", "refunded_minor", "currency", "status", "description", "client_secret_digest", "customer_id", "journal_entry_id", "failure_c
+  3927 |   1219.6 |   0.311 |  149.8 |  3927 |  31012 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."id" IN ($1, $2, $3) AND "accounts"."track_balance" = $4 ORDER BY "accounts"."id" ASC FOR UPDATE
+  5884 |    933.2 |   0.159 |   14.2 |  5884 | 187674 |    0 | UPDATE "solid_queue_jobs" SET "finished_at" = $1, "updated_at" = $2 WHERE "solid_queue_jobs"."id" = $3
+  6134 |    909.3 |   0.148 |   12.9 |  6134 |  61119 |    0 | UPDATE accounts SET balance_minor = accounts.balance_minor + d.delta, updated_at = $1 FROM unnest(ARRAY[$2]::bigint[], ARRAY[$3]::bigint[]) AS d(id, delta) WHERE accounts.id = d.id
+  2207 |    908.9 |   0.412 |   20.8 |  2207 | 804747 |    0 | SELECT a.id, COALESCE(c.balance_minor, $1) + COALESCE(SUM(CASE WHEN (p.direction = $2) = (a.kind = $3) THEN p.amount_minor ELSE -p.amount_minor END), $4) FROM accounts a LEFT JOIN LATERAL (SELECT balance_minor, txid_hori
+  6134 |    907.6 |   0.148 |   12.5 |  6134 |  75642 |    0 | INSERT INTO "events" ("public_id", "mode", "merchant_id", "event_type", "payload", "created_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"
+  7854 |    735.4 |   0.094 |   16.8 |  7854 |  65329 |   16 | UPDATE "idempotency_keys" SET "status" = $1, "response_status" = $2, "response_body" = $3, "locked_until" = $4, "updated_at" = $5 WHERE "idempotency_keys"."id" = $6
+  3927 |    728.0 |   0.185 |   14.7 |  3927 |  55813 |    0 | INSERT INTO "notifications" ("user_id", "kind", "title", "body", "url", "read_at", "created_at") VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING "id"
+  2207 |    727.9 |   0.330 |   27.9 |  4414 | 109724 |    0 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12) RETURNING "id"
+  2207 |    676.4 |   0.306 |   26.0 |  2207 |  78089 |    0 | INSERT INTO "chain_settlements" ("chain_id", "reference", "ref_hash", "kind", "mode", "merchant_id", "merchant_hash", "payment_intent_id", "journal_entry_id", "amount_minor", "ledger_at", "origin_at", "chain_tx_id", "sta
+    66 |    667.7 |  10.117 |   37.5 |    66 | 106062 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" IN ($2, $3)
+  2207 |    616.4 |   0.279 |   22.9 |  2207 |  84003 |    0 | UPDATE "payment_intents" SET "settlement_state" = $1, "settled_at" = $2, "settlement_entry_id" = $3, "updated_at" = $4 WHERE "payment_intents"."id" = $5 AND "payment_intents"."lock_version" = $6
+ 12072 |    598.1 |   0.050 |   10.5 | 12072 |  36533 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."code" = $1 LIMIT $2
+  2301 |    579.9 |   0.252 |   21.0 |  2301 |  44035 |    0 | INSERT INTO "webhook_deliveries" ("event_id", "webhook_endpoint_id", "status", "attempts", "next_attempt_at", "response_code", "last_error", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNI
+  6134 |    561.1 |   0.091 |   20.0 |  6134 |  71597 |    0 | INSERT INTO "journal_entries" ("kind", "mode", "reference", "description", "metadata", "entry_hash", "ledger_block_id", "created_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+  5443 |    493.6 |   0.091 |   16.1 |  5109 | 241720 |    0 | SELECT "solid_queue_ready_executions"."id", "solid_queue_ready_executions"."job_id" FROM "solid_queue_ready_executions" WHERE "solid_queue_ready_executions"."queue_name" = $1 ORDER BY "solid_queue_ready_executions"."prio
+  2953 |    401.1 |   0.136 |   29.9 |  2953 |  41363 |    0 | INSERT INTO "solid_queue_claimed_executions" ("job_id","process_id","created_at") VALUES ($1, $2, CURRENT_TIMESTAMP) RETURNING "id"
+    66 |    358.1 |   5.426 |   19.2 |    66 | 110022 |    0 | SELECT COUNT(*) FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2
+(25 rows)
+
+      relname      | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+-------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements |      201 |      6193638 |     8539 |      2221 |      4292 |             0
+ chain_txs         |       67 |       686008 |     6868 |        95 |       189 |             0
+ chain_blocks      |       67 |       602750 |      133 |        33 |         0 |             0
+ chain_anchors     |       67 |        28175 |     4683 |         6 |        12 |             0
+ merchants         |    24378 |        24475 |        0 |         0 |         0 |             0
+ api_keys          |     3916 |        19655 |        0 |         1 |         3 |             3
+ ledger_blocks     |       34 |        14300 |     5656 |         6 |         0 |             0
+ accounts          |        7 |        14294 |    50890 |         0 |      6060 |          5997
+ inbound_webhooks  |        1 |            2 |        0 |         0 |         0 |             0
+ subscriptions     |        0 |            0 |        0 |         0 |         0 |             0
+ postings          |        0 |            0 |     8345 |     15959 |         0 |             0
+ schema_migrations |        0 |            0 |        0 |         0 |         0 |             0
+ notifications     |        0 |            0 |     5135 |      3839 |         0 |             0
+ cards             |        0 |            0 |        0 |         0 |         0 |             0
+ test_clocks       |        0 |            0 |        0 |         0 |         0 |             0
+(15 rows)
+

@@ -1,0 +1,11 @@
+<%# Flash -> toasts. Notices auto-dismiss; alerts stay until closed (role=alert). %>
+<div class="toasts" id="toasts" data-controller="toasts" aria-live="polite">
+  <% flash.each do |type, msg| %>
+    <% next if %w[raw_key raw_secret raw_signing_secret].include?(type.to_s) || msg.blank? %>
+    <div class="toast flash <%= type %>" role="<%= type.to_s == 'alert' ? 'alert' : 'status' %>" data-toasts-target="toast" data-sticky="<%= type.to_s == 'alert' %>">
+      <%= icon(flash_icon(type)) %><div class="msg"><%= msg %></div>
+      <button type="button" class="x" data-action="toasts#close" aria-label="Dismiss"><%= icon("x", cls: "sm") %></button>
+    </div>
+  <% end %>
+  <template data-toasts-target="template"><div class="toast info" role="status"><%= icon("bell") %><div class="msg"></div><button type="button" class="x" data-action="toasts#close" aria-label="Dismiss"><%= icon("x", cls: "sm") %></button></div></template>
+</div>

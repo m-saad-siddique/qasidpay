@@ -1,0 +1,7 @@
+<% leg = intent.chain_settlements.select { |l| l.kind == "instant" }.max_by(&:id) %>
+<% final = leg&.status == "confirmed" %>
+<turbo-frame id="chain-receipt-<%= intent.public_id %>" class="chain-receipt-frame"
+  <% unless final %>data-controller="frame-refresh" data-frame-refresh-url-value="<%= chain_receipt_path(intent.public_id) %>"<% end %>>
+  <p class="mt"><%= chain_receipt_link(intent) %></p>
+  <% if final %><p class="hint">Settled to the merchant at once and receipted on a 4-validator chain — final, cannot be reversed or edited.</p><% end %>
+</turbo-frame>

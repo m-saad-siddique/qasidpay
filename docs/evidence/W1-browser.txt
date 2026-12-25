@@ -1,0 +1,18 @@
+# W1 browser run 2026-12-19T08:48:49.686Z (headless Chrome + CDP virtual authenticator)
+1. password login -> /wallet
+2. TOTP enabled -> Two-factor authentication is on.
+3a. password ok -> /two_factor/new
+3b. TOTP second step -> /wallet
+4. passkey registered -> Chrome virtual authenticator
+5. passkey login -> /wallet
+   session: passkey true
+6. Rs 12,500 transfer with passkey step-up -> /transfers/tr_SLIu7pg94vIYjN7I : Money sent.
+7. sessions table:
+DEVICE	SIGNED IN	LAST ACTIVE	HOW	
+Chrome on macOS (this browser)
+172.20.0.1
+	less than a minute ago	less than a minute ago	
+Passkey	
+Sign out
+   audit trail: security.step_up_passkey, transfer.sent, login.password_ok, security.2fa_enabled, logout, login.password_ok, login.2fa_ok, security.passkey_added, logout, login.passkey_ok, security.step_up_passkey, transfer.sent
+console errors (CSP etc.): none

@@ -1,0 +1,32 @@
+<%= page_header("Balance & payouts", "Standard payouts are free and go with the next bank batch; instant payouts arrive in seconds over Raast for a #{PayoutsService::INSTANT_FEE_BPS / 100.0}% fee.") %>
+<div class="grid g3 eq">
+  <div class="card stat"><span class="k"><%= icon("wallet", cls: "sm") %> Available</span><span class="v"><%= rs(@available) %></span><span class="d">ready to pay out</span></div>
+  <div class="card stat"><span class="k"><%= icon("lock", cls: "sm") %> Rolling reserve</span><span class="v"><%= rs(@reserve) %></span><span class="d"><%= merchant.reserve_bps.zero? ? "none" : "#{merchant.reserve_bps / 100.0}% held #{merchant.reserve_days} days" %></span></div>
+  <div class="card stat"><span class="k"><%= icon("calendar", cls: "sm") %> Schedule</span><span class="v"><%= merchant.payout_schedule.humanize %></span><span class="d">risk score <%= merchant.risk_score %>/100</span></div>
+</div>
+<div class="grid g2 mt">
+  <section class="card pad-l" aria-labelledby="po-h"><h2 id="po-h">Pay out now</h2>
+    <%= form_with url: biz_payouts_path, class: "stack-form", data: { controller: "amount", amount_verb_value: "Pay out", amount_max_value: @available } do |f| %>
+      <%= f.hidden_field :idempotency_key, value: @idempotency_key %>
+      <%= render "shared/amount_field", value: (format("%.2f", @available / 100.0) if @available.positive?) %>
+      <fieldset class="m0"><legend class="label">Speed</legend><div class="seg block mt-s">
+        <label><input type="radio" name="method" value="standard" checked>Standard · free</label>
+        <label><input type="radio" name="method" value="instant">Instant · <%= PayoutsService::INSTANT_FEE_BPS / 100.0 %>%</label></div></fieldset>
+      <% if current_user.totp_enabled %><label>2FA code (large payouts) <%= f.text_field :totp_code, inputmode: "numeric", maxlength: 6, autocomplete: "one-time-code" %></label><% end %>
+      <%= f.submit "Pay out", class: "btn primary block xl", data: { amount_target: "button", turbo_submits_with: "Starting payout…" } %>
+    <% end %>
+    <hr>
+    <%= form_with url: biz_payouts_path, method: :patch do |f| %>
+      <div class="form-grid">
+        <label class="label">Automatic payouts <%= f.select :payout_schedule, %w[daily weekly manual].map { [_1.humanize, _1] }, selected: merchant.payout_schedule %></label>
+        <label class="label">Weekly on <%= f.select :payout_weekday, Date::DAYNAMES.each_with_index.map { [_1, _2] }, selected: merchant.payout_weekday %></label>
+      </div>
+      <%= f.submit "Save schedule", class: "btn mt-s" %>
+    <% end %></section>
+  <section class="card" aria-labelledby="ph-h"><h2 id="ph-h">Payouts</h2>
+    <% if @payouts.empty? %><%= empty_state("upload", "No payouts yet") %><% else %>
+    <ul class="timeline"><% @payouts.each do |p| %>
+      <li class="<%= { 'paid' => 'ok', 'completed' => 'ok', 'succeeded' => 'ok', 'failed' => 'bad' }.fetch(p.status, 'warn') %>"><div class="t"><span><%= p.kind.humanize %> payout</span><span class="num"><%= rs(p.amount_minor) %></span></div>
+        <div class="s"><span class="mono"><%= p.public_id %></span> · <%= p.status.humanize %><%= " · fee #{rs(p.fee_minor)}" if p.fee_minor.positive? %></div></li>
+    <% end %></ul><% end %></section>
+</div>

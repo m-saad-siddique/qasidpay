@@ -1,0 +1,3 @@
+# LedgerVerifier after wiring BehaviourRisk into every web money-out path (2026-12-22 15:24 PKT) - docker compose exec web bin/rails runner LedgerVerifier.call(mode: m) on the redeployed web/jobs
+test: ok=true, 17/17 checks green, problems=[] (1,103,496 entries, 4,144 blocks, 0 unsealed)
+live: ok=true, 17/17 checks green, problems=[] (43 entries, 28 blocks, 0 unsealed)

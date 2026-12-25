@@ -1,0 +1,14 @@
+<%= page_header("Split a bill", "Each friend gets a payment request for their share; you see who has paid.", back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <section class="card pad-l" aria-labelledby="ns-h"><h2 id="ns-h">New split</h2>
+    <%= form_with url: split_bills_path, class: "stack-form", data: { controller: "amount", amount_verb_value: "Split" } do |f| %>
+      <%= render "shared/amount_field", placeholder: "Total", name: "total" %>
+      <label>Friends (@handles, comma separated) <%= f.text_field :handles, placeholder: "@ali, @sana", required: true, autocapitalize: "none" %></label>
+      <label>What for <%= f.text_field :note, maxlength: 140, placeholder: "Dinner at Monal" %></label>
+      <label class="check"><%= f.check_box :include_me, { checked: true, class: "switch-input" }, "1", "0" %> I'm paying a share too</label>
+      <%= f.submit "Send requests", class: "btn primary block lg", data: { amount_target: "button" } %>
+    <% end %></section>
+  <section class="card" aria-labelledby="rs-h"><h2 id="rs-h">Recent splits</h2>
+    <% if @recent.empty? %><%= empty_state("split", "No splits yet") %><% else %>
+    <div class="list"><% @recent.each do |s| %><%= link_to split_bill_path(s.public_id), class: "li" do %><%= icon_avatar("split") %><div class="li-main"><span class="t"><%= s.note || "Split" %></span></div><span class="amt"><%= rs(s.total_minor) %></span><%= icon("chevron-right", cls: "sm") %><% end %><% end %></div><% end %></section>
+</div>

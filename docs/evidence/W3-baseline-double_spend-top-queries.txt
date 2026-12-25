@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows | hit  | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+------+------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    50 |  43479.3 | 869.586 | 1335.2 |  100 | 1049 |    1 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."id" IN ($1, $2) ORDER BY "accounts"."id" ASC FOR UPDATE
+    50 |    108.7 |   2.175 |    5.7 |   50 | 3772 |  114 | INSERT INTO "transfers" ("public_id", "mode", "sender_id", "recipient_id", "amount_minor", "currency", "status", "note", "failure_reason", "journal_entry_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $
+    50 |     99.6 |   1.992 |   11.1 |   50 | 1453 |   69 | INSERT INTO "idempotency_keys" ("scope","key","fingerprint","status","locked_until","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("scope","key") DO NOTHING RETURNING "id"
+    27 |     74.6 |   2.764 |   11.5 |  351 | 3085 |    0 | SELECT a.attname, format_type(a.atttypid, a.atttypmod), pg_get_expr(d.adbin, d.adrelid), a.attnotnull, a.atttypid, a.atttypmod, c.collname, col_description(a.attrelid, a.attnum) AS comment, attidentity AS identity, attge
+    21 |     38.5 |   1.836 |    9.5 |   21 | 2640 |    0 | SELECT distinct i.relname, d.indisunique, d.indkey, pg_get_indexdef(d.indexrelid), pg_catalog.obj_description(i.oid, $1) AS comment, d.indisvalid, ARRAY( SELECT pg_get_indexdef(d.indexrelid, k + $2, $3) FROM generate_sub
+   100 |     26.3 |   0.263 |   12.5 |  100 |  300 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."code" = $1 LIMIT $2
+     5 |     25.4 |   5.075 |   13.5 |    5 | 2605 |    0 | SELECT COUNT(*) FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2
+    50 |     21.2 |   0.424 |    5.9 |    0 |  237 |   13 | SELECT "users".* FROM "users" WHERE "users"."handle" = $1 LIMIT $2
+    63 |     13.5 |   0.214 |    1.7 |   63 |  568 |    0 | SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey) WHERE i.indrelid = $1::regclass AND i.indisprimary ORDER BY array_position(i.indkey, a.attnum)
+    10 |      8.3 |   0.827 |    2.7 |   10 | 1720 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+     5 |      8.2 |   1.640 |    4.1 |    5 | 1175 |    0 | SELECT COUNT(*) FROM "chain_blocks" WHERE "chain_blocks"."chain_id" = $1 AND (minted_at > $2)
+    50 |      7.9 |   0.159 |    0.7 |   50 |  300 |    0 | SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2
+    50 |      7.8 |   0.156 |    2.5 |   50 |  547 |   33 | UPDATE "idempotency_keys" SET "status" = $1, "response_status" = $2, "response_body" = $3, "locked_until" = $4, "updated_at" = $5 WHERE "idempotency_keys"."id" = $6
+    50 |      7.5 |   0.149 |    1.8 |   50 |  150 |    0 | SELECT "users".* FROM "users" WHERE "users"."email_address" = $1 LIMIT $2
+     5 |      6.2 |   1.244 |    2.1 |    5 |  221 |    6 | UPDATE "transfers" SET "journal_entry_id" = $1 WHERE "transfers"."id" = $2
+     5 |      5.4 |   1.085 |    2.2 |   10 |  297 |   12 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12) RETURNING "id"
+     5 |      5.0 |   1.005 |    2.5 |    5 |  467 |   24 | INSERT INTO "journal_entries" ("kind", "mode", "reference", "description", "metadata", "entry_hash", "ledger_block_id", "created_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+    50 |      5.0 |   0.099 |    0.4 |   50 |  648 |    0 | SELECT SUM("transfers"."amount_minor") FROM "transfers" WHERE "transfers"."sender_id" = $1 AND "transfers"."status" = $2 AND "transfers"."created_at" BETWEEN $3 AND $4
+     1 |      4.8 |   4.802 |    4.8 |    1 |   16 |    1 | INSERT INTO "solid_queue_jobs" ("queue_name", "class_name", "arguments", "priority", "active_job_id", "scheduled_at", "finished_at", "concurrency_key", "created_at", "updated_at", "batch_id") VALUES ($1, $2, $3, $4, $5, 
+     1 |      4.7 |   4.712 |    4.7 |    1 |   32 |    0 | INSERT INTO "solid_queue_claimed_executions" ("job_id","process_id","created_at") VALUES ($1, $2, CURRENT_TIMESTAMP) RETURNING "id"
+    50 |      3.6 |   0.072 |    1.5 |   50 |  116 |    2 | SELECT COUNT(*) FROM "transfers" WHERE "transfers"."sender_id" = $1 AND "transfers"."status" = $2 AND (created_at > $3)
+    50 |      3.5 |   0.071 |    0.3 |  100 |  412 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."id" IN ($1, $2) AND "accounts"."track_balance" = $3 ORDER BY "accounts"."id" ASC FOR UPDATE
+     5 |      3.4 |   0.683 |    1.1 |    5 |  945 |    0 | SELECT percentile_cont($1) WITHIN GROUP (ORDER BY v) AS p50, percentile_cont($2) WITHIN GROUP (ORDER BY v) AS p95, count(*) AS n FROM (SELECT finality_ms AS v FROM "chain_settlements" WHERE "chain_settlements"."chain_id"
+    50 |      3.4 |   0.067 |    0.2 |   50 |  150 |    0 | SELECT "sessions".* FROM "sessions" WHERE "sessions"."id" = $1 LIMIT $2
+     5 |      3.0 |   0.594 |    1.0 |    5 |  860 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" IN ($2, $3)
+(25 rows)
+
+       relname        | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+----------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements    |        9 |        33741 |       33 |         0 |         0 |             0
+ chain_blocks         |        3 |        21807 |        3 |         0 |         0 |             0
+ chain_txs            |        3 |         9291 |       59 |         0 |         0 |             0
+ chain_anchors        |       70 |         8470 |        4 |         0 |         0 |             0
+ ledger_blocks        |        4 |          484 |        8 |         0 |         0 |             0
+ api_keys             |       24 |          144 |        0 |         0 |         0 |             0
+ inbound_webhooks     |        2 |            4 |        0 |         0 |         0 |             0
+ schema_migrations    |        0 |            0 |        0 |         0 |         0 |             0
+ ops_approvals        |        0 |            0 |        0 |         0 |         0 |             0
+ ar_internal_metadata |        0 |            0 |        0 |         0 |         0 |             0
+ webhook_deliveries   |        0 |            0 |        0 |         0 |         0 |             0
+ journal_entries      |        0 |            0 |        7 |         2 |         0 |             0
+ payment_requests     |        0 |            0 |        0 |         0 |         0 |             0
+ webhook_endpoints    |        0 |            0 |        0 |         0 |         0 |             0
+ credit_lines         |        0 |            0 |        0 |         0 |         0 |             0
+(15 rows)
+

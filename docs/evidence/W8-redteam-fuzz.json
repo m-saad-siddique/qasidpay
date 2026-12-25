@@ -1,0 +1,174 @@
+{
+  "suite": "fuzz",
+  "started_at": "2026-12-22T06:52:01Z",
+  "finished_at": "2026-12-22T06:53:18Z",
+  "host_load_before": "14.65 11.74 8.68",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 6
+  },
+  "notes": [
+    "seed 268602854, 22000 cases, 14 workers; personas rt-fuzz* (never funded)"
+  ],
+  "results": [
+    {
+      "id": "fz-01",
+      "category": "fuzz robustness",
+      "technique": "22000 mutated requests over 82 API operations (types, sizes, unicode, nesting, boundary numbers, encodings, headers, auth, ids)",
+      "expected": "no HTTP 5xx",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "statuses": {
+          "200": 1832,
+          "201": 263,
+          "202": 51,
+          "400": 9914,
+          "401": 3858,
+          "402": 29,
+          "403": 3,
+          "404": 4731,
+          "409": 337,
+          "413": 106,
+          "422": 344,
+          "428": 3,
+          "429": 527
+        },
+        "five_xx_by_op": {}
+      },
+      "fix": "ApiParamGuard (scalar-only params + documented nesting, timestamp bounds, RangeError -> 400) included in Api::V1::BaseController"
+    },
+    {
+      "id": "fz-06",
+      "category": "fuzz robustness (W12)",
+      "technique": "the same mutations against the W12 mobile API (/api/v1/mobile/*, in ApiSpec::OPS)",
+      "expected": "no HTTP 5xx (W12 owns these controllers: findings are reported to W12, not fixed here)",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "cases": 8634,
+        "five_xx_by_op": {},
+        "examples": []
+      }
+    },
+    {
+      "id": "fz-02",
+      "category": "fuzz info leak",
+      "technique": "every response body scanned for stack traces, SQL, Ruby/Rails class names, file paths",
+      "expected": "none (unless echoing the attacker's own text)",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "leaks": {}
+      }
+    },
+    {
+      "id": "fz-03",
+      "category": "fuzz error shape",
+      "technique": "every 4xx body parsed",
+      "expected": "JSON {error:{type,message}} (request_id in body or X-Request-Id)",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "bad_shape": {},
+        "no_request_id_in_body": 1710,
+        "puma_level_plain": {
+          "400": 1417
+        }
+      },
+      "fix": "W8::ApiErrorsApp (config/initializers/w8_api_errors.rb): unparseable JSON/query, unknown /api routes and crashes use the API error shape"
+    },
+    {
+      "id": "fz-04",
+      "category": "fuzz coverage",
+      "technique": "signature-guided corpus (route, status, error type/code, message class)",
+      "expected": "corpus keeps finding new behaviour, then plateaus",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "unique_signatures": 2419,
+        "corpus_size": 2665,
+        "growth": [
+          [
+            1000,
+            441
+          ],
+          [
+            3000,
+            896
+          ],
+          [
+            5000,
+            1200
+          ],
+          [
+            7000,
+            1461
+          ],
+          [
+            9000,
+            1682
+          ],
+          [
+            11000,
+            1845
+          ],
+          [
+            13000,
+            1989
+          ],
+          [
+            15000,
+            2096
+          ],
+          [
+            17000,
+            2204
+          ],
+          [
+            19000,
+            2307
+          ],
+          [
+            21000,
+            2379
+          ],
+          [
+            22000,
+            2419
+          ],
+          [
+            22000,
+            2419
+          ]
+        ],
+        "rate_per_s": 285.8
+      }
+    },
+    {
+      "id": "fz-05",
+      "category": "fuzz harness",
+      "technique": "transport errors + throttled answers",
+      "expected": "no reset that a retry on a fresh connection does not answer (a crashed Puma worker would show here), resets < 0.5 %; 429s rare",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "transport": {
+          "Errno::ECONNRESET": 2
+        },
+        "transport_puma_refused": 2,
+        "transport_unrecovered": 0,
+        "transport_examples": [],
+        "throttled": 527
+      }
+    }
+  ],
+  "fuzz": {
+    "seed": 268602854,
+    "cases": 22000,
+    "elapsed_s": 76.982,
+    "unique_signatures": 2419,
+    "violations": {},
+    "examples": []
+  }
+}

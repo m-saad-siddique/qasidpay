@@ -1,0 +1,10 @@
+content-security-policy: default-src 'self'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; script-src 'self' 'nonce-…'; style-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'
+cross-origin-opener-policy: same-origin
+permissions-policy: camera=(self), microphone=(), geolocation=(), payment=(self)
+referrer-policy: strict-origin-when-cross-origin
+set-cookie: _qasidpay_session=…; path=/; secure; httponly; samesite=lax
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+GET /.env -> 403 (Rack::Attack probe blocklist)
+POST /webhooks/bank via Caddy edge -> 404 (only reachable on the internal network)

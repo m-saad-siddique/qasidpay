@@ -1,0 +1,26 @@
+[06:47:53] == W8 chain drill: load   host load  18.19 20.86 27.62 
+[06:47:56] start: heads 35860 35860 35860 35860  peers 3 3 3 3
+[06:48:11] fixtures: 16 api keys, 2000 customers
+[06:48:11] run 40ps: 40 payments/s for 60s, host load  20.01 21.15 27.61  -> busy-host
+[06:49:47]   k6:  payments_failed; payments_failed................: 24 0.266321/s; payments_paid..................: 1376 15.269052/s; http_req_duration..............: avg=13.37s med=12.87s p(95)=23s p(99)=24.63s max=27.87s; dropped_iterations.............: 950 10.54186/s; iterations.....................: 1400 15.535372/s;time="2026-12-21T06:49:43Z" level=error msg="thresholds on metrics 'payments_failed' have been
+[06:50:31]   finality: n 1386 p50 36908 p95 55357 p99 59264 max 61221 | ledger p50 34604 p95 52508 | legs/tx 39.6 | dups {'settlement_refs': 0, 'anchor_heights': 0}
+[06:50:37]   losses/duplicates: {"since":"2026-12-21T11:48:11+05:00","payments_succeeded":1386,"settled_in_ledger":1386,"legs":{"confirmed":1386},"payments_without_leg":0,"payments_with_2plus_legs":0,"settle_entries_dup":0,"open_txs":0,"ok":true}
+[06:50:37] run 100ps: 100 payments/s for 60s, host load  29.50 25.52 28.41  -> busy-host
+[06:52:17]   k6:  payments_failed; payments_failed................: 25 0.274795/s; payments_paid..................: 1041 11.442469/s; http_req_duration..............: avg=20.03s med=19.34s p(95)=40.12s p(99)=48.24s max=49.97s; dropped_iterations.............: 4570 50.232551/s; iterations.....................: 1066 11.717265/s;time="2026-12-21T06:52:11Z" level=error msg="thresholds on metrics 'payments_failed' have
+[06:52:58]   finality: n 1076 p50 31795 p95 49869 p99 54077 max 55946 | ledger p50 26895 p95 46776 | legs/tx 34.7 | dups {'settlement_refs': 0, 'anchor_heights': 0}
+[06:53:05]   losses/duplicates: {"since":"2026-12-21T11:50:37+05:00","payments_succeeded":1076,"settled_in_ledger":1076,"legs":{"confirmed":1076},"payments_without_leg":0,"payments_with_2plus_legs":0,"settle_entries_dup":0,"open_txs":0,"ok":true}
+[06:53:05] run 130ps: 130 payments/s for 60s, host load  28.68 26.89 28.52  -> busy-host
+[06:56:17]   k6:  payments_failed; payments_failed................: 12 0.085507/s; payments_paid..................: 317 2.258807/s; http_req_duration..............: avg=35.42s med=17.04s p(95)=1m16s p(99)=1m34s max=1m40s; dropped_iterations.............: 4254 30.312186/s; iterations.....................: 338 2.408444/s;time="2026-12-21T06:56:13Z" level=error msg="thresholds on metrics 'payments_failed' have been c
+[06:56:42]   finality: n 382 p50 138886 p95 167971 p99 169924 max 171306 | ledger p50 73101 p95 157340 | legs/tx 31.8 | dups {'settlement_refs': 0, 'anchor_heights': 0}
+[06:56:47]   losses/duplicates: {"since":"2026-12-21T11:53:05+05:00","payments_succeeded":382,"settled_in_ledger":382,"legs":{"confirmed":382},"payments_without_leg":0,"payments_with_2plus_legs":0,"settle_entries_dup":0,"open_txs":0,"ok":true}
+[06:56:50] run 100ps-outage: 100 payments/s for 60s, host load  29.37 30.01 29.64  -> busy-host
+[06:57:16] validator 4 SIGKILLed mid-run
+[06:57:47] validator 4 restarted
+[06:58:29]   k6:  payments_failed; payments_failed................: 27 0.299064/s; payments_paid..................: 988 10.943537/s; http_req_duration..............: avg=20.15s med=21.05s p(95)=33.4s p(99)=38.13s max=40.62s; dropped_iterations.............: 4726 52.347322/s; iterations.....................: 1018 11.27583/s;time="2026-12-21T06:58:26Z" level=error msg="thresholds on metrics 'payments_failed' have be
+[06:59:14]   finality: n 1026 p50 29639 p95 41295 p99 48292 max 51773 | ledger p50 23069 p95 38230 | legs/tx 36.6 | dups {'settlement_refs': 0, 'anchor_heights': 0}
+[06:59:19]   losses/duplicates: {"since":"2026-12-21T11:56:50+05:00","payments_succeeded":1026,"settled_in_ledger":1026,"legs":{"confirmed":1026},"payments_without_leg":0,"payments_with_2plus_legs":0,"settle_entries_dup":0,"open_txs":0,"ok":true}
+[06:59:28] reorg watch: PASS: one hash per height on every node (no fork, no reorg) heights [36009, 36059] observed 51 conflicts 0
+[06:59:31]   oracle: {"ok":true,"chain_id":7337,"checks":{"anchors_test":{"status":"ok","problems":[],"stats":{"checked":1583,"chain_height":1583,"min_age_s":30}},"anchors_live":{"status":"ok","problems":[],"stats":{"checked":28,"chain_height":28,"min_age_s":30}}},"duplicate_settlement_refs":0,"duplicate_anchor_heights":0,"duplicate_nonces":0,"open_txs_older_than_2min":0,"failed_legs":0,"validators_up":4,"validators_in_set":4,"heads":[36060,36060,36060,36060],"peers":[2,3,3,2],"relayer_leader":true,"receipts_db_confirmed":89209,"contract_record_count":89209}
+[06:59:31] done
+[06:59:31] restore: reconnecting networks, starting validators + relayer
+[06:59:55] restore: 4 validators healthy, peers 3 3 3 3, heads 36066 36066 36066 36066

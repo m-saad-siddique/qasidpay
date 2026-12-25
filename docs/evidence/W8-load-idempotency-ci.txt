@@ -1,0 +1,24 @@
+# W8 load: idempotency takeover fix + API session touch - ci A/B (2026-12-21T11:20:30Z)
+# NEW = working tree; OLD = pre-fix app/services/idempotency.rb mounted over it (redteam/tmp/idempotency.pre-w8load.rb)
+# NEW suite: test/services/w8/load_idempotency_test.rb test/services/concurrency_test.rb test/services/features_test.rb test/integration/w8_money_api_test.rb test/integration/w4_api_test.rb test/services/w8/money_races_test.rb test/integration/w8_load_api_session_test.rb
+== NEW code  load { 18.77 18.71 23.25 }
+33 runs, 243 assertions, 0 failures, 0 errors, 0 skips
+== OLD code (pre-fix idempotency.rb mounted over it): the new test must FAIL
+
+Failure:
+Expected: 1
+Failure:
+Expected: 409
+3 runs, 7 assertions, 2 failures, 0 errors, 0 skips
+
+# --- batch 2 (2026-12-21T12:43:54Z): LayersSchema boot race, 503 on DB loss, bounded audit-key retry
+# NEW suite: load_layers_schema_test layers_audit_test layers_monitor_test layers_breaker_test w8_load_api_errors_test w8_appsec_fuzz_test load_audit_key_test ledger_property_test
+# OLD = pre-fix app/services/layers_schema.rb mounted over it (redteam/tmp/layers_schema.pre-w8load.rb)
+== NEW LayersSchema  load { 21.17 23.27 23.66 }
+39 runs, 420 assertions, 0 failures, 0 errors, 0 skips
+== OLD LayersSchema (pre-fix mounted over it): the race test must FAIL
+
+Failure:
+a second thread got false while the first check was in flight (W8 controls skipped)
+2 runs, 5 assertions, 1 failures, 0 errors, 0 skips
+# (first attempt: 1 failure in the new 503 test itself - it got the debug page; fixed by show_detailed_exceptions=false as in production)

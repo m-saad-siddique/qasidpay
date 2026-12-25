@@ -1,0 +1,11 @@
+<%= page_header("Disputes", "When a customer disputes a payment the amount is held from your balance. Respond with evidence before the due date — or accept.") %>
+<section class="card">
+  <% if @disputes.empty? %><%= empty_state("flag", "No disputes", "Nice — nobody has challenged a payment.") %><% else %>
+  <div class="table-wrap"><table class="rtable">
+    <thead><tr><th>Dispute</th><th>Reason</th><th class="r">Amount</th><th>Respond by</th><th>Status</th></tr></thead>
+    <tbody><% @disputes.each do |d| %>
+      <tr><td><%= link_to d.public_id, biz_dispute_path(d.public_id), class: "mono" %><div class="small muted mono"><%= d.payment_intent.public_id %></div></td><td><%= d.reason.humanize %></td>
+        <td class="r num"><%= rs(d.amount_minor) %></td><td class="nowrap"><%= d.evidence_due_by.to_date %></td><td><%= status_badge(d.status) %></td></tr>
+    <% end %></tbody>
+  </table></div><% end %>
+</section>

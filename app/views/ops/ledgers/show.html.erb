@@ -1,0 +1,26 @@
+<%= page_header("Ledger & Chain", "Every entry balances: total debits = total credits. Nothing is ever edited.") %>
+<%= ledger_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="le-h"><div class="card-head"><h2 id="le-h">Latest entries</h2><span class="meta">append-only · sealed every 5 s</span></div>
+    <div class="table-wrap tall"><table>
+      <thead><tr><th>#</th><th>Entry</th><th>Lines (Dr / Cr)</th><th>Block</th></tr></thead>
+      <tbody><% @entries.each do |e| %>
+        <tr><td class="mono small"><%= e.id %></td>
+          <td><b><%= e.kind %></b><div class="small muted"><%= e.description %></div><div class="hash"><%= short_hash(e.entry_hash) %></div></td>
+          <td><% e.postings.each do |p| %><div class="small num nowrap"><span class="<%= p.direction == 'debit' ? 'dr' : 'cr' %>"><%= p.direction == "debit" ? "Dr" : "Cr" %></span> <span class="mono"><%= p.account.code %></span> <b><%= rs(p.amount_minor) %></b></div><% end %></td>
+          <td><%= e.ledger_block ? status_badge("##{e.ledger_block.height}") : status_badge("pending") %></td></tr>
+      <% end %></tbody>
+    </table></div></section>
+  <div class="stack">
+    <section class="card" aria-labelledby="rv-h"><h2 id="rv-h">Request a reversal</h2>
+      <%= form_with url: ops_approvals_path, class: "stack-form" do %>
+        <%= hidden_field_tag :approval_action, "ledger_reversal" %>
+        <label>Journal entry # <%= number_field_tag "p[journal_entry_id]", nil, required: true, min: 1 %></label>
+        <label>Why (min 10 chars) <%= text_field_tag :reason, nil, required: true, minlength: 10, maxlength: 500 %></label>
+        <%= submit_tag "Request reversal (four eyes)", class: "btn" %>
+      <% end %>
+      <p class="hint">A reversal is a NEW entry with every line flipped; another ops user must approve it.</p></section>
+    <section class="card" aria-labelledby="sa-h"><h2 id="sa-h">System accounts</h2>
+      <div class="list"><% @accounts.each do |a| %><div class="li"><div class="li-main"><span class="t mono small"><%= a.code %></span><span class="s"><%= a.kind %><%= " · hot" unless a.track_balance %></span></div><span class="amt"><%= rs(@balances.fetch(a.id)) %></span></div><% end %></div></section>
+  </div>
+</div>

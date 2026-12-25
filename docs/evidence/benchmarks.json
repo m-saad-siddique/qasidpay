@@ -1,0 +1,326 @@
+{
+ "machine": "MacBook Pro M1 Max, 32 GB; Docker Desktop VM 10 CPU / 13.6 GB; all services in Docker; k6 inside the Docker network",
+ "date": "2026-12-18",
+ "scenarios": [
+  {
+   "id": "S1a",
+   "name": "P2P ramp to 450 transfers/s, 2,000 wallets, 2 Puma workers",
+   "rps": 214.6,
+   "med_ms": 1720,
+   "p95_ms": 2220,
+   "p99_ms": 2270,
+   "errors": "2.68% = all 422 risk_velocity (AML rule, correct)",
+   "verdict": "CPU-bound: 2 workers saturate ~210/s"
+  },
+  {
+   "id": "S1b",
+   "name": "Same ramp, 6 Puma workers",
+   "rps": 287.4,
+   "med_ms": 18.3,
+   "p95_ms": 149,
+   "p99_ms": 285,
+   "errors": "only 422 risk_velocity",
+   "verdict": "keeps up with the full ramp to 450/s"
+  },
+  {
+   "id": "S2",
+   "name": "Double spend: 50 parallel Rs 100 transfers from a Rs 500 wallet",
+   "ok": 5,
+   "insufficient_funds": 45,
+   "final_balance": 0,
+   "p95_ms": 1470,
+   "verdict": "exactly 5 succeed; balance never negative; zero ghost rows"
+  },
+  {
+   "id": "S3",
+   "name": "Idempotency storm: 50 parallel requests, same key",
+   "transfers_created": 1,
+   "status_201": 5,
+   "replayed": 4,
+   "status_409": 45,
+   "verdict": "exactly one transfer"
+  },
+  {
+   "id": "S4a",
+   "name": "Hot merchant: 150 payments/s to ONE merchant (row-locked pending balance)",
+   "rps": 226.8,
+   "med_ms": 1739,
+   "p95_ms": 3440,
+   "p99_ms": 4496,
+   "dropped": 737,
+   "verdict": "lock contention on one row"
+  },
+  {
+   "id": "S4b",
+   "name": "Hot merchant after fix (credits lock-free, debits advisory-locked)",
+   "rps": 295.4,
+   "med_ms": 13.3,
+   "p95_ms": 767,
+   "p99_ms": 1330,
+   "dropped": 68,
+   "verdict": "130x lower median"
+  },
+  {
+   "id": "S5",
+   "name": "Throttle: one API key at 200 req/s for 10 s, limit 50/s",
+   "allowed": 503,
+   "throttled_429": 1498,
+   "verdict": "exactly 50/s allowed, Retry-After sent"
+  },
+  {
+   "id": "V1",
+   "name": "Full ledger verification after all runs",
+   "entries": 52941,
+   "ms": 2325,
+   "verdict": "all checks green: hashes, chain, trial balance, balances, safeguarding, no ghosts"
+  },
+  {
+   "id": "BUG1",
+   "name": "Found by S2: nested transaction committed ghost 'completed' transfers when the ledger post failed",
+   "ghost_rows": 24,
+   "fix": "transaction(requires_new: true) + regression test + verifier check + audited data fix"
+  },
+  {
+   "id": "W3-S1-before",
+   "name": "P2P ramp to 450/s (bench/p2p_throughput.js), baseline after W1+W2",
+   "rps": 185.8,
+   "med_ms": 1610,
+   "p95_ms": 3840,
+   "p99_ms": 4360,
+   "dropped": 5795,
+   "errors": "1.01%",
+   "file": "W3-baseline-p2p_throughput.txt"
+  },
+  {
+   "id": "W3-S1-after",
+   "name": "P2P ramp to 450/s, after W3",
+   "rps": 287.4,
+   "med_ms": 12.0,
+   "p95_ms": 22.2,
+   "p99_ms": 39.6,
+   "dropped": 0,
+   "errors": "6.98% = all 422 risk_velocity (AML rule; more transfers get through, so more users hit 10/min)",
+   "file": "W3-final-p2p_throughput.txt"
+  },
+  {
+   "id": "W3-S1c-before",
+   "name": "P2P constant 450/s for 20-30 s (bench/w3_p2p_const.js), 6x10 Puma",
+   "rps": 266.3,
+   "med_ms": 1604,
+   "p95_ms": 2999,
+   "p99_ms": 3558,
+   "dropped": 3210,
+   "file": "W3-puma-matrix.txt"
+  },
+  {
+   "id": "W3-S1c-after",
+   "name": "P2P constant 450/s for 60 s, after W3",
+   "rps": 450.0,
+   "med_ms": 16.1,
+   "p95_ms": 44.5,
+   "p99_ms": 71.5,
+   "dropped": 0,
+   "verdict": "target met: p95 < 100 ms at >= 450/s sustained, 0 dropped",
+   "file": "W3-p2p-450rps-60s-timeseries.txt"
+  },
+  {
+   "id": "W3-S2",
+   "name": "Double spend 50 x Rs 100 from Rs 500",
+   "before": {
+    "ok": 5,
+    "nsf": 45,
+    "p95_ms": 2620
+   },
+   "after": {
+    "ok": 5,
+    "nsf": 45,
+    "p95_ms": 194
+   },
+   "verdict": "invariant unchanged"
+  },
+  {
+   "id": "W3-S3",
+   "name": "Idempotency storm, 50 parallel, same key",
+   "before": "bench bug: key built in each VU's init (Date.now()) -> 20-25 different keys, 25 transfers; the app was never tested",
+   "after": {
+    "transfers_created": 1,
+    "status_201": 1,
+    "status_409": 49
+   },
+   "fix": "key made once in setup()"
+  },
+  {
+   "id": "W3-S4-before",
+   "name": "Hot merchant 150 payments/s (instant-settlement merchant)",
+   "rps": 189.7,
+   "med_ms": 1980,
+   "p95_ms": 4070,
+   "p99_ms": 4630,
+   "dropped": 1408
+  },
+  {
+   "id": "W3-S4-after",
+   "name": "Hot merchant 150 payments/s, after W3",
+   "rps": 291.2,
+   "med_ms": 542,
+   "p95_ms": 1200,
+   "p99_ms": 1530,
+   "dropped": 24,
+   "verdict": "3.4x better p95 but target (<200 ms) NOT met at 150/s: CPU-bound, 843% of the VM's 1000% (web 324, db 188, jobs 133, relayer 53, pgbouncer 46, 4 validators ~70): each payment = 2 HTTP calls + payment entry + instant settlement entry + chain receipt + 3 jobs + 1 webhook HTTP delivery",
+   "file": "W3-final-hot_merchant_after.txt"
+  },
+  {
+   "id": "W3-S4b-after",
+   "name": "Hot merchant 100 payments/s, after W3",
+   "rps": 199.6,
+   "med_ms": 48.3,
+   "p95_ms": 272,
+   "p99_ms": 549,
+   "dropped": 0,
+   "file": "W3-final-100rps-hot_merchant_after.txt"
+  },
+  {
+   "id": "W3-S5",
+   "name": "Throttle 200/s on one key, limit 50/s",
+   "before": {
+    "allowed": 551,
+    "throttled": 1114
+   },
+   "after": {
+    "allowed": 550,
+    "throttled": 1451,
+    "p95_ms": 6.3
+   },
+   "verdict": "exactly 50 per 1-second window (11 windows touched)"
+  },
+  {
+   "id": "W3-IS40",
+   "name": "Instant settlement 40 payments/s (chain/bin/measure)",
+   "before": {
+    "ledger_settlement_p95_ms": 589,
+    "finality_p95_ms": 1580,
+    "client_final_p95_ms": 1740
+   },
+   "after": {
+    "ledger_settlement_p95_ms": 89,
+    "finality_p95_ms": 1161,
+    "client_final_p95_ms": 1280
+   },
+   "file": "W3-after-instant-40rps.json"
+  },
+  {
+   "id": "W3-IS100",
+   "name": "Instant settlement 100 payments/s",
+   "before": {
+    "paid": 753,
+    "http_failed": "84.6% (429: one API key creating + polling at ~400 req/s against the 50/s per-key limit)",
+    "ledger_settlement_p95_ms": 10041,
+    "finality_p95_ms": 10844
+   },
+   "after": {
+    "paid": 5680,
+    "status_429": 0,
+    "ledger_settlement_p95_ms": 1219,
+    "finality_p95_ms": 2395,
+    "client_final_p95_ms": 2730,
+    "poll_304": 2156
+   },
+   "fix": "balance checkpoints (hot debit no longer sums history) + micro-batches + bench runs with the bench key's limit raised and ETag polling",
+   "file": "W3-after-instant-100rps.json"
+  },
+  {
+   "id": "W3-SETTLER",
+   "name": "Settler alone, 750 due payments",
+   "before": {
+    "per_second": 102.9,
+    "ms_each": 9.72
+   },
+   "after": {
+    "per_second": 165.9,
+    "ms_each": 6.03
+   },
+   "file": "W3-settler-throughput.json"
+  },
+  {
+   "id": "W3-HOTBAL",
+   "name": "Hot account balance read, merchant pending with 113,868 postings",
+   "before_ms": 38.7,
+   "after_ms": 0.2,
+   "file": "W3-explain-hot.txt"
+  },
+  {
+   "id": "W3-SQL",
+   "name": "SQL statements per P2P transfer",
+   "before": 20,
+   "after": 15,
+   "file": "W3-profile-transfer-*.json"
+  },
+  {
+   "id": "W3-V",
+   "name": "LedgerVerifier after all runs",
+   "test": "all 15 checks green (430,185 entries, 17.9 s)",
+   "live": "all green",
+   "file": "W3-verifier.txt"
+  },
+  {
+   "id": "W3-OUTBOX",
+   "name": "Webhook/notification outbox sweeper vs one job per event (A/B, ABAB, 150 payments/s x 30 s)",
+   "jobs_enqueued": {
+    "old": [
+     2545,
+     1117
+    ],
+    "outbox": [
+     31,
+     26
+    ]
+   },
+   "jobs_container_cpu_s": {
+    "old": [
+     59.7,
+     66.9
+    ],
+    "outbox": [
+     34.1,
+     37.8
+    ]
+   },
+   "sql_per_payment": {
+    "old": 33,
+    "outbox": 26
+   },
+   "host_load": "26-47 (busy host, outside the project)",
+   "verdict": "queue writes per payment 3 -> 0, job worker CPU -43%; latency comparison not valid on the busy host",
+   "file": "W3-outbox-ab.txt"
+  },
+  {
+   "id": "W3-CPUFLOOR",
+   "name": "CPU per hot-merchant payment, all containers (cgroup counters)",
+   "ms_per_payment": 77.0,
+   "breakdown_ms": {
+    "web": 25.2,
+    "postgres": 19.3,
+    "jobs": 7.6,
+    "relayer": 5.1,
+    "pgbouncer": 3.5,
+    "redis": 0.5,
+    "validators_x4": 15.9
+   },
+   "verdict": "150/s needs 11.6 cores > 10 vCPU: ceiling ~130 payments/s on this VM",
+   "file": "W3-cpu-per-payment-outbox-150.txt"
+  },
+  {
+   "id": "W3-DEADLOCK",
+   "name": "RiskCasesService.attach! FOR UPDATE -> FOR NO KEY UPDATE",
+   "before": "[:ok, :deadlock] + attach waits for open transfers",
+   "after": "both real-thread tests pass",
+   "file": "W3-risk-lock-repro.txt"
+  }
+ ],
+ "w3": {
+  "date": "2026-12-19",
+  "machine": "same as above; QasidChain (4 Besu validators + relayer) running during every run; k6 inside Docker",
+  "config_after": "Puma 8 workers x 5 threads, YJIT, jemalloc; Postgres 17 tuned (3 GB container, synchronous_commit=on); PgBouncer 1.25 transaction pooling; W3 indexes, balance checkpoints, micro-batched instant settlement",
+  "evidence": "docs/evidence/W3-*, docs/upgrade/W3-performance.md"
+ }
+}

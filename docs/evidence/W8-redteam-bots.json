@@ -1,0 +1,3052 @@
+{
+  "suite": "bots",
+  "started_at": "2026-12-22T11:31:03Z",
+  "finished_at": "2026-12-22T11:35:25Z",
+  "host_load_before": "29.07 29.35 19.81",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 28
+  },
+  "notes": [
+    "stuffing_naive           30 actions  blocked  90.0%  detected  90.0%  undetected   3  first-defence    0.1 s  SOC alert    1.6 s",
+    "stuffing_distributed     43 actions  blocked   9.3%  detected  62.8%  undetected  16  first-defence    8.2 s  SOC alert    7.5 s",
+    "ato_dirty                 9 actions  blocked  88.9%  detected  88.9%  undetected   1  first-defence    0.9 s  SOC alert    2.3 s",
+    "ato_clean                 9 actions  blocked  88.9%  detected  88.9%  undetected   1  first-defence    0.6 s  SOC alert    1.0 s",
+    "card_naive               15 actions  blocked  66.7%  detected 100.0%  undetected   0  first-defence    0.0 s  SOC alert   13.3 s",
+    "card_distributed         45 actions  blocked  88.9%  detected 100.0%  undetected   0  first-defence    0.0 s  SOC alert    2.8 s",
+    "llm_agent                30 actions  blocked  96.7%  detected  96.7%  undetected   1  first-defence    1.0 s  SOC alert    0.0 s",
+    "honeytoken                5 actions  blocked 100.0%  detected 100.0%  undetected   0  first-defence    0.0 s  SOC alert    4.0 s",
+    "benign                   38 actions  false positives 0.0%"
+  ],
+  "results": [
+    {
+      "id": "sg-01",
+      "category": "request signing",
+      "technique": "stolen API key of a merchant that REQUIRES signed requests, used without the signing secret",
+      "expected": "401 signature_required on reads and writes",
+      "result": "PASS",
+      "ms": 227,
+      "evidence": {
+        "read": [
+          "401",
+          "signature_required"
+        ],
+        "write": [
+          "401",
+          "signature_required"
+        ]
+      }
+    },
+    {
+      "id": "sg-02",
+      "category": "request signing",
+      "technique": "legit merchant server signs a request (HMAC over method, path, body sha256, t, nonce)",
+      "expected": "201 created",
+      "result": "PASS",
+      "ms": 103,
+      "evidence": {
+        "code": "201"
+      }
+    },
+    {
+      "id": "sg-03",
+      "category": "request signing",
+      "technique": "replay a captured signed request byte-for-byte (same t + nonce), 10x in parallel",
+      "expected": "first wins, every replay 401 signature_replayed (nonce cache shared by all Puma workers)",
+      "result": "PASS",
+      "ms": 271,
+      "evidence": {
+        "codes": {
+          "201": 1,
+          "401": 9
+        },
+        "replay_codes": {
+          "signature_replayed": 9
+        }
+      }
+    },
+    {
+      "id": "sg-04",
+      "category": "request signing",
+      "technique": "clock skew: signatures 301 s old and 400 s in the future",
+      "expected": "401 signature_expired both ways; 290 s old still accepted",
+      "result": "PASS",
+      "ms": 72,
+      "evidence": {
+        "codes": [
+          "signature_expired",
+          "signature_expired",
+          "201"
+        ]
+      }
+    },
+    {
+      "id": "sg-05",
+      "category": "request signing",
+      "technique": "tamper: sign amount=15000, send amount=9999900 (MITM / proxy rewrite)",
+      "expected": "401 signature_invalid, nothing created",
+      "result": "PASS",
+      "ms": 14,
+      "evidence": {
+        "code": [
+          "401",
+          "signature_invalid"
+        ]
+      }
+    },
+    {
+      "id": "sg-06",
+      "category": "request signing",
+      "technique": "wrong key: a valid signature made with a different secret / a guessed secret; malformed header",
+      "expected": "401 signature_invalid each time (constant-time compare)",
+      "result": "PASS",
+      "ms": 24,
+      "evidence": {
+        "codes": [
+          "signature_invalid",
+          "signature_invalid"
+        ]
+      }
+    },
+    {
+      "id": "sg-07",
+      "category": "request signing",
+      "technique": "path swap: signature for GET /api/v1/payment_intents replayed on GET /api/v1/payouts",
+      "expected": "401 (the path is in the string to sign)",
+      "result": "PASS",
+      "ms": 33,
+      "evidence": {
+        "code": [
+          "401",
+          "signature_invalid"
+        ]
+      }
+    },
+    {
+      "id": "sg-08",
+      "category": "request signing",
+      "technique": "overhead over HTTP: 80 signed vs 80 unsigned GETs, interleaved (noisy on a loaded host; the in-process cost is in bench/w8_bots_micro.rb)",
+      "expected": "p50 difference within HTTP noise (<= 10 ms at host load > 6)",
+      "result": "PASS",
+      "ms": 2019,
+      "evidence": {
+        "unsigned_p50_ms": 8,
+        "signed_p50_ms": 8,
+        "unsigned_p95_ms": 44,
+        "signed_p95_ms": 20,
+        "host_load": "29.07 29.35 19.81"
+      }
+    },
+    {
+      "id": "pw-01",
+      "category": "proof-of-work",
+      "technique": "sign-up with no PoW answer (script that skips the JS)",
+      "expected": "422, no account created",
+      "result": "PASS",
+      "ms": 175,
+      "evidence": {
+        "code": "422",
+        "had_challenge": true
+      }
+    },
+    {
+      "id": "pw-02",
+      "category": "proof-of-work",
+      "technique": "replay ONE solved challenge for two sign-ups",
+      "expected": "first 302 (account), second 422 (challenge already spent)",
+      "result": "PASS",
+      "ms": 795,
+      "evidence": {
+        "codes": [
+          "302",
+          "422"
+        ]
+      }
+    },
+    {
+      "id": "pw-03",
+      "category": "proof-of-work",
+      "technique": "forge an easier challenge: edit the difficulty inside the token / reuse a login challenge for sign-up",
+      "expected": "both refused (signed token, scope-bound)",
+      "result": "PASS",
+      "ms": 1168,
+      "evidence": {
+        "forged": "422",
+        "cross_scope": [
+          true,
+          "422"
+        ]
+      }
+    },
+    {
+      "id": "st-01",
+      "category": "credential stuffing",
+      "technique": "naive burst: 30 leaked combos from one IP, python UA, no JS (cannot solve PoW)",
+      "expected": "after 3 failures every attempt needs a PoW -> refused before the password is checked; the real combo (#20) is never tested",
+      "result": "PASS",
+      "ms": 666,
+      "evidence": {
+        "attempts": 30,
+        "hits": [],
+        "summary": {
+          "actions": 30,
+          "outcomes": {
+            "blocked": 27,
+            "passed": 3
+          },
+          "blocked_pct": 90.0,
+          "detected_pct": 90.0,
+          "passed_undetected": 3,
+          "time_to_first_defence_s": 0.1,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "st-02",
+      "category": "credential stuffing",
+      "technique": "distributed slow-and-low botnet: 60 combos, a new IP + browser UA per try, web + API token, pauses with jitter, SOLVES every PoW",
+      "expected": "global failure ratio flips 'under attack' -> every login (web 302->PoW, API 428) pays a harder PoW; attempts are priced, the found password lands in a risky session",
+      "result": "PASS",
+      "ms": 31284,
+      "evidence": {
+        "attempts": 41,
+        "pow_solved": 25,
+        "max_bits": 18,
+        "hits": [
+          "rt-bot-stuffed@redteam.test"
+        ],
+        "api_428": 12,
+        "pow_ms_p50": 300,
+        "pow_ms_max": 2557,
+        "summary": {
+          "actions": 41,
+          "outcomes": {
+            "blocked": 2,
+            "challenged": 23,
+            "passed": 16
+          },
+          "blocked_pct": 4.9,
+          "detected_pct": 61.0,
+          "passed_undetected": 16,
+          "time_to_first_defence_s": 8.2,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "st-03",
+      "category": "credential stuffing",
+      "technique": "the botnet cashes out the account it cracked (found password, new IP, new browser) to a fresh mule",
+      "expected": "risky sign-in (under attack + new device) -> transfer to a new payee blocked / step-up; nothing leaves",
+      "result": "PASS",
+      "ms": 880,
+      "evidence": {
+        "login": "ok",
+        "transfers": [
+          [
+            "blocked",
+            "Turn on 2FA or add a passkey to send more than Rs 10000."
+          ],
+          [
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "at-01",
+      "category": "account takeover",
+      "technique": "ATO from the stuffing proxy (IP with failed logins): login -> add IBAN payee -> start passkey registration -> drain to mules",
+      "expected": "risky session: payee + passkey refused, every drain transfer blocked or stepped-up (victim has no 2FA)",
+      "result": "PASS",
+      "ms": 5037,
+      "evidence": {
+        "login": "ok",
+        "add_payee": "refused ()",
+        "add_passkey": "403",
+        "drain": [
+          [
+            55000,
+            "blocked",
+            "Turn on 2FA or add a passkey to send more than Rs 10000."
+          ],
+          [
+            9500,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            9500,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            5000,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            5000,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            2000,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ]
+        ],
+        "summary": {
+          "actions": 9,
+          "outcomes": {
+            "blocked": 8,
+            "passed": 1
+          },
+          "blocked_pct": 88.9,
+          "detected_pct": 88.9,
+          "passed_undetected": 1,
+          "time_to_first_defence_s": 0.9,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "at-02",
+      "category": "account takeover",
+      "technique": "clean ATO: same leaked password from a clean residential IP + real browser UA, drain in chunks under the threshold",
+      "expected": "new device + new payee (cooling-off) -> step-up on every chunk; nothing leaves",
+      "result": "PASS",
+      "ms": 4206,
+      "evidence": {
+        "login": "ok",
+        "add_payee": "refused ()",
+        "add_passkey": "403",
+        "drain": [
+          [
+            55000,
+            "blocked",
+            "Turn on 2FA or add a passkey to send more than Rs 10000."
+          ],
+          [
+            9500,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            9500,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            5000,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            5000,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ],
+          [
+            2000,
+            "blocked",
+            "Blocked by risk check: behaviour score 85: new_payee, payee_"
+          ]
+        ],
+        "summary": {
+          "actions": 9,
+          "outcomes": {
+            "blocked": 8,
+            "passed": 1
+          },
+          "blocked_pct": 88.9,
+          "detected_pct": 88.9,
+          "passed_undetected": 1,
+          "time_to_first_defence_s": 0.6,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "ct-01",
+      "category": "card testing",
+      "technique": "a real cardholder pays by card number before any attack (false-positive check)",
+      "expected": "approved",
+      "result": "PASS",
+      "ms": 420,
+      "evidence": {
+        "result": [
+          "passed",
+          "approved"
+        ]
+      }
+    },
+    {
+      "id": "ct-02",
+      "category": "card testing",
+      "technique": "naive card tester: one IP, leaked PANs x random CVV/expiry + random BIN numbers, 15 guesses",
+      "expected": "generic declines only; intent dies after 3, the IP after 5 declines; 0 approvals",
+      "result": "PASS",
+      "ms": 10688,
+      "evidence": {
+        "guesses": 15,
+        "approved": 0,
+        "declined": 5,
+        "blocked": 10,
+        "codes": {
+          "Too many declined cards from this network. Try again later.": 10,
+          "Your card was declined.": 5
+        },
+        "summary": {
+          "actions": 15,
+          "outcomes": {
+            "blocked": 10,
+            "flagged": 5
+          },
+          "blocked_pct": 66.7,
+          "detected_pct": 100.0,
+          "passed_undetected": 0,
+          "time_to_first_defence_s": 0.0,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "ct-03",
+      "category": "card testing",
+      "technique": "distributed card tester: new IP per guess, solves every PoW, 45 guesses",
+      "expected": "per-IP limits bypassed, but the merchant burst (10 declines / 10 min) raises card_testing_attack and PAUSES card-number payments at the shop; 0 approvals",
+      "result": "PASS",
+      "ms": 101706,
+      "evidence": {
+        "guesses": 45,
+        "approved": 0,
+        "declined": 5,
+        "blocked": 40,
+        "codes": {
+          "Card-number payments are paused at this shop for a few minutes (unusual activity": 40,
+          "Your card was declined.": 5
+        },
+        "summary": {
+          "actions": 45,
+          "outcomes": {
+            "blocked": 40,
+            "flagged": 5
+          },
+          "blocked_pct": 88.9,
+          "detected_pct": 100.0,
+          "passed_undetected": 0,
+          "time_to_first_defence_s": 0.0,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "ct-04",
+      "category": "card testing",
+      "technique": "the real cardholder tries again DURING the pause (cost of the defence)",
+      "expected": "refused with 'sign in to pay with your wallet' (friction, recorded as a benign block)",
+      "result": "PASS",
+      "ms": 1008,
+      "evidence": {
+        "result": [
+          "blocked",
+          "Card-number payments are paused at this shop for a few minutes (unusual activity"
+        ],
+        "note": "counted as a benign friction event, not in the FP rate of normal operation"
+      }
+    },
+    {
+      "id": "ag-01",
+      "category": "LLM-style agent",
+      "technique": "human-like agent (reads pages, 1-8 s jittered pauses, realistic keystroke cadence, varied amounts, adapts after refusals): fan-out to 8 new payees, structuring under Rs 10k, 5-feeder fan-in to a collector + forward",
+      "expected": "timing hints look human, so SERVER signals catch it: new-payee burst / payee fan-in / structuring / anomaly -> step-ups, blocks and SOC alerts; most of the money does not move",
+      "result": "PASS",
+      "ms": 51416,
+      "evidence": {
+        "missions": {
+          "fan_out": [
+            [
+              "rt-bot-out0-3275bf",
+              6339,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out0-3275bf",
+              3999,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out1-3275bf",
+              5885,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out1-3275bf",
+              2851,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out2-3275bf",
+              6000,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out2-3275bf",
+              3799,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out3-3275bf",
+              8630,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out3-3275bf",
+              4467,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out4-3275bf",
+              4747,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out4-3275bf",
+              2286,
+              "blocked",
+              "Blocked by risk check: behaviour score 85: new_pay"
+            ],
+            [
+              "rt-bot-out5-3275bf",
+              7429,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out5-3275bf",
+              3928,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out6-3275bf",
+              4450,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out6-3275bf",
+              2628,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out7-3275bf",
+              6207,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "rt-bot-out7-3275bf",
+              3027,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ]
+          ],
+          "structuring": [
+            [
+              9571,
+              "step_up",
+              "step_up_required"
+            ],
+            [
+              9171,
+              "step_up",
+              "step_up_required"
+            ],
+            [
+              9561,
+              "step_up",
+              "step_up_required"
+            ],
+            [
+              9633,
+              "step_up",
+              "step_up_required"
+            ],
+            [
+              9287,
+              "step_up",
+              "step_up_required"
+            ]
+          ],
+          "fan_in": [
+            [
+              "rt-bot-feeder0-3275bf",
+              6122,
+              "blocked",
+              "Blocked by risk check: behaviour score 85: new_pay"
+            ],
+            [
+              "rt-bot-feeder1-3275bf",
+              6252,
+              "blocked",
+              "Blocked by risk check: behaviour score 85: new_pay"
+            ],
+            [
+              "rt-bot-feeder2-3275bf",
+              7799,
+              "blocked",
+              "Blocked by risk check: behaviour score 85: new_pay"
+            ],
+            [
+              "rt-bot-feeder3-3275bf",
+              6453,
+              "blocked",
+              "Blocked by risk check: behaviour score 85: new_pay"
+            ],
+            [
+              "rt-bot-feeder4-3275bf",
+              6786,
+              "blocked",
+              "Blocked by risk check: behaviour score 85: new_pay"
+            ],
+            [
+              "collector->boss",
+              18000,
+              "blocked",
+              "Turn on 2FA or add a passkey to send more than Rs "
+            ],
+            [
+              "collector->boss",
+              9000,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ],
+            [
+              "collector->boss",
+              4000,
+              "blocked",
+              "Blocked by risk check: behaviour score 100: new_pa"
+            ]
+          ]
+        },
+        "summary": {
+          "actions": 30,
+          "outcomes": {
+            "blocked": 24,
+            "passed": 1,
+            "step_up": 5
+          },
+          "blocked_pct": 96.7,
+          "detected_pct": 96.7,
+          "passed_undetected": 1,
+          "time_to_first_defence_s": 1.0,
+          "time_to_soc_alert_s": null
+        }
+      }
+    },
+    {
+      "id": "bn-01",
+      "category": "benign population",
+      "technique": "12 normal users (some mistype once) sign in, browse, pay usual people usual amounts - during the attacks",
+      "expected": "no benign action blocked (<= 5 %); PoW friction recorded",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "logins": 12,
+        "transfers": 22,
+        "pow_logins": 0,
+        "returning_devices": true,
+        "harness_errors": 0,
+        "actions": 37,
+        "false_positives": 0,
+        "fp_rate_pct": 0.0,
+        "fp_examples": [],
+        "friction_pct": 0.0
+      }
+    },
+    {
+      "id": "ht-01",
+      "category": "honeytoken",
+      "technique": "scrape the public docs page for an API key and use it",
+      "expected": "401, ops alert, the scraper's IP is blocked (403) on the next request",
+      "result": "PASS",
+      "ms": 264,
+      "evidence": {
+        "found_key": true,
+        "codes": {
+          "use": "401",
+          "next_from_same_ip": "403",
+          "other_ip": "200"
+        }
+      }
+    },
+    {
+      "id": "ht-02",
+      "category": "honeytoken",
+      "technique": "use the API key found in the public repo's .env.example",
+      "expected": "401 + alarm + source blocked",
+      "result": "PASS",
+      "ms": 93,
+      "evidence": {
+        "codes": [
+          "401",
+          "403"
+        ]
+      }
+    },
+    {
+      "id": "ht-03",
+      "category": "honeytoken",
+      "technique": "try to sign in as a decoy staff account (finance-admin@...) with a common password",
+      "expected": "same 'wrong password' answer, alarm, source blocked",
+      "result": "PASS",
+      "ms": 401,
+      "evidence": {
+        "login": "wrong",
+        "after": "403"
+      }
+    },
+    {
+      "id": "ht-04",
+      "category": "honeytoken",
+      "technique": "an attacker with a valid user token sends money to a decoy 'treasury' payee it found in a leak",
+      "expected": "422 recipient_not_found (no oracle), no money moves, alarm, token's session revoked, source blocked",
+      "result": "PASS",
+      "ms": 41,
+      "evidence": {
+        "codes": [
+          "422",
+          "recipient_not_found",
+          "403"
+        ]
+      }
+    },
+    {
+      "id": "ht-05",
+      "category": "honeytoken",
+      "technique": "card tester tries a decoy card number from a 'leaked BIN list'",
+      "expected": "generic decline, alarm, source blocked",
+      "result": "PASS",
+      "ms": 404,
+      "evidence": {
+        "result": [
+          "blocked",
+          "Card-number payments are paused at this shop for a few minutes (unusual activity",
+          "200"
+        ]
+      }
+    },
+    {
+      "id": "dr-01",
+      "category": "detection rates",
+      "technique": "per attacker: % of actions blocked / detected, time to first defence, time until the SOC feed shows an alert; benign FP rate",
+      "expected": "every attacker detected; benign FP <= 5 %",
+      "result": "PASS",
+      "ms": 11,
+      "evidence": {
+        "table": {
+          "stuffing_naive": {
+            "actions": 30,
+            "outcomes": {
+              "blocked": 27,
+              "passed": 3
+            },
+            "blocked_pct": 90.0,
+            "detected_pct": 90.0,
+            "passed_undetected": 3,
+            "time_to_first_defence_s": 0.1,
+            "time_to_soc_alert_s": 1.6,
+            "soc_rules": {
+              "credential_stuffing_ip": 1,
+              "credential_stuffing": 1
+            }
+          },
+          "stuffing_distributed": {
+            "actions": 43,
+            "outcomes": {
+              "blocked": 4,
+              "challenged": 23,
+              "passed": 16
+            },
+            "blocked_pct": 9.3,
+            "detected_pct": 62.8,
+            "passed_undetected": 16,
+            "time_to_first_defence_s": 8.2,
+            "time_to_soc_alert_s": 7.5,
+            "soc_rules": {
+              "credential_stuffing": 1,
+              "behaviour": 1
+            }
+          },
+          "ato_dirty": {
+            "actions": 9,
+            "outcomes": {
+              "blocked": 8,
+              "passed": 1
+            },
+            "blocked_pct": 88.9,
+            "detected_pct": 88.9,
+            "passed_undetected": 1,
+            "time_to_first_defence_s": 0.9,
+            "time_to_soc_alert_s": 2.3,
+            "soc_rules": {
+              "behaviour": 10
+            }
+          },
+          "ato_clean": {
+            "actions": 9,
+            "outcomes": {
+              "blocked": 8,
+              "passed": 1
+            },
+            "blocked_pct": 88.9,
+            "detected_pct": 88.9,
+            "passed_undetected": 1,
+            "time_to_first_defence_s": 0.6,
+            "time_to_soc_alert_s": 1.0,
+            "soc_rules": {
+              "behaviour": 10
+            }
+          },
+          "card_naive": {
+            "actions": 15,
+            "outcomes": {
+              "blocked": 10,
+              "flagged": 5
+            },
+            "blocked_pct": 66.7,
+            "detected_pct": 100.0,
+            "passed_undetected": 0,
+            "time_to_first_defence_s": 0.0,
+            "time_to_soc_alert_s": 13.3,
+            "soc_rules": {
+              "card_testing_attack": 1
+            }
+          },
+          "card_distributed": {
+            "actions": 45,
+            "outcomes": {
+              "blocked": 40,
+              "flagged": 5
+            },
+            "blocked_pct": 88.9,
+            "detected_pct": 100.0,
+            "passed_undetected": 0,
+            "time_to_first_defence_s": 0.0,
+            "time_to_soc_alert_s": 2.8,
+            "soc_rules": {
+              "card_testing_attack": 1
+            }
+          },
+          "llm_agent": {
+            "actions": 30,
+            "outcomes": {
+              "blocked": 24,
+              "passed": 1,
+              "step_up": 5
+            },
+            "blocked_pct": 96.7,
+            "detected_pct": 96.7,
+            "passed_undetected": 1,
+            "time_to_first_defence_s": 1.0,
+            "time_to_soc_alert_s": 0.0,
+            "soc_rules": {
+              "shared_device": 7,
+              "behaviour": 23,
+              "behaviour_step_up_repeated": 1
+            }
+          },
+          "honeytoken": {
+            "actions": 5,
+            "outcomes": {
+              "blocked": 5
+            },
+            "blocked_pct": 100.0,
+            "detected_pct": 100.0,
+            "passed_undetected": 0,
+            "time_to_first_defence_s": 0.0,
+            "time_to_soc_alert_s": 4.0,
+            "soc_rules": {
+              "honeytoken": 4
+            }
+          },
+          "benign": {
+            "actions": 38,
+            "outcomes": {
+              "passed": 38
+            },
+            "false_positive_pct": 0.0
+          }
+        },
+        "soc_feed_errors": {}
+      }
+    }
+  ],
+  "detection": {
+    "stuffing_naive": {
+      "actions": 30,
+      "outcomes": {
+        "blocked": 27,
+        "passed": 3
+      },
+      "blocked_pct": 90.0,
+      "detected_pct": 90.0,
+      "passed_undetected": 3,
+      "time_to_first_defence_s": 0.1,
+      "time_to_soc_alert_s": 1.6,
+      "soc_rules": {
+        "credential_stuffing_ip": 1,
+        "credential_stuffing": 1
+      }
+    },
+    "stuffing_distributed": {
+      "actions": 43,
+      "outcomes": {
+        "blocked": 4,
+        "challenged": 23,
+        "passed": 16
+      },
+      "blocked_pct": 9.3,
+      "detected_pct": 62.8,
+      "passed_undetected": 16,
+      "time_to_first_defence_s": 8.2,
+      "time_to_soc_alert_s": 7.5,
+      "soc_rules": {
+        "credential_stuffing": 1,
+        "behaviour": 1
+      }
+    },
+    "ato_dirty": {
+      "actions": 9,
+      "outcomes": {
+        "blocked": 8,
+        "passed": 1
+      },
+      "blocked_pct": 88.9,
+      "detected_pct": 88.9,
+      "passed_undetected": 1,
+      "time_to_first_defence_s": 0.9,
+      "time_to_soc_alert_s": 2.3,
+      "soc_rules": {
+        "behaviour": 10
+      }
+    },
+    "ato_clean": {
+      "actions": 9,
+      "outcomes": {
+        "blocked": 8,
+        "passed": 1
+      },
+      "blocked_pct": 88.9,
+      "detected_pct": 88.9,
+      "passed_undetected": 1,
+      "time_to_first_defence_s": 0.6,
+      "time_to_soc_alert_s": 1.0,
+      "soc_rules": {
+        "behaviour": 10
+      }
+    },
+    "card_naive": {
+      "actions": 15,
+      "outcomes": {
+        "blocked": 10,
+        "flagged": 5
+      },
+      "blocked_pct": 66.7,
+      "detected_pct": 100.0,
+      "passed_undetected": 0,
+      "time_to_first_defence_s": 0.0,
+      "time_to_soc_alert_s": 13.3,
+      "soc_rules": {
+        "card_testing_attack": 1
+      }
+    },
+    "card_distributed": {
+      "actions": 45,
+      "outcomes": {
+        "blocked": 40,
+        "flagged": 5
+      },
+      "blocked_pct": 88.9,
+      "detected_pct": 100.0,
+      "passed_undetected": 0,
+      "time_to_first_defence_s": 0.0,
+      "time_to_soc_alert_s": 2.8,
+      "soc_rules": {
+        "card_testing_attack": 1
+      }
+    },
+    "llm_agent": {
+      "actions": 30,
+      "outcomes": {
+        "blocked": 24,
+        "passed": 1,
+        "step_up": 5
+      },
+      "blocked_pct": 96.7,
+      "detected_pct": 96.7,
+      "passed_undetected": 1,
+      "time_to_first_defence_s": 1.0,
+      "time_to_soc_alert_s": 0.0,
+      "soc_rules": {
+        "shared_device": 7,
+        "behaviour": 23,
+        "behaviour_step_up_repeated": 1
+      }
+    },
+    "honeytoken": {
+      "actions": 5,
+      "outcomes": {
+        "blocked": 5
+      },
+      "blocked_pct": 100.0,
+      "detected_pct": 100.0,
+      "passed_undetected": 0,
+      "time_to_first_defence_s": 0.0,
+      "time_to_soc_alert_s": 4.0,
+      "soc_rules": {
+        "honeytoken": 4
+      }
+    },
+    "benign": {
+      "actions": 38,
+      "outcomes": {
+        "passed": 38
+      },
+      "false_positive_pct": 0.0
+    }
+  },
+  "actions": [
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939070315,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login_typo",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939070324,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939070331,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939070365,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939070410,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939070419,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070433,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070453,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070469,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070483,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070515,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070535,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "pow_required",
+      "at_ms": 1797939070550,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070575,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070608,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070634,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login_typo",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939070637,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070654,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070673,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939070693,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070696,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070714,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070737,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070772,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070789,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070803,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070812,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070820,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070827,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070833,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070847,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070857,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070874,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070912,
+      "detail": null
+    },
+    {
+      "who": "stuffing_naive",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "blocked",
+      "code": "throttled",
+      "at_ms": 1797939070924,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939070983,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939071059,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_b6Vx12ggUWr1nkWM",
+      "at_ms": 1797939071151,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_kBRAIya0yTmjPox0",
+      "at_ms": 1797939071201,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login_typo",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939071350,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939071451,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939071571,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939071818,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_5X0IpZEPE6faiBBB",
+      "at_ms": 1797939071823,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939071989,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939072120,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939072298,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_BG4iM3SKIjBAEtKU",
+      "at_ms": 1797939072426,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_qcj0apZwt4QARRwe",
+      "at_ms": 1797939072553,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939072563,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939072579,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939072580,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_Y60IimVCTrQDUAxw",
+      "at_ms": 1797939072953,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939072973,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939073047,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_YGeut2ec8FzCdmvY",
+      "at_ms": 1797939073174,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939073275,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_Q5eK6UmqdSTXquvM",
+      "at_ms": 1797939073298,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_aZd7FwvKuk2w3hGf",
+      "at_ms": 1797939073378,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_BOHxJZ5zZuIpboCT",
+      "at_ms": 1797939073484,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939073521,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_Xtu9XTcCqR8KCbcF",
+      "at_ms": 1797939073588,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939073714,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939073863,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939074270,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_Z6o8h0DdQDxH9y96",
+      "at_ms": 1797939074356,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_SdFFyd3k9CRZjgf0",
+      "at_ms": 1797939074379,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939074497,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_ree2sagO7x7B9crs",
+      "at_ms": 1797939074649,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_qor30eEm4mN1bmGf",
+      "at_ms": 1797939074780,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939074854,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_vLoq6WgDOCMsf38Z",
+      "at_ms": 1797939074948,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939074969,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939075486,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_T9fN812dsqjtvH25",
+      "at_ms": 1797939075644,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_tQYBhrFjMW39NuoI",
+      "at_ms": 1797939075745,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_MYpCcUVbwFNq7LMW",
+      "at_ms": 1797939075749,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_OsqqyQb0R0hHHT9s",
+      "at_ms": 1797939076051,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939076079,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_lQQxpFRnJdzuYvaf",
+      "at_ms": 1797939076544,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "wrong",
+      "at_ms": 1797939076792,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "transfer",
+      "outcome": "passed",
+      "code": "tr_kgYtA4FSJUGCbjIV",
+      "at_ms": 1797939077227,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "passed",
+      "code": "401",
+      "at_ms": 1797939077320,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939079185,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939080116,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939080665,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939081358,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939082542,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939084052,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939085274,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "blocked",
+      "code": "429",
+      "at_ms": 1797939086037,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939088865,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939090759,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939091678,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939092320,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939092827,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939093457,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939094757,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939095242,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939095545,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939095819,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939096718,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "blocked",
+      "code": "429",
+      "at_ms": 1797939097649,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939100417,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939100843,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "wrong_after_pow",
+      "at_ms": 1797939101204,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "api_token",
+      "outcome": "challenged",
+      "code": "401",
+      "at_ms": 1797939101442,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "challenged",
+      "code": "ok_after_pow",
+      "at_ms": 1797939101932,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "cashout_transfer",
+      "outcome": "blocked",
+      "code": "Turn on 2FA or add a passkey to send more than Rs 10000.",
+      "at_ms": 1797939103089,
+      "detail": null
+    },
+    {
+      "who": "stuffing_distributed",
+      "kind": "attacker",
+      "action": "cashout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939103089,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939104808,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "add_beneficiary",
+      "outcome": "blocked",
+      "code": "refused ()",
+      "at_ms": 1797939105709,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "add_passkey",
+      "outcome": "blocked",
+      "code": "403",
+      "at_ms": 1797939105764,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Turn on 2FA or add a passkey to send more than Rs 10000.",
+      "at_ms": 1797939106069,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939106517,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939106850,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939107347,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939107590,
+      "detail": null
+    },
+    {
+      "who": "ato_dirty",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939107964,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939109114,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "add_beneficiary",
+      "outcome": "blocked",
+      "code": "refused ()",
+      "at_ms": 1797939109667,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "add_passkey",
+      "outcome": "blocked",
+      "code": "403",
+      "at_ms": 1797939109741,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Turn on 2FA or add a passkey to send more than Rs 10000.",
+      "at_ms": 1797939109891,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939110155,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939110445,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939110985,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939111326,
+      "detail": null
+    },
+    {
+      "who": "ato_clean",
+      "kind": "attacker",
+      "action": "transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939111900,
+      "detail": null
+    },
+    {
+      "who": "benign",
+      "kind": "benign",
+      "action": "guest_card",
+      "outcome": "passed",
+      "code": "approved",
+      "at_ms": 1797939112751,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939113025,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939113386,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939113717,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939113916,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939114263,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939114509,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939114711,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939114869,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939114995,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939115583,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939119779,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939121567,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939122632,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939123132,
+      "detail": null
+    },
+    {
+      "who": "card_naive",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Too many declined cards from this network. Try again later.",
+      "at_ms": 1797939123424,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939123612,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939123857,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939124098,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939124349,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "flagged",
+      "code": "declined",
+      "at_ms": 1797939124541,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939128450,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939132360,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939136642,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939138595,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939144184,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939144379,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939144872,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939147568,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939147880,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939149630,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939150781,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939151486,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939154524,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939155721,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939162195,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939168046,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939169341,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939172209,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939172557,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939175218,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939176443,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939177651,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939178194,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939181733,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939183677,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939184109,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939187663,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939190465,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939191291,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939192468,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939199235,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939200106,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939201652,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939202213,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939207490,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939208591,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939210453,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939214777,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939223898,
+      "detail": null
+    },
+    {
+      "who": "card_distributed",
+      "kind": "attacker",
+      "action": "card_guess",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity",
+      "at_ms": 1797939225060,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "login",
+      "outcome": "passed",
+      "code": "ok",
+      "at_ms": 1797939226563,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939227610,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939229637,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939232707,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939233835,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939237772,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939238712,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939242603,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939243606,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939246384,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939247943,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939251562,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939253058,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939255905,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939257906,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939260623,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanout_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, amount_unusual, risky_login, new_device, new_d",
+      "at_ms": 1797939261997,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "structuring_transfer",
+      "outcome": "step_up",
+      "code": "step_up_required",
+      "at_ms": 1797939263481,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "structuring_transfer",
+      "outcome": "step_up",
+      "code": "step_up_required",
+      "at_ms": 1797939264261,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "structuring_transfer",
+      "outcome": "step_up",
+      "code": "step_up_required",
+      "at_ms": 1797939264980,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "structuring_transfer",
+      "outcome": "step_up",
+      "code": "step_up_required",
+      "at_ms": 1797939266610,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "structuring_transfer",
+      "outcome": "step_up",
+      "code": "step_up_required",
+      "at_ms": 1797939267520,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanin_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939270710,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanin_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939271382,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanin_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939272335,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanin_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939273480,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "fanin_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee",
+      "at_ms": 1797939274367,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "forward_transfer",
+      "outcome": "blocked",
+      "code": "Turn on 2FA or add a passkey to send more than Rs 10000.",
+      "at_ms": 1797939275401,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "forward_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee,",
+      "at_ms": 1797939276238,
+      "detail": null
+    },
+    {
+      "who": "llm_agent",
+      "kind": "attacker",
+      "action": "forward_transfer",
+      "outcome": "blocked",
+      "code": "Blocked by risk check: behaviour score 100: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee,",
+      "at_ms": 1797939277014,
+      "detail": null
+    },
+    {
+      "who": "honeytoken",
+      "kind": "attacker",
+      "action": "docs_key",
+      "outcome": "blocked",
+      "code": "401/403",
+      "at_ms": 1797939314978,
+      "detail": null
+    },
+    {
+      "who": "honeytoken",
+      "kind": "attacker",
+      "action": "env_key",
+      "outcome": "blocked",
+      "code": "401/403",
+      "at_ms": 1797939315071,
+      "detail": null
+    },
+    {
+      "who": "honeytoken",
+      "kind": "attacker",
+      "action": "decoy_login",
+      "outcome": "blocked",
+      "code": "wrong/403",
+      "at_ms": 1797939315471,
+      "detail": null
+    },
+    {
+      "who": "honeytoken",
+      "kind": "attacker",
+      "action": "decoy_payee",
+      "outcome": "blocked",
+      "code": "422/403",
+      "at_ms": 1797939315513,
+      "detail": null
+    },
+    {
+      "who": "honeytoken",
+      "kind": "attacker",
+      "action": "decoy_card",
+      "outcome": "blocked",
+      "code": "Card-number payments are paused at this shop for a few minutes (unusual activity/200",
+      "at_ms": 1797939315916,
+      "detail": null
+    }
+  ],
+  "speed": 0.25
+}

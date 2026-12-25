@@ -1,0 +1,3 @@
+[22:44:34] == W8 load drill soak3  k6 args: -e PROFILE=const -e RATE=15 -e DUR=30m  pool: w8lsoak30344  host load 3.36 4.32 5.69
+[22:44:46] fixtures: 1000 customers, 24 instant-merchant keys
+[22:44:46] k6 start (load 3.71 4.36 5.69)

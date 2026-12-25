@@ -1,0 +1,17 @@
+<%= page_header("Subscriptions", "Merchants you've allowed to charge your wallet. Cancel any time; revoking a mandate stops every future charge.", back: ["More", more_path]) %>
+<div class="grid g2">
+  <section class="card" aria-labelledby="s-h"><h2 id="s-h">Subscriptions</h2>
+    <% if @subscriptions.empty? %><%= empty_state("repeat", "No subscriptions") %><% else %>
+    <div class="list"><% @subscriptions.each do |s| %>
+      <div class="li"><%= avatar(s.merchant.name, square: true) %>
+        <div class="li-main"><span class="t"><%= s.plan.name %> · <%= s.merchant.name %></span><span class="s"><%= s.plan.label %> · <%= s.status == "canceled" ? "ended" : "renews #{s.current_period_end.to_date}" %><%= " (cancels at period end)" if s.cancel_at_period_end %></span></div>
+        <div class="li-end"><%= status_badge(s.status) %><% if s.billable? && !s.cancel_at_period_end %><%= button_to "Cancel", cancel_my_subscription_path(s.public_id, at_period_end: 1), class: "btn sm ghost" %><% end %></div></div>
+    <% end %></div><% end %></section>
+  <section class="card" aria-labelledby="m-h"><h2 id="m-h">Mandates</h2>
+    <% if @mandates.empty? %><%= empty_state("shield", "No mandates", "No merchant can pull money from your wallet.") %><% else %>
+    <div class="list"><% @mandates.each do |m| %>
+      <div class="li"><%= avatar(m.merchant.name, square: true) %>
+        <div class="li-main"><span class="t"><%= m.merchant.name %></span><span class="s">up to <%= rs(m.max_amount_minor) %> per charge · since <%= m.consented_at.to_date %></span></div>
+        <div class="li-end"><%= status_badge(m.status) %><% if m.active? %><%= button_to "Revoke", revoke_mandate_my_subscriptions_path(mandate_id: m.public_id), class: "btn sm danger", data: { turbo_confirm: "Stop #{m.merchant.name} charging your wallet and cancel its subscriptions?" } %><% end %></div></div>
+    <% end %></div><% end %></section>
+</div>

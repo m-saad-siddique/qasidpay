@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows | hit  | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+------+------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    11 |      3.7 |   0.337 |    0.6 |    0 | 3047 |    0 | SELECT "payment_intents"."id" FROM "payment_intents" WHERE "payment_intents"."settlement_state" = $1 ORDER BY "payment_intents"."id" ASC LIMIT $2
+    50 |      3.6 |   0.073 |    0.3 |    1 |  255 |    0 | INSERT INTO "idempotency_keys" ("scope","key","fingerprint","status","locked_until","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("scope","key") DO NOTHING RETURNING "id"
+    50 |      3.3 |   0.066 |    1.0 |   50 |  150 |    0 | SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2
+    50 |      2.8 |   0.056 |    0.2 |   50 |  150 |    0 | SELECT "sessions".* FROM "sessions" WHERE "sessions"."id" = $1 LIMIT $2
+    49 |      2.5 |   0.052 |    0.5 |   49 |  196 |    0 | SELECT "idempotency_keys".* FROM "idempotency_keys" WHERE "idempotency_keys"."scope" = $1 AND "idempotency_keys"."key" = $2 LIMIT $3
+    43 |      1.7 |   0.040 |    0.2 |    0 |  172 |    0 | UPDATE "idempotency_keys" SET "locked_until" = $1, "updated_at" = $2 WHERE "idempotency_keys"."id" = $3 AND "idempotency_keys"."status" = $4 AND (locked_until < $5)
+     1 |      1.5 |   1.536 |    1.5 |    2 |   48 |    2 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12) RETURNING "id"
+     1 |      1.3 |   1.284 |    1.3 |    1 |    0 |    0 | SELECT pg_stat_statements_reset()
+     1 |      0.6 |   0.628 |    0.6 |    1 |   29 |    1 | INSERT INTO "transfers" ("public_id", "mode", "sender_id", "recipient_id", "amount_minor", "currency", "status", "note", "failure_reason", "journal_entry_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $
+    14 |      0.4 |   0.031 |    0.1 |   14 |   29 |    0 | SELECT "solid_cache_entries"."key", "solid_cache_entries"."value" FROM "solid_cache_entries" WHERE "solid_cache_entries"."key_hash" IN ($1)
+    16 |      0.4 |   0.025 |    0.1 |    0 |   16 |    0 | SELECT "solid_queue_ready_executions"."id", "solid_queue_ready_executions"."job_id" FROM "solid_queue_ready_executions" WHERE "solid_queue_ready_executions"."queue_name" = $1 ORDER BY "solid_queue_ready_executions"."prio
+     1 |      0.4 |   0.387 |    0.4 |    0 |  125 |    0 | INSERT INTO chain_anchors (ledger_block_id, chain_id, mode, height, block_hash, status, sealed_at, created_at, updated_at) SELECT lb.id, $1, lb.mode, lb.height, lb.block_hash, $2, lb.sealed_at, now(), now() FROM ledger_b
+    10 |      0.3 |   0.033 |    0.1 |    0 |   10 |    0 | SELECT DISTINCT "chain_anchors"."mode" FROM "chain_anchors" WHERE "chain_anchors"."chain_id" = $1 AND "chain_anchors"."status" = $2
+    11 |      0.3 |   0.025 |    0.0 |    0 |   44 |    0 | SELECT "notifications".* FROM "notifications" WHERE "notifications"."pushed_at" IS NULL ORDER BY "notifications"."id" ASC LIMIT $1 FOR UPDATE SKIP LOCKED
+     1 |      0.3 |   0.265 |    0.3 |    1 |   16 |    0 | INSERT INTO "journal_entries" ("kind", "mode", "reference", "description", "metadata", "entry_hash", "ledger_block_id", "created_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+    11 |      0.3 |   0.023 |    0.0 |    0 |   11 |    0 | SELECT "events".* FROM "events" WHERE "events"."fanned_out_at" IS NULL ORDER BY "events"."id" ASC LIMIT $1 FOR UPDATE SKIP LOCKED
+     1 |      0.2 |   0.240 |    0.2 |    1 |    2 |    1 | SELECT COUNT(*) FILTER (WHERE created_at > $5), COUNT(*) FILTER (WHERE amount_minor >= $6 AND amount_minor < $7) FROM "transfers" WHERE "transfers"."sender_id" = $1 AND "transfers"."status" = $2 AND (created_at > $3) LIM
+     1 |      0.2 |   0.239 |    0.2 |    1 |    3 |    0 | SELECT "users".* FROM "users" WHERE "users"."email_address" = $1 LIMIT $2
+    15 |      0.2 |   0.012 |    0.0 |    0 |    0 |    0 | SELECT "solid_queue_pauses"."queue_name" FROM "solid_queue_pauses"
+     1 |      0.2 |   0.176 |    0.2 |    2 |   14 |    0 | UPDATE accounts SET balance_minor = accounts.balance_minor + d.delta, updated_at = $1 FROM unnest(ARRAY[$2,$3]::bigint[], ARRAY[$4,$5]::bigint[]) AS d(id, delta) WHERE accounts.id = d.id
+     1 |      0.2 |   0.175 |    0.2 |    1 |    0 |    0 | SELECT pg_stat_reset()
+    10 |      0.2 |   0.017 |    0.0 |    0 |   10 |    0 | SELECT "chain_txs".* FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2 AND (id > $3) AND "chain_txs"."kind" != $4 ORDER BY "chain_txs"."id" DESC LIMIT $5
+    10 |      0.2 |   0.016 |    0.0 |    0 |   10 |    0 | SELECT "chain_settlements".* FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2 ORDER BY "chain_settlements"."id" ASC LIMIT $3
+     6 |      0.2 |   0.025 |    0.1 |    0 |    0 |    0 | SET application_name='/rails/bin/rails'
+    10 |      0.1 |   0.014 |    0.0 |    0 |   10 |    0 | SELECT "chain_anchors".* FROM "chain_anchors" WHERE "chain_anchors"."chain_id" = $1 AND "chain_anchors"."status" = $2 AND $4=$5 ORDER BY "chain_anchors"."mode" ASC, "chain_anchors"."height" ASC LIMIT $3
+(25 rows)
+
+       relname        | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+----------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements    |        2 |       149742 |       12 |         0 |         0 |             0
+ chain_blocks         |        1 |        21171 |        3 |         1 |         0 |             0
+ chain_txs            |        1 |        15638 |       22 |         0 |         0 |             0
+ accounts             |        1 |         2070 |        4 |         0 |         0 |             0
+ chain_anchors        |        2 |         2066 |       24 |         0 |         0 |             0
+ ledger_blocks        |        1 |         1033 |        2 |         0 |         0 |             0
+ subscriptions        |        0 |            0 |        0 |         0 |         0 |             0
+ notifications        |        0 |            0 |       11 |         0 |         0 |             0
+ test_clocks          |        0 |            0 |        0 |         0 |         0 |             0
+ plans                |        0 |            0 |        0 |         0 |         0 |             0
+ schema_migrations    |        0 |            0 |        0 |         0 |         0 |             0
+ postings             |        0 |            0 |        8 |         0 |         0 |             0
+ ar_internal_metadata |        0 |            0 |        0 |         0 |         0 |             0
+ cards                |        0 |            0 |        0 |         0 |         0 |             0
+ users                |        0 |            0 |        1 |         0 |         0 |             0
+(15 rows)
+

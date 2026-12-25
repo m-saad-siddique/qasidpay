@@ -1,0 +1,3 @@
+# W12 LedgerVerifier after the W8-finding fixes (2026-12-22 13:27 PKT) - docker compose exec web bin/rails runner 'LedgerVerifier.call(mode: m)' on the redeployed stack
+test: ok=true, 17/17 checks green
+live: ok=true, 17/17 checks green

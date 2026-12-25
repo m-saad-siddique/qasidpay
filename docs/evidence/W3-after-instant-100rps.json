@@ -1,0 +1,42 @@
+{
+  "measured_at": "2026-12-19T15:36:48+05:00",
+  "since": "2026-12-19T15:35:09+05:00",
+  "chain_id": 7337,
+  "settlement_finality_ms": {
+    "n": 5680,
+    "avg": 1580,
+    "p50": 1557,
+    "p95": 2395,
+    "p99": 2673,
+    "max": 2907,
+    "note": "payment succeeded (ledger commit) -> receipt in a final QBFT block"
+  },
+  "ledger_settlement_ms": {
+    "n": 5680,
+    "p50": 717,
+    "p95": 1219,
+    "max": 1571,
+    "note": "payment succeeded -> instant settlement entry committed"
+  },
+  "anchor_lag_ms": {
+    "n": 13,
+    "avg": 1291,
+    "p50": 1079,
+    "p95": 2029,
+    "p99": 2045,
+    "max": 2049,
+    "note": "ledger block sealed -> anchor final on-chain"
+  },
+  "legs": {
+    "confirmed": 5680
+  },
+  "settlement_txs": 233,
+  "legs_per_tx": 24.4,
+  "gas_per_settlement_tx": 1930651,
+  "unconfirmed_open_txs": 0,
+  "duplicates": {
+    "settlement_refs": 0,
+    "anchor_heights": 0
+  },
+  "chain_height": 13273
+}

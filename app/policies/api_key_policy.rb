@@ -1,0 +1,1 @@
+class ApiKeyPolicy < MerchantOwnedPolicy; end

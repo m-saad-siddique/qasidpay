@@ -1,0 +1,9 @@
+<div id="chain-headline" class="cx-head">
+  <div class="cx-head-k">Finalized block</div>
+  <div class="cx-head-v num">#<%= number_with_delimiter(stats[:head].to_i) %></div>
+  <div class="cx-head-s"><%= stats[:head_at] ? "#{time_ago_in_words(stats[:head_at], include_seconds: true)} ago" : "—" %> · <%= stats[:blocks_minute] %> blocks/min</div>
+  <div class="cx-quorum <%= health && health['quorum'] ? 'ok' : 'bad' %>">
+    <% Array(health && health["nodes"]).each do |n| %><span class="q <%= n['up'] ? 'up' : 'down' %>"></span><% end %>
+    <b><%= health ? "#{health['up']}/#{health['total']}" : "?" %></b> validators · <%= health && health["quorum"] ? "quorum ✓" : "NO QUORUM – chain halted" %>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+[00:05:56] == W8 chain drill: rollout-hardening   host load  14.95 24.53 29.55 
+[00:05:58] start: heads 31667 31667 31667 31667  peers 3 3 3 3
+[chain-init] config present - nothing to generate
+[chain-init] RPC admin credentials generated (hash in config, password in chain_admin)
+[chain-init] ok
+[00:06:30] chain-dev: healthy
+ Container qasidpay-chain-relayer-1 Starting 
+ Container qasidpay-jobs-1 Started 
+ Container qasidpay-chain-relayer-1 Started 
+ Container qasidpay-chain-node-1-1 Started 
+[00:07:05] validator 1 re-created in 19s: healthy=yes peers 3 3 3 3 heads 31683 31684 31684 31684
+ Container qasidpay-chain-node-2-1 Started 
+[00:07:34] validator 2 re-created in 27s: healthy=yes peers 3 3 3 3 heads 31690 31690 31690 31690
+ Container qasidpay-chain-node-3-1 Started 
+[00:07:58] validator 3 re-created in 21s: healthy=yes peers 3 3 3 3 heads 31695 31696 31696 31696
+ Container qasidpay-chain-node-4-1 Started 
+[00:08:35] validator 4 re-created in 34s: healthy=yes peers 3 3 3 3 heads 31703 31703 31703 31703
+[00:08:39] all 4 validators healthy on the hardened config
+[00:08:39] restore: reconnecting networks, starting validators + relayer
+[00:08:50] restore: 4 validators healthy, peers 3 3 3 3, heads 31707 31707 31707 31707

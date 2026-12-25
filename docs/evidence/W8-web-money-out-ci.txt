@@ -1,0 +1,28 @@
+# full ci after wiring BehaviourRisk into every web money-out path (2026-12-22 15:22 PKT): bin/dlock docker compose --profile tools run --rm ci
+== brakeman (static security analysis; any warning fails the build)
+
+No warnings found
+
+== bundler-audit (offline here: the ci container has no internet; bin/security-scan updates the advisory DB)
+skipped: no advisory DB in this container
+== tests
+Database 'qasidpay_test' already exists
+Run options: --seed 63913
+
+# Running:
+
+.......................................WARNING:  there is no transaction in progress
+[w8 fuzz] 1000 cases, 185 traced methods, 393 lines covered, corpus 507, 412 signatures, statuses {200 => 142, 201 => 38, 202 => 5, 400 => 457, 401 => 75, 402 => 2, 404 => 246, 409 => 28, 422 => 7}
+[sanctions] held-out=47 precision=0.960 recall=1.000 fp=1 fn=0
+  miss: Golden Gulf Exchange want clear got block (0.903)
+[sanctions] review-threshold sweep over both sets (precision / recall):
+  review >= 0.70  precision=0.920 recall=1.000 fp=7 fn=0
+  review >= 0.75  precision=0.988 recall=1.000 fp=1 fn=0
+  review >= 0.80  precision=0.988 recall=1.000 fp=1 fn=0
+  review >= 0.85  precision=0.987 recall=0.938 fp=1 fn=5
+  review >= 0.90  precision=0.987 recall=0.938 fp=1 fn=5
+[sanctions] labelled=95 tp=57 fp=0 fn=0 tn=38 precision=1.000 recall=1.000 exact-band-mismatches=0
+
+Finished in 210.298024s, 2.2254 runs/s, 30.8372 assertions/s.
+468 runs, 6485 assertions, 0 failures, 0 errors, 0 skips
+rc=0

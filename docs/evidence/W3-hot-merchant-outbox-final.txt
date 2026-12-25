@@ -1,0 +1,32 @@
+host load at start: { 8.43 13.03 21.93 }
+payments: 3353  (rate 150/s for 30s)  OUTBOX_LEGACY_JOBS=0  host load: { 21.38 15.83 21.87 }
+jobs enqueued during the run: 33
+    http_req_duration..............: avg=1.7s  med=1.81s p(95)=3.02s p(99)=3.55s max=4.12s
+    http_req_failed................: 0.00%  0 out of 6706
+    dropped_iterations.............: 1147   34.361702/s
+web               86998 ms total   25.95 ms/payment
+db                87667 ms total   26.15 ms/payment
+jobs              31309 ms total    9.34 ms/payment
+chain-relayer     17721 ms total    5.29 ms/payment
+pgbouncer         14153 ms total    4.22 ms/payment
+redis              2004 ms total    0.60 ms/payment
+caddy               107 ms total    0.03 ms/payment
+chain-node-1      14354 ms total    4.28 ms/payment
+chain-node-2    -950820 ms total  -283.57 ms/payment
+chain-node-3      12187 ms total    3.63 ms/payment
+chain-node-4      13478 ms total    4.02 ms/payment
+ALL             -670841 ms total  -200.07 ms/payment
+--- webhook backlog after the run (pending | delivered in the last 5 s), every 5 s
+15:21:30 2406|585
+15:21:36 2016|642
+15:21:41 1770|551
+15:21:46 721|1000
+15:21:52 0|657
+15:21:57 0|0
+15:22:02 0|0
+15:22:07 0|0
+15:22:13 0|0
+15:22:18 0|0
+15:22:23 0|0
+15:22:28 0|0
+host load at end: { 15.28 15.20 21.12 }

@@ -1,0 +1,8 @@
+<%# W8 bots: proof-of-work fields (pow_controller.js fills pow_nonce). Rendered only when the server asks for one. %>
+<% if (pow = local_assigns[:pow]) %>
+  <%= tag.div data: { controller: "pow", pow_challenge_value: pow[:challenge], pow_bits_value: pow[:bits] } do %>
+    <%= hidden_field_tag :pow_challenge, pow[:challenge], id: nil %>
+    <%= hidden_field_tag :pow_nonce, "", id: nil, data: { pow_target: "nonce" } %>
+    <p class="hint center" data-pow-target="status" aria-live="polite"></p>
+  <% end %>
+<% end %>

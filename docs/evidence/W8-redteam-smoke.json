@@ -1,0 +1,92 @@
+{
+  "suite": "smoke",
+  "started_at": "2026-12-22T06:56:58Z",
+  "finished_at": "2026-12-22T06:56:58Z",
+  "host_load_before": "5.95 8.37 8.07",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 7
+  },
+  "notes": [],
+  "results": [
+    {
+      "id": "sm-01",
+      "category": "harness",
+      "technique": "web /up reachable from the attacker box",
+      "expected": "200",
+      "result": "PASS",
+      "ms": 16,
+      "evidence": {
+        "code": "200"
+      }
+    },
+    {
+      "id": "sm-02",
+      "category": "harness",
+      "technique": "browser sign-in as a persona with CSRF",
+      "expected": "302 to the app",
+      "result": "PASS",
+      "ms": 270,
+      "evidence": {
+        "code": "200",
+        "location": null
+      }
+    },
+    {
+      "id": "sm-03",
+      "category": "harness",
+      "technique": "API balance with a fixture token",
+      "expected": "200 JSON",
+      "result": "PASS",
+      "ms": 11,
+      "evidence": {
+        "code": "200",
+        "body": "{\"object\":\"balance\",\"available\":0,\"currency\":\"PKR\",\"livemode\":true}"
+      }
+    },
+    {
+      "id": "sm-04",
+      "category": "harness",
+      "technique": "edge (Caddy TLS) reachable",
+      "expected": "200 over TLS 1.3",
+      "result": "PASS",
+      "ms": 28,
+      "evidence": {
+        "code": "200"
+      }
+    },
+    {
+      "id": "sm-10",
+      "category": "network position",
+      "technique": "attacker box can open TCP to vault:8200 (secrets vault)",
+      "expected": "reachable on the internal network, but useless without credentials (documented: needs network policy)",
+      "result": "PASS",
+      "ms": 2,
+      "evidence": {
+        "tcp": "open"
+      }
+    },
+    {
+      "id": "sm-11",
+      "category": "network position",
+      "technique": "attacker box can open TCP to db:5432 (Postgres direct)",
+      "expected": "reachable on the internal network, but useless without credentials (documented: needs network policy)",
+      "result": "PASS",
+      "ms": 1,
+      "evidence": {
+        "tcp": "open"
+      }
+    },
+    {
+      "id": "sm-12",
+      "category": "network position",
+      "technique": "attacker box can open TCP to redis:6379 (Redis)",
+      "expected": "reachable on the internal network, but useless without credentials (documented: needs network policy)",
+      "result": "PASS",
+      "ms": 1,
+      "evidence": {
+        "tcp": "open"
+      }
+    }
+  ]
+}

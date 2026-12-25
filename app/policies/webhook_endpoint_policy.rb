@@ -1,0 +1,1 @@
+class WebhookEndpointPolicy < MerchantOwnedPolicy; end

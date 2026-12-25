@@ -1,0 +1,11 @@
+# W5 interaction proof 2026-12-19T12:22:07.317Z (headless Chrome)
+1. palette intent: "Send Rs 500 to @bilal3" -> /transfers/new?amount=500&to=%40bilal3 prefilled recipient=@bilal3 amount=500 button="Send Rs 500"
+2. palette search "pots" + Enter -> /pots
+3. big payment click -> confirm sheet "Send Rs 12,500?" -> Cancel keeps us on /transfers/new (nothing submitted)
+   Rs 200 -> hold mode off (normal one-tap submit)
+4. pushed notification -> toast "Bilal sent you Rs 250 (W5 live test)", live-balance frame reloads=1, balance shown Rs23,441.00 (from the ledger, not guessed)
+5. theme toggle -> server-rendered html[data-theme=dark], body background rgb(9, 11, 16)
+   back to system: data-theme=(none)
+6. chart bar focused by keyboard -> tooltip "Rs 0Jul"; screen-reader tables: Spending by category, December | Spending per month
+7. phone keypad taps 1,2,5,0 -> amount "1,250" (inputmode=none, OS keyboard suppressed), button "Pay Rs 1,250 to Bilal"
+console/CSP errors during the run: none

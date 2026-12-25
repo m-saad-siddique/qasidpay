@@ -1,0 +1,46 @@
+<%= page_header("Developers", "Signed (HMAC-SHA256), retried with exponential back-off, delivered at least once.") %>
+<%= developer_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="d-h"><h2 id="d-h">Recent deliveries</h2>
+    <% if @deliveries.empty? %><%= empty_state("webhook", "No deliveries yet", "Add an endpoint, then make a payment.") %><% else %>
+    <div class="table-wrap"><table class="rtable">
+      <thead><tr><th>Event</th><th>Status</th><th class="r">Attempts</th><th>HTTP</th></tr></thead>
+      <tbody><% @deliveries.each do |d| %>
+        <tr><td><b><%= d.event.event_type %></b><div class="small mono muted"><%= d.event.public_id %></div></td><td><%= status_badge(d.status) %></td><td class="r num"><%= d.attempts %></td><td class="mono small"><%= d.response_code || d.last_error %></td></tr>
+      <% end %></tbody>
+    </table></div><% end %>
+  </section>
+  <div class="stack">
+    <section class="card" aria-labelledby="e-h"><h2 id="e-h">Endpoints</h2>
+      <% if flash[:raw_secret] %><div class="mb" data-controller="clipboard" data-clipboard-text-value="<%= flash[:raw_secret] %>"><div class="row between"><b><%= icon("key", cls: "sm") %> Signing secret (shown once)</b><button type="button" class="btn sm" data-action="clipboard#copy"><span class="lbl">Copy</span></button></div><div class="secret wrap-any mt-s"><%= flash[:raw_secret] %></div></div><% end %>
+      <% if @endpoints.empty? %>
+        <%= empty_state("webhook", current_mode == "test" ? "No sandbox endpoint" : "No live endpoint yet",
+              current_mode == "test" ? "Add one below. The sandbox bank's receiver (http://banksim:4000/hooks/…) is allowed in Sandbox only." :
+                                       "Live events go to a public https URL you own. Private, loopback and internal addresses (including the sandbox bank) are refused, so test against the sandbox receiver in Sandbox mode.") %>
+      <% end %>
+      <div class="list">
+      <% @endpoints.each do |e| %>
+        <div class="li"><div class="li-main">
+          <span class="t mono small"><%= e.url %></span>
+          <span class="s"><%= status_badge(e.mode) %> <%= status_badge(e.enabled ? "enabled" : "disabled") %></span>
+          <% if e.disabled_reason %><span class="s neg-text"><%= e.disabled_reason %></span><% end %>
+          <% if e.previous_secret_expires_at&.future? %><span class="s">Old secret also signs until <%= l(e.previous_secret_expires_at, format: :short) %></span><% end %>
+          <%= form_with url: rotate_secret_biz_webhook_path(e), class: "mt-s" do |f| %><div class="input-group">
+            <%= f.select :overlap, [["old secret stops now", "0"], ["keep old 1 h", "1"], ["keep old 24 h", "24"], ["keep old 3 days", "72"]], { selected: "24" }, class: "sm", "aria-label": "Overlap" %>
+            <%= f.submit "Rotate secret", class: "btn sm" %></div>
+          <% end %>
+          <%= button_to "Remove endpoint", biz_webhook_path(e), method: :delete, class: "btn sm ghost mt-s", form: { data: { turbo_confirm: "Stop sending events to #{e.url}?" } } %></div></div>
+      <% end %>
+      </div>
+      <%= form_with url: biz_webhooks_path, class: "mt" do |f| %>
+        <div class="field"><%= f.label :url, "Endpoint URL" %><%= f.url_field :url, placeholder: "https://shop.example.com/qasidpay/webhook", required: true %></div>
+        <p class="hint m0 mb"><%= current_mode == "test" ? "Adds a Sandbox endpoint." : "Adds a Live endpoint." %> Live endpoints must be public <b>https</b> URLs. Private, loopback and cloud-metadata addresses are refused.</p>
+        <%= f.submit "Add endpoint", class: "btn primary block" %>
+      <% end %>
+    </section>
+    <section class="card soft"><h2>Verify a signature</h2><pre class="secret">expected = HMAC_SHA256(secret, "#{'{t}'}.#{'{raw_body}'}")
+accept if ANY v1 in the header matches
+QasidPay-Signature: t=…,v1=…[,v1=… during rotation]
+reject if |now − t| &gt; 300 s</pre></section>
+  </div>
+</div>

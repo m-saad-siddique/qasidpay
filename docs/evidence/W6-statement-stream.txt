@@ -1,0 +1,51 @@
+# W6 item 1 - statement export, 155,646 postings on one sandbox wallet (script/perf/statement_fixture.rb)
+# measured in-process through the full Rack stack: script/perf/statement_export_bench.rb (peak RSS growth = VmHWM - RSS before)
+## BEFORE (old StatementsController: all postings + journal entries loaded as AR objects, CSV/PDF built in memory) - host load 1-min 8.3
+{
+  "postings": 155646,
+  "label": "before",
+  "at": "2026-12-20T09:13:34Z",
+  "csv": {
+    "status": 200,
+    "content_type": "text/csv",
+    "bytes": 24198395,
+    "seconds": 7.75,
+    "first_byte_s": 7.749,
+    "rss_before_mb": 138.1,
+    "peak_rss_growth_mb": 832.3
+  },
+  "pdf": {
+    "status": 200,
+    "content_type": "application/pdf",
+    "bytes": 34076847,
+    "seconds": 22.76,
+    "first_byte_s": 22.754,
+    "rss_before_mb": 817.7,
+    "peak_rss_growth_mb": 353.4
+  }
+}
+
+## AFTER (keyset batches of 2,000 via pluck, Enumerator response body, StatementPdf#each_chunk) - host load 1-min 20.9 (web had just restarted; voicefill-music container at ~480% CPU)
+{
+  "postings": 155646,
+  "label": null,
+  "at": "2026-12-20T09:15:40Z",
+  "csv": {
+    "status": 200,
+    "content_type": "text/csv",
+    "bytes": 24198395,
+    "seconds": 4.93,
+    "first_byte_s": 0.043,
+    "rss_before_mb": 138.4,
+    "peak_rss_growth_mb": 129.8
+  },
+  "pdf": {
+    "status": 200,
+    "content_type": "application/pdf",
+    "bytes": 34076847,
+    "seconds": 13.83,
+    "first_byte_s": 0.37,
+    "rss_before_mb": 252.0,
+    "peak_rss_growth_mb": 91.0
+  }
+}

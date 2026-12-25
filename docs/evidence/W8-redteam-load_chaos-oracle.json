@@ -1,0 +1,49 @@
+{
+ "ok": true,
+ "checks": {
+  "soak4": {
+   "ok": true,
+   "no_lost": true,
+   "amounts_match": true,
+   "no_double_post": true,
+   "no_ghosts": true,
+   "sums_match": true,
+   "settlement_exact": true,
+   "chain_exact": true,
+   "backlog_drained": true
+  },
+  "spike2": {
+   "ok": true,
+   "no_lost": true,
+   "amounts_match": true,
+   "no_double_post": true,
+   "no_ghosts": true,
+   "sums_match": true,
+   "settlement_exact": true,
+   "chain_exact": true,
+   "backlog_drained": true
+  },
+  "chaos3": {
+   "ok": true,
+   "no_lost": true,
+   "amounts_match": true,
+   "no_double_post": true,
+   "no_ghosts": true,
+   "sums_match": true,
+   "settlement_exact": true,
+   "chain_exact": true,
+   "backlog_drained": true
+  },
+  "burst": {
+   "ok": true,
+   "no_lost": true,
+   "amounts_match": true,
+   "no_double_post": true,
+   "no_ghosts": true,
+   "sums_match": true,
+   "settlement_exact": true,
+   "chain_exact": true,
+   "backlog_drained": true
+  }
+ }
+}

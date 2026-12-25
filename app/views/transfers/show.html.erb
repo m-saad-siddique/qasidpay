@@ -1,0 +1,35 @@
+<% content_for :heading, "Receipt" %>
+<% e = @transfer.journal_entry; sealed = @receipt.present? %>
+<div class="grid g2">
+  <section class="card pad-l success" data-controller="celebrate" data-celebrate-key-value="<%= @transfer.public_id %>" aria-labelledby="rc-h">
+    <svg class="success-mark" viewBox="0 0 84 84" aria-hidden="true"><circle class="c" cx="42" cy="42" r="36"/><path class="k" d="m27 43 10 10 20-21"/></svg>
+    <div class="big-amount"><%= rs(@transfer.amount_minor) %></div>
+    <h1 id="rc-h" class="small muted mt-s">Sent to <b><%= @transfer.recipient.full_name %></b><%= " · “#{@transfer.note}”" if @transfer.note.present? %></h1>
+    <table class="kv mt">
+      <tr><td>Transfer ID</td><td class="mono"><%= @transfer.public_id %></td></tr>
+      <tr><td>Status</td><td><%= status_badge(@transfer.status) %></td></tr>
+      <tr><td>Time</td><td><%= l(@transfer.created_at, format: :long) %></td></tr>
+    </table>
+    <div class="btn-row center-row mt">
+      <%= link_to "Done", wallet_path, class: "btn primary lg" %>
+      <%= link_to "Send again", quick_pay_path(@transfer.recipient.handle), class: "btn lg" if @transfer.recipient_id != current_user.id %>
+    </div>
+  </section>
+  <turbo-frame id="proof-<%= @transfer.public_id %>" <% unless sealed %>data-controller="frame-refresh" data-frame-refresh-url-value="<%= transfer_path(@transfer.public_id) %>"<% end %>>
+  <section class="card pad-l" aria-labelledby="proof-h" aria-live="polite">
+    <div class="card-head"><h2 id="proof-h">Proof on the ledger</h2><%= sealed ? tag.span(safe_join([tag.span(class: "dot"), "Sealed"]), class: "badge ok") : tag.span(safe_join([tag.span(class: "dot live"), "Sealing…"]), class: "badge warn") %></div>
+    <ul class="timeline">
+      <li class="ok"><div class="t">Posted to the ledger</div><div class="s">One balanced entry: <span class="dr">Dr</span> your wallet · <span class="cr">Cr</span> theirs</div></li>
+      <li class="<%= sealed ? 'ok' : 'warn' %>"><div class="t"><%= sealed ? "Sealed in block ##{@receipt[:block_height]}" : "Waiting to be sealed (≤ 5 s)" %></div><div class="s">Merkle-hashed with the other entries of that block</div></li>
+      <li class="<%= sealed ? 'info' : '' %>"><div class="t">Anchored on QasidChain</div><div class="s">The block hash is written to a 4-validator chain</div></li>
+    </ul>
+    <div class="small muted">Entry hash</div><div class="hash"><%= e&.entry_hash %></div>
+    <% if sealed %>
+      <div class="small muted mt">Block hash</div><div class="hash"><%= @receipt[:block_hash] %></div>
+      <details class="disclose mt"><summary>Merkle proof (<%= @receipt[:proof].size %> steps)</summary>
+        <% @receipt[:proof].each do |s| %><div class="hash">↳ <%= s[:side] %>: <%= short_hash(s[:hash]) %></div><% end %></details>
+      <p class="hint">Anyone can verify: <code>GET /api/v1/ledger/receipts/&lt;entry hash&gt;</code></p>
+    <% end %>
+  </section>
+  </turbo-frame>
+</div>

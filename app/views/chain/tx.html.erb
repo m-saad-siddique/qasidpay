@@ -1,0 +1,8 @@
+<% t = @tx %>
+<% content_for :title, "Tx #{hex_short(t[:hash])} · QasidChain" %>
+<%= page_header("Transaction", tag.span(t[:hash], class: "hash")) %>
+<div class="cx">
+  <div class="row between mb"><%= link_to safe_join([icon("chevron-left", cls: "sm"), "Explorer"]), @ops ? ops_chain_path : chain_path, class: "btn sm" %>
+    <% if t[:block] %><%= link_to "Block ##{number_with_delimiter(t[:block])}", chain_block_path(t[:block]), class: "btn sm" %><% end %></div>
+  <%= render "chain/tx_card", t:, compact: false %>
+</div>

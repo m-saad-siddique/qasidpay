@@ -1,0 +1,54 @@
+# See https://docs.docker.com/engine/reference/builder/#dockerignore-file for more about ignoring files.
+
+# Ignore git directory.
+/.git/
+/.gitignore
+
+# Ignore bundler config.
+/.bundle
+
+# Ignore all environment files.
+/.env*
+
+# Ignore all default key files.
+/config/master.key
+/config/credentials/*.key
+
+# Ignore all logfiles and tempfiles.
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+
+# Ignore pidfiles, but keep the directory.
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# Ignore assets.
+/node_modules/
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/public/assets
+
+# Ignore CI service files.
+/.github
+
+# Ignore development files
+/.devcontainer
+
+# Ignore Docker-related files
+/.dockerignore
+/Dockerfile*
+/.vault/
+
+# Benchmark fixtures hold live sandbox API keys and session tokens - never bake them into the image
+/bench/fixtures.json
+# W8: every generated bench fixture (w8_load_fixtures.json, w8_chain_fixtures.json, ...)
+/bench/*.json
+/bench/results/
+
+# W8 red-team fixtures hold sandbox tokens/API keys - never bake them into the image
+/redteam/tmp/
+
+# W12 mobile app (React Native): node_modules, Gradle output and the app source never go into the Rails image
+/mobile/

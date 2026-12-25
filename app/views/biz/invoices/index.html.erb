@@ -1,0 +1,26 @@
+<%= page_header("Get paid", "Send an invoice with a hosted pay page + QR. Reminders go out 3 days before the due date.") %>
+<%= get_paid_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="i-h"><h2 id="i-h">Invoices</h2>
+    <% if @invoices.empty? %><%= empty_state("receipt", "No invoices yet") %><% else %>
+    <div class="list"><% @invoices.each do |i| %>
+      <div class="li"><%= avatar(i.customer_name || i.customer_email.to_s) %>
+        <div class="li-main"><span class="t"><span class="mono"><%= i.number %></span> · <%= i.customer_name || i.customer_email %></span><span class="s">due <%= i.due_date %> · <%= link_to "pay page", invoice_page_path(i.token) %><%= " · #{pluralize(i.reminders_sent, 'reminder')}" if i.reminders_sent.positive? %></span></div>
+        <div class="li-end"><span class="amt"><%= rs(i.amount_minor) %></span><%= status_badge(i.overdue? ? "overdue" : i.status) %></div>
+        <% if i.status == "open" %><%= button_to "Void", void_biz_invoice_path(i.public_id), class: "btn sm ghost" %><% end %></div>
+    <% end %></div><% end %></section>
+  <section class="card" aria-labelledby="ni-h"><h2 id="ni-h">New invoice</h2>
+    <%= form_with url: biz_invoices_path, class: "stack-form" do |f| %>
+      <div class="form-grid"><label>Customer @handle <%= f.text_field :customer_handle, placeholder: "@ayesha" %></label>
+        <label>or email <%= f.email_field :customer_email %></label>
+        <label>Customer name <%= f.text_field :customer_name, maxlength: 80 %></label>
+        <label>Due date <%= f.date_field :due_date, value: Date.current + 14 %></label></div>
+      <fieldset class="m0"><legend class="label">Items</legend>
+      <% 3.times do |n| %>
+        <div class="form-grid mt-s"><label class="sr-only" for="item-d-<%= n %>">Item <%= n + 1 %> description</label><input type="text" id="item-d-<%= n %>" name="items[][description]" maxlength="120" placeholder="Item <%= n + 1 %>">
+          <label class="sr-only" for="item-a-<%= n %>">Item <%= n + 1 %> amount</label><input type="text" id="item-a-<%= n %>" name="items[][amount]" inputmode="decimal" placeholder="Rs"></div>
+      <% end %></fieldset>
+      <label>Memo <%= f.text_field :memo, maxlength: 300 %></label>
+      <%= f.submit "Send invoice", class: "btn primary lg" %>
+    <% end %></section>
+</div>

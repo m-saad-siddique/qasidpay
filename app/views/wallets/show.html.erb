@@ -1,0 +1,116 @@
+<% hour = Time.current.hour; greet = hour < 12 ? "Good morning" : (hour < 18 ? "Good afternoon" : "Good evening") %>
+<%= page_header("#{greet}, #{current_user.first_name}", "@#{current_user.handle} · your money, live from the ledger") do %>
+  <%= link_to statement_path(format: :csv), class: "btn sm", data: { turbo: false } do %><%= icon("download", cls: "sm") %>Statement<% end %>
+<% end %>
+
+<div class="grid g-main">
+  <div class="stack">
+    <%# Balance: one slide per currency (other currencies stream in from /currencies), live-refreshed on new money %>
+    <section class="balance-card" data-controller="carousel" aria-roledescription="carousel" aria-label="Balances">
+      <div class="carousel" data-carousel-target="track" data-action="keydown->carousel#key" tabindex="0" aria-label="Balance per currency, use arrow keys">
+        <div class="slide" data-name="Pakistani rupee">
+          <div class="label"><%= icon("wallet", cls: "sm") %> Available · PKR <span class="badge"><%= current_mode == "test" ? "Sandbox" : "Live" %></span></div>
+          <turbo-frame id="live-balance" data-live-refresh="<%= wallet_path %>">
+            <div class="amount num" aria-live="polite"><small>Rs</small><%= number_with_delimiter(format("%.2f", @wallet.balance_minor / 100.0)) %></div>
+          </turbo-frame>
+          <div class="meta">@<%= current_user.handle %> · every rupee sealed into the ledger chain</div>
+        </div>
+        <turbo-frame id="fx-slides" src="<%= currencies_path %>"></turbo-frame>
+      </div>
+      <div class="foot">
+        <div class="dots" data-carousel-target="dots" hidden></div>
+        <%= link_to currencies_path, class: "btn sm on-dark" do %><%= icon("exchange", cls: "sm") %>Convert<% end %>
+      </div>
+    </section>
+
+    <nav class="quick" aria-label="Quick actions">
+      <%= link_to scan_path, class: "qa prime" do %><span class="qi"><%= icon("scan") %></span>Scan<% end %>
+      <%= link_to new_transfer_path, class: "qa" do %><span class="qi"><%= icon("send") %></span>Send<% end %>
+      <%= link_to receive_path, class: "qa" do %><span class="qi"><%= icon("qr") %></span>Receive<% end %>
+      <%= link_to new_topup_path, class: "qa" do %><span class="qi"><%= icon("plus") %></span>Add money<% end %>
+    </nav>
+
+    <% if @requests.any? %>
+    <section class="card" aria-labelledby="req-h">
+      <div class="card-head"><h2 id="req-h">Requests for you</h2><span class="badge warn"><%= @requests.size %> waiting</span></div>
+      <div class="list">
+        <% @requests.each do |r| %>
+          <div class="li"><%= avatar(r.requester.full_name) %>
+            <div class="li-main"><span class="t"><%= r.requester.first_name %> asks <span class="num"><%= rs(r.amount_minor) %></span></span><span class="s"><%= r.note.presence || "No note" %></span></div>
+            <div class="btn-row"><%= button_to "Decline", decline_payment_request_path(r.token), class: "btn sm ghost" %><%= button_to "Pay #{rs(r.amount_minor)}", pay_payment_request_path(r.token), class: "btn sm primary", data: { turbo_submits_with: "Paying…" } %></div></div>
+        <% end %>
+      </div>
+    </section>
+    <% end %>
+
+    <section class="card" aria-labelledby="people-h">
+      <div class="card-head"><h2 id="people-h">Pay again</h2><%= link_to "Request money", new_payment_request_path, class: "small" %></div>
+      <div class="people">
+        <%= link_to new_transfer_path, class: "person add" do %><span class="av"><%= icon("plus") %></span>New<% end %>
+        <% @people.each do |u| %>
+          <%= link_to quick_pay_path(u.handle), class: "person", "aria-label": "Pay #{u.full_name}" do %><%= avatar(u.full_name) %><%= u.first_name %><% end %>
+        <% end %>
+      </div>
+    </section>
+
+    <turbo-frame id="home-activity" data-live-refresh="<%= wallet_path %>">
+    <section class="card" aria-labelledby="act-h">
+      <div class="card-head"><h2 id="act-h">Recent activity</h2><%= link_to activity_path, class: "small", data: { turbo_frame: "_top" } do %>See all<% end %></div>
+      <% if @postings.empty? %>
+        <%= empty_state("activity", "No activity yet", "Add money from your bank to get started.", action: link_to("Add money", new_topup_path, class: "btn primary sm", data: { turbo_frame: "_top" })) %>
+      <% else %>
+        <div class="list">
+          <% @postings.group_by { _1.created_at.to_date }.each do |day, rows| %>
+            <div class="day-label"><span><%= day_label(day) %></span></div>
+            <% rows.each do |p| %>
+              <% incoming = p.direction == "credit"; label = posting_label(p) %>
+              <div class="li"><%= activity_visual(p, label) %>
+                <div class="li-main"><span class="t"><%= label %></span><span class="s"><%= p.journal_entry.kind.humanize %> · <%= l(p.created_at, format: "%H:%M") %></span></div>
+                <%= money(p.amount_minor, incoming:) %></div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+    </turbo-frame>
+  </div>
+
+  <div class="stack">
+    <section class="card" aria-labelledby="spend-h">
+      <div class="card-head"><h2 id="spend-h">Spending · <%= Date.current.strftime("%B") %></h2><%= link_to "Insights", insights_path, class: "small" %></div>
+      <turbo-frame id="spend-summary" src="<%= insights_path %>" loading="lazy">
+        <div class="skel skel-chart" aria-hidden="true"></div><span class="sr-only">Loading spending…</span>
+      </turbo-frame>
+    </section>
+
+    <div class="tiles">
+      <%= link_to card_path, class: "tile" do %><span class="ti"><%= icon("card") %></span><span class="tt">Card</span><span class="ts"><%= @card ? "#{@card.masked} · #{@card.status.humanize}" : "Free virtual card" %></span><% end %>
+      <%= link_to credit_path, class: "tile" do %><span class="ti"><%= icon("clock") %></span><span class="tt">Pay later</span><span class="ts num"><%= @credit ? "#{rs(@credit.available_minor)} free" : "Up to #{rs(CreditLine::LIMITS[current_user.kyc_tier])}" %></span><% end %>
+      <%= link_to pots_path, class: "tile" do %><span class="ti"><%= icon("pot") %></span><span class="tt">Pots</span><span class="ts">Save for a goal</span><% end %>
+      <%= link_to bills_path, class: "tile" do %><span class="ti"><%= icon("bolt") %></span><span class="tt">Bills</span><span class="ts">Pay in seconds</span><% end %>
+    </div>
+
+    <% if @pending.any? %>
+    <section class="card" aria-labelledby="bank-h">
+      <div class="card-head"><h2 id="bank-h">Waiting for the bank</h2><span class="dot live small" aria-hidden="true"></span></div>
+      <ul class="timeline">
+        <% @pending.each do |bt| %><li class="warn"><div class="t"><span><%= bt.direction == "inbound" ? "Top-up" : "Withdrawal" %></span><span class="num"><%= rs(bt.amount_minor) %></span></div><div class="s">Pending · credited only when the bank confirms</div></li><% end %>
+      </ul>
+    </section>
+    <% end %>
+
+    <section class="card" aria-labelledby="lim-h">
+      <h2 id="lim-h">Limits</h2>
+      <% lim = current_user.limits %>
+      <div class="limit"><span>Sent today</span><span class="num"><%= rs(@sent_today) %> / <%= rs(lim[:daily]) %></span></div>
+      <meter min="0" max="<%= [lim[:daily], 1].max %>" value="<%= @sent_today %>" aria-label="Sent today"></meter>
+      <div class="limit mt"><span>Wallet balance</span><span class="num"><%= rs(@wallet.balance_minor) %> / <%= rs(lim[:balance]) %></span></div>
+      <meter min="0" max="<%= [lim[:balance], 1].max %>" value="<%= @wallet.balance_minor %>" aria-label="Wallet balance limit"></meter>
+      <p class="hint">KYC tier <%= current_user.kyc_tier %><%= link_to(" · raise your limits", kyc_path) if current_user.kyc_tier < 2 %></p>
+    </section>
+
+    <% unless current_user.totp_enabled %>
+      <div class="callout warn"><%= icon("shield") %><div><b>Protect big payments.</b> Add a passkey or two-factor codes. <%= link_to "Set up", security_path %></div></div>
+    <% end %>
+  </div>
+</div>

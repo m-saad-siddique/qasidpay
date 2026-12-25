@@ -1,0 +1,75 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/throttle.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 200 max VUs, 40s max duration (incl. graceful stop):
+              * flood: 200.00 iterations/s for 10s (maxVUs: 50-200, gracefulStop: 30s)
+
+
+running (00.9s), 002/058 VUs, 174 complete and 0 interrupted iterations
+flood   [   9% ] 002/058 VUs  00.9s/10s  200.00 iters/s
+
+running (01.9s), 001/058 VUs, 375 complete and 0 interrupted iterations
+flood   [  19% ] 001/058 VUs  01.9s/10s  200.00 iters/s
+
+running (02.9s), 001/058 VUs, 575 complete and 0 interrupted iterations
+flood   [  29% ] 001/058 VUs  02.9s/10s  200.00 iters/s
+
+running (03.9s), 001/058 VUs, 775 complete and 0 interrupted iterations
+flood   [  39% ] 001/058 VUs  03.9s/10s  200.00 iters/s
+
+running (04.9s), 001/058 VUs, 975 complete and 0 interrupted iterations
+flood   [  49% ] 001/058 VUs  04.9s/10s  200.00 iters/s
+
+running (05.9s), 001/058 VUs, 1175 complete and 0 interrupted iterations
+flood   [  59% ] 001/058 VUs  05.9s/10s  200.00 iters/s
+
+running (06.9s), 001/058 VUs, 1375 complete and 0 interrupted iterations
+flood   [  69% ] 001/058 VUs  06.9s/10s  200.00 iters/s
+
+running (07.9s), 001/058 VUs, 1575 complete and 0 interrupted iterations
+flood   [  79% ] 001/058 VUs  07.9s/10s  200.00 iters/s
+
+running (08.9s), 002/058 VUs, 1774 complete and 0 interrupted iterations
+flood   [  89% ] 002/058 VUs  08.9s/10s  200.00 iters/s
+
+running (09.9s), 001/058 VUs, 1974 complete and 0 interrupted iterations
+flood   [  99% ] 001/058 VUs  09.9s/10s  200.00 iters/s
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    allowed........................: 550    54.987163/s
+    throttled_429..................: 1443   144.266321/s
+
+    HTTP
+    http_req_duration..............: avg=13.33ms min=583.62µs med=1.55ms max=482.25ms p(90)=12.63ms  p(95)=39.53ms 
+      { expected_response:true }...: avg=37.16ms min=3.55ms   med=7.67ms max=482.25ms p(90)=104.19ms p(95)=273.04ms
+    http_req_failed................: 72.40% 1443 out of 1993
+    http_reqs......................: 1993   199.253484/s
+
+    EXECUTION
+    dropped_iterations.............: 8      0.799813/s
+    iteration_duration.............: avg=13.52ms min=628.41µs med=1.68ms max=483.61ms p(90)=12.78ms  p(95)=39.65ms 
+    iterations.....................: 1993   199.253484/s
+    vus............................: 2      min=0            max=2 
+    vus_max........................: 58     min=58           max=58
+
+    NETWORK
+    data_received..................: 1.9 MB 194 kB/s
+    data_sent......................: 273 kB 27 kB/s
+
+
+
+
+running (10.0s), 000/058 VUs, 1993 complete and 0 interrupted iterations
+flood ✓ [ 100% ] 000/058 VUs  10s  200.00 iters/s

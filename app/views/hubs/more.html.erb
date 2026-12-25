@@ -1,0 +1,41 @@
+<%= page_header("More", "Everything else, grouped. Tip: press ⌘K (Ctrl K) and type what you want.") %>
+<h2 class="section-title">Money</h2>
+<div class="tiles">
+  <%= link_to pots_path, class: "tile" do %><span class="ti"><%= icon("pot") %></span><span class="tt">Savings pots</span><span class="ts">Goals, locks, round-ups</span><% end %>
+  <%= link_to currencies_path, class: "tile" do %><span class="ti"><%= icon("globe") %></span><span class="tt">Currencies</span><span class="ts">Hold and convert</span><% end %>
+  <%= link_to credit_path, class: "tile" do %><span class="ti"><%= icon("clock") %></span><span class="tt">Pay later</span><span class="ts">Small credit line</span><% end %>
+  <%= link_to insights_path, class: "tile" do %><span class="ti"><%= icon("insights") %></span><span class="tt">Insights</span><span class="ts">Spending &amp; budgets</span><% end %>
+  <%= link_to my_subscriptions_path, class: "tile" do %><span class="ti"><%= icon("repeat") %></span><span class="tt">Subscriptions</span><span class="ts">Mandates you gave</span><% end %>
+  <%= link_to notifications_path, class: "tile" do %><span class="ti"><%= icon("bell") %></span><span class="tt">Notifications</span><span class="ts">Everything that happened</span><% end %>
+</div>
+<h2 class="section-title">Account</h2>
+<div class="tiles">
+  <%= link_to security_path, class: "tile" do %><span class="ti"><%= icon("shield") %></span><span class="tt">Security</span><span class="ts">Passkeys, 2FA, devices</span><% end %>
+  <%= link_to kyc_path, class: "tile" do %><span class="ti"><%= icon("id") %></span><span class="tt">Verify identity</span><span class="ts">KYC tier <%= current_user.kyc_tier %></span><% end %>
+  <button type="button" class="tile" data-action="theme#cycle" data-theme-target="label"><span class="ti"><%= icon("monitor") %></span><span class="tt">Theme: system</span></button>
+  <%= button_to session_path, method: :delete, class: "tile", form: { class: "block" } do %><span class="ti"><%= icon("logout") %></span><span class="tt">Sign out</span><% end %>
+</div>
+<h2 class="section-title">Business &amp; developers</h2>
+<div class="tiles">
+  <% if current_user.merchant %>
+    <%= link_to biz_dashboard_path, class: "tile" do %><span class="ti"><%= icon("store") %></span><span class="tt"><%= current_user.merchant.name %></span><span class="ts">Business dashboard</span><% end %>
+    <%= link_to biz_disputes_path, class: "tile" do %><span class="ti"><%= icon("flag") %></span><span class="tt">Disputes</span><span class="ts">Respond with evidence</span><% end %>
+    <%= link_to biz_connected_accounts_path, class: "tile" do %><span class="ti"><%= icon("connect") %></span><span class="tt">Marketplace</span><span class="ts">Sellers &amp; transfers</span><% end %>
+    <%= link_to biz_api_keys_path, class: "tile" do %><span class="ti"><%= icon("key") %></span><span class="tt">API keys</span><span class="ts">Webhooks too</span><% end %>
+  <% else %>
+    <%= link_to new_biz_onboarding_path, class: "tile" do %><span class="ti"><%= icon("store") %></span><span class="tt">Accept payments</span><span class="ts">Free merchant account</span><% end %>
+  <% end %>
+  <%= link_to docs_path, class: "tile" do %><span class="ti"><%= icon("code") %></span><span class="tt">Developer docs</span><span class="ts">API in 3 calls</span><% end %>
+  <%= link_to chain_path, class: "tile" do %><span class="ti"><%= icon("blocks") %></span><span class="tt">QasidChain</span><span class="ts">Public explorer</span><% end %>
+  <%= link_to styleguide_path, class: "tile" do %><span class="ti"><%= icon("palette") %></span><span class="tt">Design system</span><span class="ts">Tokens &amp; components</span><% end %>
+</div>
+<% if current_user.ops? %>
+<h2 class="section-title">Operations</h2>
+<div class="tiles">
+  <%= link_to ops_console_path, class: "tile" do %><span class="ti"><%= icon("gauge") %></span><span class="tt">Ops overview</span><span class="ts">Books &amp; health</span><% end %>
+  <%= link_to ops_kyc_applications_path, class: "tile" do %><span class="ti"><%= icon("id") %></span><span class="tt">KYC queue</span><span class="ts">Review applicants</span><% end %>
+  <%= link_to ops_disputes_path, class: "tile" do %><span class="ti"><%= icon("flag") %></span><span class="tt">Network disputes</span><span class="ts">Sandbox decisions</span><% end %>
+  <%= link_to ops_chain_path, class: "tile" do %><span class="ti"><%= icon("blocks") %></span><span class="tt">QasidChain ops</span><span class="ts">Validators &amp; anchors</span><% end %>
+  <%= link_to ops_audit_path, class: "tile" do %><span class="ti"><%= icon("audit") %></span><span class="tt">Audit log</span><span class="ts">Hash-chained</span><% end %>
+</div>
+<% end %>

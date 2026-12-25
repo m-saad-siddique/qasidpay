@@ -1,0 +1,24 @@
+<% b = @block; nodes = Array(@health && @health["nodes"]) %>
+<% content_for :title, "Block ##{b[:number]} · QasidChain" %>
+<%= page_header("Block ##{number_with_delimiter(b[:number])}", "QasidChain · final at #{b[:time].strftime('%Y-%m-%d %H:%M:%S %Z')}") %>
+<div class="cx">
+  <div class="row between mb">
+    <%= link_to safe_join([icon("chevron-left", cls: "sm"), "Explorer"]), @ops ? ops_chain_path : chain_path, class: "btn sm" %>
+    <div class="row"><%= link_to "‹ ##{b[:number] - 1}", chain_block_path(b[:number] - 1), class: "btn sm" if b[:number].positive? %><%= link_to "##{b[:number] + 1} ›", chain_block_path(b[:number] + 1), class: "btn sm" %></div>
+  </div>
+  <div class="card">
+    <dl class="cx-dl">
+      <dt>Block hash</dt><dd class="hash"><%= b[:hash] %></dd>
+      <dt>Parent</dt><dd class="hash"><%= link_to b[:parent], chain_block_path([b[:number] - 1, 0].max) %></dd>
+      <dt>Proposer</dt><dd><%= validator_name(b[:proposer], nodes) %> <span class="hash"><%= b[:proposer] %></span></dd>
+      <dt>Finality</dt><dd><span class="badge ok"><span class="dot"></span> Final</span> <span class="small muted">QBFT commit seals from ≥ 3 of 4 validators are in the header — this block can never be reverted.</span></dd>
+      <dt>Gas</dt><dd class="num"><%= number_with_delimiter(b[:gas_used]) %> used <span class="muted">(gas price 0 — permissioned, nobody pays fees)</span></dd>
+      <dt>Size</dt><dd class="num"><%= number_with_delimiter(b[:size]) %> bytes</dd>
+    </dl>
+  </div>
+  <div class="card mt">
+    <h2><%= pluralize(b[:txs].size, "transaction") %></h2>
+    <% b[:txs].each do |t| %><%= render "chain/tx_card", t:, compact: true %><% end %>
+    <% if b[:txs].empty? %><div class="empty">Empty block — validators keep producing a heartbeat block every few seconds.</div><% end %>
+  </div>
+</div>

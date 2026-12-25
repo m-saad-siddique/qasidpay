@@ -1,0 +1,26 @@
+<%= page_header(@case.title, "#{@case.public_id} · #{@case.subject_label} · #{@case.severity}#{" · STR #{@case.str_reference}" if @case.str_reference}", back: ["Risk cases", ops_risk_cases_path]) %>
+<div class="grid g2">
+  <div class="stack">
+    <section class="card pad-l" aria-labelledby="ac-h"><div class="card-head"><h2 id="ac-h">Actions</h2><%= status_badge(@case.status) %></div>
+      <%= form_with url: note_ops_risk_case_path(@case.public_id), class: "stack-form" do |f| %>
+        <label>Note / reason / STR narrative <%= f.text_area :note, rows: 3, maxlength: 1000 %></label>
+        <div class="btn-row">
+          <%= f.submit "Add note", class: "btn sm" %>
+          <% if @case.status == "open" %><%= f.submit "Freeze", formaction: freeze_ops_risk_case_path(@case.public_id), class: "btn sm danger" %><% end %>
+          <% if @case.status == "frozen" %><%= f.submit "Release", formaction: release_ops_risk_case_path(@case.public_id), class: "btn sm" %><% end %>
+          <% if %w[open frozen].include?(@case.status) %><%= f.submit "File STR", formaction: file_str_ops_risk_case_path(@case.public_id), class: "btn sm" %><% end %>
+          <% if %w[open str_filed].include?(@case.status) %><%= f.submit "Close", formaction: close_ops_risk_case_path(@case.public_id), class: "btn sm ghost" %><% end %>
+        </div>
+      <% end %>
+      <p class="hint">Freeze blocks money out (payments, transfers, cards, bills); money in still lands. The customer is never told about an STR (tipping-off rule).</p></section>
+    <section class="card" aria-labelledby="no-h"><h2 id="no-h">Notes</h2>
+      <% if @case.notes.empty? %><p class="muted small m0">No notes yet.</p><% else %>
+      <ul class="timeline"><% @case.notes.reverse_each do |n| %><li class="info"><div class="t"><span><%= n["by"] %></span><span class="small muted"><%= n["at"] %></span></div><div class="s"><%= n["text"] %></div></li><% end %></ul><% end %></section>
+  </div>
+  <div class="stack">
+    <section class="card" aria-labelledby="al-h"><h2 id="al-h">Alerts</h2>
+      <div class="list"><% @alerts.each do |a| %><div class="li"><%= icon_avatar("risk") %><div class="li-main"><span class="t"><%= a.rule.humanize %></span><span class="s"><%= a.details["message"] %> · <%= a.created_at.strftime("%d %b %H:%M") %></span></div><%= status_badge(a.decision) %></div><% end %></div></section>
+    <% if @transfers %><section class="card" aria-labelledby="tr-h"><h2 id="tr-h">Recent transfers</h2>
+      <div class="list"><% @transfers.each do |t| %><div class="li"><div class="li-main"><span class="t mono small"><%= t.public_id %></span></div><div class="li-end"><span class="amt"><%= rs(t.amount_minor) %></span><%= status_badge(t.status) %></div></div><% end %></div></section><% end %>
+  </div>
+</div>

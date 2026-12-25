@@ -1,0 +1,387 @@
+# QasidPay — full stack in Docker. Nothing runs on the host except Docker.
+#
+#   https://localhost:8443  -> caddy (TLS) -> web (Rails/Puma)
+#   http://localhost:4000   -> sandbox bank UI
+#
+# Networks: "edge" is the only one with published ports; db/redis/vault live on
+# "internal" only, so they are unreachable from outside Docker.
+#
+# Secrets: none in this file, none in the image, none in env. Each app process
+# logs in to OpenBao ("vault") with its own AppRole, whose credentials Docker
+# mounts at /run/secrets/vault_approle (files under .vault/, made by bin/vault-init).
+# First run:  bin/gen-secrets && bin/vault-init && docker compose up -d
+name: qasidpay
+include: [chain/compose.yaml]   # QasidChain: 4 Besu QBFT validators + relayer (see docs/upgrade/W2-chain.md)
+
+x-app: &app
+  build: .
+  image: qasidpay-app:latest
+  environment: &app_env
+    RAILS_ENV: production
+    DB_HOST: db
+    REDIS_URL: redis://redis:6379/0
+    BANK_URL: http://banksim:4000
+    APP_HOSTS: localhost,web
+    RAILS_LOG_LEVEL: warn
+    APP_ORIGIN: https://localhost:8443           # WebAuthn relying-party origin
+    WEBHOOK_TEST_ALLOWLIST: banksim:4000         # sandbox-only webhook target (test mode)
+    EGRESS_PROXY: http://egress:8888             # W8: the ONLY way out (merchant webhooks), see deploy/egress/proxy.rb
+    DB_TLS: verify-full                          # W8: mTLS to db/pgbouncer, own client cert from the vault PKI (lib/secure_boot/db_tls.rb)
+    VAULT_ADDR: http://vault:8200
+    VAULT_APPROLE_FILE: /run/secrets/vault_approle
+    QASIDPAY_ROLE: app
+    # W6 tracing (config/initializers/opentelemetry.rb): OTLP/HTTP to Jaeger, parent-based sampling.
+    # A request that arrives with a sampled `traceparent` is always traced end to end.
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT-http://jaeger:4318}   # OTEL_ENDPOINT= (empty) turns tracing off (A/B)
+    OTEL_TRACES_SAMPLER: parentbased_traceidratio
+    OTEL_TRACES_SAMPLER_ARG: ${OTEL_SAMPLE:-0.05}
+  secrets: [{ source: approle_app, target: vault_approle }]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    vault: { condition: service_healthy }
+  networks: [internal]
+  restart: unless-stopped
+  # W8 load (chaos): a tiny init (tini) is PID 1, so a crashed app process (SIGKILL, OOM, segfault)
+  # ends the container with an exit code and the restart policy brings it back. With Puma as PID 1
+  # nothing reaped zombies and an in-container kill -9 of PID 1 was ignored by the kernel.
+  init: true
+  read_only: true                     # container filesystem is immutable...
+  tmpfs: ["/tmp:mode=1777", "/rails/tmp:uid=1000,gid=1000,mode=0755"]   # ...except scratch space
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: qasidpay
+      # Superuser password: read from .env ONLY when the volume is first created;
+      # bin/vault-init then rotates it to a random value kept in the vault
+      # (admin policy only) and scrubs .env. Apps never use the superuser.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-}
+    # W3 tuning for a 3 GB container on SSD (each value + why: docs/upgrade/W3-performance.md "Database").
+    # synchronous_commit stays ON: a payment acknowledged to a client must survive a crash.
+    command: >
+      postgres -c max_connections=200
+               -c shared_buffers=768MB -c effective_cache_size=2GB
+               -c work_mem=8MB -c maintenance_work_mem=256MB
+               -c wal_buffers=32MB -c wal_compression=lz4
+               -c max_wal_size=2GB -c min_wal_size=512MB
+               -c checkpoint_timeout=15min -c checkpoint_completion_target=0.9
+               -c synchronous_commit=on -c commit_delay=${PG_COMMIT_DELAY:-0} -c commit_siblings=5
+               -c random_page_cost=1.1 -c effective_io_concurrency=200
+               -c jit=off
+               -c autovacuum_vacuum_scale_factor=0.05 -c autovacuum_vacuum_insert_scale_factor=0.05
+               -c autovacuum_analyze_scale_factor=0.05 -c autovacuum_vacuum_cost_limit=2000
+               -c log_lock_waits=on -c deadlock_timeout=200ms
+               -c shared_preload_libraries=pg_stat_statements,auto_explain
+               -c pg_stat_statements.track=top -c pg_stat_statements.max=5000
+               -c track_io_timing=on
+               -c auto_explain.log_min_duration=250ms -c auto_explain.log_format=text
+    mem_limit: 3g
+    shm_size: 1g
+    # W8 layers: start.sh turns TLS 1.3 + client-cert auth on when the server cert exists (bin/vault-init tls)
+    entrypoint: ["/usr/local/bin/qasidpay-pg-start"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - pgtls:/tls:ro
+      - ./deploy/postgres/start.sh:/usr/local/bin/qasidpay-pg-start:ro
+      - ./deploy/postgres/pg_hba.tls.conf:/etc/postgresql/pg_hba.tls.conf:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U qasidpay"], interval: 3s, retries: 20 }
+    networks: [internal]
+    restart: unless-stopped
+
+  # W3: connection pooler, TRANSACTION mode. web + jobs talk to it (6432); the
+  # migrate job and chain-relayer go straight to db:5432 (they need session features).
+  # Own AppRole (policy qasidpay-pgbouncer): reads only its auth_user password.
+  pgbouncer:
+    build: ./deploy/pgbouncer
+    image: qasidpay-pgbouncer:latest
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_APPROLE_FILE: /run/secrets/vault_approle
+      PGB_TLS: "1"                     # W8: TLS 1.3 + client certs both ways (vault PKI), see entrypoint.sh
+    secrets: [{ source: approle_pgbouncer, target: vault_approle }]
+    depends_on:
+      db: { condition: service_healthy }
+      vault: { condition: service_healthy }
+    read_only: true
+    tmpfs: ["/tmp:mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 128m
+    healthcheck: { test: ["CMD", "nc", "-z", "127.0.0.1", "6432"], interval: 3s, retries: 20 }
+    networks: [internal]
+    restart: unless-stopped
+    init: true                         # W8 load: a crashed pgbouncer exits the container -> restart policy
+
+  redis:
+    image: redis:7-alpine
+    # W8 appsec (rr-01): ACL file from bin/vault-init redis (default user OFF; users app/ci with
+    # passwords from the vault, hashes only in the file). No file = no start (fail closed).
+    command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru --aclfile /acl/users.acl
+    volumes: ["redisacl:/acl:ro"]
+    healthcheck: { test: ["CMD", "redis-cli", "--no-auth-warning", "--user", "health", "--pass", "x", "ping"], interval: 3s, retries: 20 }
+    networks: [internal]
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    environment:
+      <<: *app_env
+      # W3 measured on the 10-CPU VM at 450 transfers/s (docs/evidence/W3-puma-matrix.txt):
+      # 8 workers x 5 threads had the best p95; more threads per process only queue on the GVL.
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-8}
+      RAILS_MAX_THREADS: ${WEB_THREADS:-5}
+      DB_POOLER: ${DB_POOLER:-pgbouncer}       # W3: through PgBouncer (transaction pooling); "none" = direct
+      OUTBOX_LEGACY_JOBS: ${OUTBOX_LEGACY_JOBS:-0}   # W3 A/B only: 1 = old one-job-per-event/notification path
+      RUBY_JIT: ${RUBY_JIT:-yjit}              # yjit | zjit | off (W3 measured both, see docs/upgrade/W3-performance.md)
+      OTEL_SERVICE_NAME: qasidpay-web
+      # per-IP limits belong at the edge (WAF/CDN); the app keeps per-key/per-user limits
+      THROTTLE_IP_PER_MINUTE: "120000"
+      THROTTLE_API_PER_SECOND: ${THROTTLE_API_PER_SECOND:-50}
+      THROTTLE_API_PER_MINUTE: ${THROTTLE_API_PER_MINUTE:-1500}
+      BOT_DEFENCES: ${BOT_DEFENCES:-on}        # W8 bots: on | off (A/B only: `BOT_DEFENCES=off docker compose up -d web`)
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:3000/up"], interval: 5s, retries: 30 }
+    networks: [internal, dmz, chain_rpc]   # W8: NOT on edge any more; chain_rpc = validator JSON-RPC (W8-chain) -> no route to the internet (egress only via the proxy)
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      vault: { condition: service_healthy }
+      pgbouncer: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  # Deploy-time job: the ONLY process that may change the schema. It logs in with
+  # the migrator AppRole (DB owner role); web/jobs use a DML-only runtime role.
+  migrate:
+    <<: *app
+    command: ["./bin/rails", "db:prepare"]
+    environment:
+      <<: *app_env
+      QASIDPAY_ROLE: migrator
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""      # no tracing for the one-off migration job
+    secrets: [{ source: approle_migrator, target: vault_approle }]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+      vault: { condition: service_healthy }
+
+  jobs:
+    <<: *app
+    # DB_POOLER is set on the command line, not in `environment`, ON PURPOSE: chain-relayer
+    # `extends` this service (and inherits its environment) but needs a direct connection
+    # (LISTEN + a session advisory lock for leader election), and it has its own command.
+    command: ["env", "DB_POOLER=pgbouncer", "./bin/jobs"]
+    environment:
+      <<: *app_env
+      JOB_CONCURRENCY: 1
+      RAILS_MAX_THREADS: 8
+      OTEL_SERVICE_NAME: qasidpay-jobs
+      OTEL_TRACES_SAMPLER: parentbased_always_off   # no root traces from polling loops; continued traces (webhooks) still sampled
+      OUTBOX_LEGACY_JOBS: ${OUTBOX_LEGACY_JOBS:-0}   # W3 A/B only (chain-relayer inherits it: it emits settlement events)
+    networks: [internal, chain_rpc]   # W8-chain: chain_rpc reaches the validators' JSON-RPC (chain-relayer extends jobs)
+    depends_on:
+      web: { condition: service_healthy }
+
+  # W6: trace store + UI (http://localhost:16686). Jaeger v2 = OpenTelemetry Collector inside;
+  # in-memory only (max 20k traces), memory-capped, read-only, no capabilities.
+  jaeger:
+    image: jaegertracing/jaeger:2.13.0
+    command: ["--config", "/etc/jaeger/config.yaml"]
+    environment: { OTEL_TRACES_EXPORTER: none }   # Jaeger does not trace itself
+    volumes: ["./deploy/jaeger/config.yaml:/etc/jaeger/config.yaml:ro"]
+    ports: ["127.0.0.1:16686:16686"]
+    networks: [internal, edge]
+    mem_limit: 384m
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  banksim:
+    <<: *app
+    command: ["bundle", "exec", "puma", "banksim/config.ru", "-p", "4000", "-t", "4:16"]
+    environment:
+      RAILS_ENV: production
+      VAULT_ADDR: http://vault:8200
+      VAULT_APPROLE_FILE: /run/secrets/vault_approle
+      QASIDPAY_ROLE: banksim
+      GATEWAY_CALLBACK_URL: http://web:3000/webhooks/bank
+      DUP_RATE: "0.3"
+      DROP_RATE: "0.05"
+      BANK_STATE_FILE: /data/bank.json
+    volumes: [bankdata:/data]
+    user: root               # named volume is root-owned; sim only, no app secrets
+    secrets: [{ source: approle_banksim, target: vault_approle }]
+    depends_on:
+      vault: { condition: service_healthy }
+    ports: ["127.0.0.1:4000:4000"]
+    networks: [internal, edge]
+
+  caddy:
+    image: caddy:2-alpine
+    # same port inside and out, so the Alt-Svc header advertises HTTP/3 on the right port
+    ports: ["127.0.0.1:8443:8443/tcp", "127.0.0.1:8443:8443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/well-known:/srv/well-known:ro
+      - caddy_data:/data
+    depends_on:
+      web: { condition: service_healthy }
+    networks: [edge, dmz]              # W8: edge = published port; dmz = the only path to web:3000
+    restart: unless-stopped
+
+  # W8 layers: smokescreen-style egress proxy, the only outbound path (docs/upgrade/W8-parts/layers-egress-mtls.md).
+  # CONNECT-only to 443/8443 of PUBLIC addresses it resolved itself; only jobs + chain-relayer may use it.
+  # Plain Ruby stdlib from the existing app image: no new image, no secrets, no vault AppRole.
+  egress:
+    image: qasidpay-app:latest
+    entrypoint: ["ruby"]
+    command: ["/egress/proxy.rb"]
+    environment:
+      EGRESS_PORT: "8888"
+      EGRESS_PORTS: "443,8443"
+      EGRESS_CLIENTS: jobs,chain-relayer
+      EGRESS_ALLOW: ${EGRESS_ALLOW:-}            # empty = any public host (merchants pick their webhook hosts)
+      EGRESS_DENY: ${EGRESS_DENY:-}
+      LD_PRELOAD: ""
+    volumes: ["./deploy/egress:/egress:ro"]
+    user: "1000:1000"
+    networks: [internal, egress]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 96m
+    pids_limit: 256
+    healthcheck: { test: ["CMD", "ruby", "-rsocket", "-e", "s=TCPSocket.new('127.0.0.1',8888); s.write(%(GET /healthz HTTP/1.0\\r\\n\\r\\n)); exit(s.read.start_with?('HTTP/1.1 200') ? 0 : 1)"], interval: 30s, retries: 3 }
+    restart: unless-stopped
+
+  # W8 red team (docs/upgrade/W8-redteam.md): the ATTACKER's box. Reuses the ci image only for its
+  # Ruby; it gets NO vault AppRole, no secrets, no DB credentials - just the network position an
+  # outside attacker (edge -> caddy) or a compromised internal peer (internal -> web:3000) would have.
+  #   bin/redteam <suite>
+  redteam: &redteam
+    image: qasidpay-ci:latest
+    profiles: [redteam]
+    entrypoint: ["ruby"]
+    working_dir: /redteam
+    user: "1000:1000"
+    environment: { RT_BASE: "http://web:3000", RT_EDGE: "https://caddy:8443", RT_OUT: /docs/evidence, RT_DOCS: /docs/upgrade, HOME: /tmp }
+    volumes: ["./redteam:/redteam", "./docs:/docs"]
+    networks: [internal, edge]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  # Same box, also placed ON the validators' network: models a rogue machine that got inside
+  # the chain network (rogue peer / stolen relayer key scenarios). bin/redteam chain uses it.
+  redteam-chain:
+    <<: *redteam
+    networks: [internal, edge, chain, chain_rpc]   # W8-chain: P2P + RPC position (worst case: a compromised RPC client)
+
+  # W8 bots: a "residential proxy pool" for bin/redteam bots. Since W8-appsec rl-03 web trusts
+  # X-Forwarded-For only from caddy, so a botnet can no longer be faked with a header. This
+  # sidecar owns 1024 extra REAL source addresses (<a.b>.240.0-243.255 of web's subnet,
+  # redteam/botnet.sh); the attacker box shares its network namespace and binds each simulated
+  # bot to one (Bots::Net in redteam/lib/bots/common.rb). Web sees distinct TCP peers; nothing is trusted.
+  rt-botnet:
+    image: alpine:3.23
+    profiles: [redteam]
+    networks: [internal, edge]
+    cap_add: [NET_ADMIN]
+    security_opt: [no-new-privileges:true]
+    volumes: ["./redteam/botnet.sh:/botnet.sh:ro"]
+    command: ["sh", "/botnet.sh"]
+    healthcheck: { test: ["CMD", "test", "-f", "/tmp/ready"], interval: 2s, retries: 90 }
+
+  redteam-bots:
+    image: qasidpay-ci:latest
+    profiles: [redteam]
+    entrypoint: ["ruby"]
+    working_dir: /redteam
+    user: "1000:1000"
+    volumes: ["./redteam:/redteam", "./docs:/docs"]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    network_mode: "service:rt-botnet"
+    environment: { RT_BASE: "http://web:3000", RT_EDGE: "https://caddy:8443", RT_OUT: /docs/evidence, RT_DOCS: /docs/upgrade, HOME: /tmp, RT_BOTNET: "1" }
+    depends_on: { rt-botnet: { condition: service_healthy } }
+
+  # docker compose --profile tools run --rm ci   -> tests + brakeman + bundler-audit
+  ci:
+    build: { context: ., target: build }
+    image: qasidpay-ci:latest
+    profiles: [tools]
+    environment:
+      RAILS_ENV: test
+      DB_HOST: db
+      RAILS_MAX_THREADS: 30      # concurrency tests open many connections
+      VAULT_ADDR: http://vault:8200
+      VAULT_APPROLE_FILE: /run/secrets/vault_approle
+      QASIDPAY_ROLE: ci          # own narrow policy: test DB creds + the ci-only transit key
+      DB_TLS: verify-full        # W8: mTLS to db (client cert pg-client-ci from the vault PKI)
+    secrets: [{ source: approle_ci, target: vault_approle }]
+    depends_on:
+      db: { condition: service_healthy }
+      vault: { condition: service_healthy }
+    networks: [internal]
+    command: ["bin/ci-docker"]
+
+  # Secrets manager. Auto-unseals from .vault/unseal.key (dev trade-off, see
+  # deploy/openbao/qasidpay.hcl); configured idempotently by bin/vault-init.
+  vault:
+    image: openbao/openbao:2.7.4
+    command: ["server"]
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+    volumes:
+      - ./deploy/openbao/qasidpay.hcl:/openbao/config/qasidpay.hcl:ro
+      - baodata:/openbao/file          # raft storage (encrypted by the barrier key)
+      - baoaudit:/openbao/logs         # audit device: every request, HMAC'd secrets
+    secrets: [bao_unseal_key]
+    mem_limit: 256m
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck: { test: ["CMD", "bao", "status"], interval: 3s, retries: 30 }   # exit 0 only when unsealed
+    networks: [internal]
+    restart: unless-stopped
+
+  # docker compose --profile bench run --rm k6 run /bench/<scenario>.js
+  k6:
+    image: grafana/k6:latest
+    profiles: [bench]
+    volumes: [./bench:/bench]
+    networks: [internal]
+
+secrets:
+  bao_unseal_key: { file: ./.vault/unseal.key }
+  approle_app: { file: ./.vault/approle-app.json }
+  approle_migrator: { file: ./.vault/approle-migrator.json }
+  approle_banksim: { file: ./.vault/approle-banksim.json }
+  approle_ci: { file: ./.vault/approle-ci.json }
+  approle_chain: { file: ./.vault/approle-chain.json }   # for W2's chain services (policy qasidpay-chain)
+  approle_pgbouncer: { file: ./.vault/approle-pgbouncer.json }   # W3: PgBouncer (policy qasidpay-pgbouncer)
+
+volumes:
+  baodata:
+  baoaudit:
+  pgdata:
+  bankdata:
+  caddy_data:
+  pgtls:                  # W8: Postgres server key + cert (written by bin/vault-init tls)
+  redisacl:               # W8 appsec: Redis ACL users (written by bin/vault-init redis)
+
+networks:
+  internal:
+    internal: true        # no route to the internet from here
+  dmz:                    # W8: caddy <-> web only (internal: no internet)
+    internal: true
+  egress:                 # W8: the egress proxy's way out (the only non-internal network an app-side container joins)
+  edge:

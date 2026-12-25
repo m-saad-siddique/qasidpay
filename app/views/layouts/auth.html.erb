@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"<%= %( data-theme="#{ui_theme}").html_safe if ui_theme %>>
+<head><%= render "layouts/head" %></head>
+<% if content_for?(:bare) %>
+<body class="app checkout-body" data-controller="pwa">
+  <main id="main" class="checkout-page"><%= yield %></main>
+  <%= render "layouts/toasts" %>
+</body>
+<% else %>
+<body class="app" data-controller="pwa">
+<div class="auth">
+  <aside class="auth-art" aria-hidden="true">
+    <%= link_to root_path, class: "brand", tabindex: "-1" do %><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2 21 12 12 22 3 12z"/></svg></span>QasidPay<% end %>
+    <div>
+      <h2>Money that moves instantly — and is accounted for to the last paisa.</h2>
+      <ul>
+        <li><%= icon("passkey") %> Sign in with your fingerprint or face — no password to steal</li>
+        <li><%= icon("ledger") %> Double-entry ledger, sealed into tamper-evident blocks</li>
+        <li><%= icon("shield") %> Exactly-once payments: a double tap never charges twice</li>
+      </ul>
+      <div class="mini-card">
+        <div class="row between"><span class="small">Available balance</span><span class="badge">Live</span></div>
+        <div class="big-amount">Rs 48,250<span class="small">.00</span></div>
+        <div class="row mt-s small"><%= icon("check", cls: "sm") %> Sealed in block #12,804 · 4 validators agree</div>
+      </div>
+    </div>
+    <div class="small">Sandbox build for learning · not a licensed EMI · no real money</div>
+  </aside>
+  <main id="main" class="auth-form"><div class="auth-card">
+    <%= link_to root_path, class: "brand only-m" do %><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12z"/></svg></span>QasidPay<% end %>
+    <%= yield %>
+  </div></main>
+</div>
+<%= render "layouts/toasts" %>
+</body>
+<% end %>
+</html>

@@ -1,0 +1,76 @@
+{
+ "what": "Postgres round-trip cost by path, measured interleaved at the same host load (W8 DB mTLS question)",
+ "host_load_before": " 13.22 19.48 17.01 ",
+ "host_load_after": " 12.89 18.51 16.80 ",
+ "pgbench_loopback_in_db_container_avg_latency_ms": {
+  "s1_plain": {
+   "runs": [
+    0.066,
+    0.086,
+    0.078
+   ],
+   "mean": 0.077
+  },
+  "pk_plain": {
+   "runs": [
+    0.121,
+    0.123,
+    0.125
+   ],
+   "mean": 0.123
+  },
+  "s1_tls": {
+   "runs": [
+    0.094,
+    0.122,
+    0.09
+   ],
+   "mean": 0.102
+  },
+  "pk_tls": {
+   "runs": [
+    0.129,
+    0.17,
+    0.129
+   ],
+   "mean": 0.143
+  }
+ },
+ "from_web_container": {
+  "paths": {
+   "app_pgbouncer_tls": {
+    "s1": {
+     "n": 4500,
+     "p50_ms": 0.357,
+     "p95_ms": 1.644,
+     "avg_ms": 0.59
+    },
+    "pk": {
+     "n": 4500,
+     "p50_ms": 0.472,
+     "p95_ms": 1.904,
+     "avg_ms": 0.748
+    }
+   },
+   "direct_tls": {
+    "s1": {
+     "n": 4500,
+     "p50_ms": 0.167,
+     "p95_ms": 0.573,
+     "avg_ms": 0.253
+    },
+    "pk": {
+     "n": 4500,
+     "p50_ms": 0.238,
+     "p95_ms": 0.744,
+     "avg_ms": 0.347
+    }
+   }
+  },
+  "errors": {
+   "direct_plain_refused": "ActiveRecord::NoDatabaseError: Database not found: qasidpay_production. Available database configurations can be found in config/database.yml.\n\nTo reso"
+  },
+  "sslmode_app": "verify-full",
+  "at": "2026-12-21T14:38:28+05:00"
+ }
+}

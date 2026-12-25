@@ -1,0 +1,27 @@
+[09:31:23] == W8 load drill probe  k6 args: -e PROFILE=const -e RATE=40 -e DUR=60s  pool: w8lprobe1431  host load 19.20 23.58 15.96
+[09:31:58] fixtures: 300 customers, 24 instant-merchant keys
+[09:31:58] k6 start (load 25.17 24.47 16.58)
+[09:33:29] k6 done (load 29.41 26.29 18.04)
+analysis: {"requests": 2410, "duration_s": 74.3, "rps": 32.4, "status": {"0": 137, "200": 1041, "201": 1216, "402": 4, "409": 10, "429": 2}, "latency_ms_all": {"n": 2410, "p50": 10597, "p95": 15000, "p99": 15026, "max": 15303}, "error_rate_5xx_or_network": 0.05685, "rate_429": 0.00083, "retried_attempts": 135, "drift": {"p95_first_windows_median": 15000, "p95_last_windows_median": 14557, "ratio": 0.97}, "host_load1": {"min": 25.17, "max": 31.91, "avg": 28.8}, "db_deadlocks_during_run": 0, "jobs_ready_max": 2}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('docs/evidence/W8-load-probe-oracle.json'));print('oracle', 'OK' if d.get('ok') else 'FAIL', d.get('checks'), 'acked', d.get('client_acked'), 'lost', d.get('lost'), 'orphans', d.get('orphans_or_double_posts'), 'unacked commits', {k:v for k,v in d.get('unacknowledged_commits',{}).items() if k!='note'}, 'drain', d.get('drain'))
+                  ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 306, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+        array_hook=array_hook, **kw)
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 371, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 358, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 376, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+invariants OK test True live True {'duplicate_references': 0, 'negative_wallets': 0, 'unbalanced_entries': 0}
+analysis: {"requests": 2410, "duration_s": 74.3, "rps": 32.4, "status": {"0": 137, "200": 1041, "201": 1216, "402": 4, "409": 10, "429": 2}, "latency_ms_all": {"n": 2410, "p50": 10597, "p95": 15000, "p99": 15026, "max": 15303}, "error_rate_5xx_or_network": 0.05685, "rate_429": 0.00083, "retried_attempts": 135, "drift": {"p95_first_windows_median": 15000, "p95_last_windows_median": 14557, "ratio": 0.97}, "host_load1": {"min": 25.17, "max": 31.91, "avg": 28.8}, "db_deadlocks_during_run": 0, "jobs_ready_max": 2}
+[09:34:22] done (load 16.86 23.24 17.46)

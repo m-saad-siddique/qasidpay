@@ -1,0 +1,7 @@
+<tr id="ctx-<%= tx.id %>" class="cx-row">
+  <td><%= chain_kind_badge(tx.kind, tx.items_count) %></td>
+  <td><%= link_to hex_short(tx.tx_hash), chain_tx_path(tx.tx_hash), class: "mono" %></td>
+  <td class="num"><%= tx.block_number ? link_to("##{number_with_delimiter(tx.block_number)}", chain_block_path(tx.block_number)) : tag.span("pending", class: "muted") %></td>
+  <td><%= chain_status_badge(tx.status) %></td>
+  <td class="r num muted"><%= tx.confirmed_at && tx.sent_at ? ms_label(((tx.confirmed_at - tx.sent_at) * 1000).round) : "…" %></td>
+</tr>

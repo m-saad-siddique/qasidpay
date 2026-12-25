@@ -1,0 +1,72 @@
+# W12 LedgerVerifier (2026-12-21 10:36 PKT) - docker compose exec web bin/rails runner 'LedgerVerifier.call(mode: m)' on the redeployed stack (W12 code live)
+# live: ok=true, all 17 checks green.
+# test: 16/16 money checks green (entry hashes, chain, trial balance, balances, safeguarding, checkpoints, FX, holds...).
+#       The one red item is W8's audit_chain: topup entries in sandbox mode without a signed audit record,
+#       all from 10:34-10:35 while W8's red-team container 'w8-watch-tamper' was running (W8 tamper drill: entries
+#       written past the audit layer, which this check is meant to catch). W12 posts no topups; its transfers go
+#       through Ledger.post! and carry audit records.
+
+== mode=test
+#<data LedgerVerifier::Result
+ ok=false,
+ checks=
+  {entry_hashes: true,
+   chain: true,
+   trial_balance: true,
+   balances: true,
+   safeguarding: true,
+   no_ghost_records: true,
+   instant_settlement: true,
+   chain_anchors: true,
+   settlement_batches_linked: true,
+   balance_checkpoints: true,
+   trial_balance_per_currency: true,
+   safeguarding_fx: true,
+   auth_holds: true,
+   dispute_holds: true,
+   w4_records_linked: true,
+   canary_accounts: true,
+   audit_chain: false},
+ problems=
+  ["300 journal entries since the audit start have no signed audit record"],
+ stats=
+  {entries: 792275,
+   blocks: 1467,
+   unsealed: 0,
+   trust_minor: 21911149156,
+   owed_minor: 21833934968,
+   chain_anchors:
+    {checked: 1463, chain_height: 1467, min_age_s: 30, status: "ok"},
+   audit_chain: {records: 645, seals: 11, unsealed: 0, start_entry_id: 791201},
+   ms: 145268}>
+== mode=live
+#<data LedgerVerifier::Result
+ ok=true,
+ checks=
+  {entry_hashes: true,
+   chain: true,
+   trial_balance: true,
+   balances: true,
+   safeguarding: true,
+   no_ghost_records: true,
+   instant_settlement: true,
+   chain_anchors: true,
+   settlement_batches_linked: true,
+   balance_checkpoints: true,
+   trial_balance_per_currency: true,
+   safeguarding_fx: true,
+   auth_holds: true,
+   dispute_holds: true,
+   w4_records_linked: true,
+   canary_accounts: true,
+   audit_chain: true},
+ problems=[],
+ stats=
+  {entries: 43,
+   blocks: 28,
+   unsealed: 0,
+   trust_minor: 9744301,
+   owed_minor: 9724534,
+   chain_anchors: {checked: 28, chain_height: 28, min_age_s: 30, status: "ok"},
+   audit_chain: {records: 0, seals: 0, note: "no audited entries yet"},
+   ms: 227}>

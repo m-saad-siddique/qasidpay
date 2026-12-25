@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# W3 performance regression guard. Run under bin/dlock (it drives k6 against the running stack):
+#
+#   bin/dlock bin/perf-check            # smoke bench + query budgets
+#   bin/dlock bin/perf-check --update   # accept the current numbers as the new reference
+#
+# 1. Smoke bench: P2P transfers at a constant 300/s for 20 s (bench/w3_p2p_const.js).
+#    FAILS if p95 > reference p95 x 1.25 (and > 60 ms floor, to ignore noise on tiny
+#    numbers), if any iteration was dropped, or if non-AML failures appear.
+# 2. Query budgets: test/integration/query_budget_test.rb (N+1 + per-page budgets) in ci.
+# Reference: docs/evidence/W3-perf-reference.json
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ref=docs/evidence/W3-perf-reference.json
+rate=${PERF_RATE:-300}; dur=${PERF_DURATION:-20s}
+
+docker compose exec -T -e BENCH_PREFIX="${BENCH_PREFIX:-bench}" web sh -c 'cat > /tmp/f.rb && bin/rails runner /tmp/f.rb' < bench/fixtures.rb 2>/dev/null | tail -1 > bench/fixtures.json
+docker compose --profile bench run --rm -q k6 run -q -e RATE="$rate" -e DUR="$dur" \
+  --summary-export /bench/results/perf_check.json /bench/w3_p2p_const.js >/dev/null 2>&1 || true
+
+python3 - "$ref" "${1:-}" <<'PY'
+import json, sys, os
+ref_path, mode = sys.argv[1], sys.argv[2]
+m = json.load(open("bench/results/perf_check.json"))["metrics"]
+cur = {"p95_ms": round(m["http_req_duration"]["p(95)"], 1), "med_ms": round(m["http_req_duration"]["med"], 1),
+       "rps": round(m["http_reqs"]["rate"], 1), "dropped": m.get("dropped_iterations", {}).get("count", 0),
+       "failed_rate": round(m.get("http_req_failed", {}).get("value", 0), 4)}
+print("perf-check now:", cur)
+if mode == "--update" or not os.path.exists(ref_path):
+    json.dump(cur, open(ref_path, "w"), indent=1); print("reference written:", ref_path); sys.exit(0)
+ref = json.load(open(ref_path)); print("reference:     ", ref)
+bad = []
+if cur["p95_ms"] > max(ref["p95_ms"] * 1.25, 60): bad.append(f"p95 {cur['p95_ms']} ms > 1.25 x {ref['p95_ms']} ms")
+if cur["dropped"] > 0: bad.append(f"{cur['dropped']} dropped iterations (server cannot keep up)")
+if cur["failed_rate"] > max(ref["failed_rate"] * 2, 0.05): bad.append(f"failure rate {cur['failed_rate']} (AML 422s are expected, but not this many)")
+if bad: print("PERF REGRESSION:\n  " + "\n  ".join(bad)); sys.exit(1)
+print("perf-check: OK")
+PY
+
+docker compose --profile tools run --rm ci bash -c 'bin/rails db:create db:schema:load >/dev/null 2>&1; bin/rails test test/integration/query_budget_test.rb' 2>&1 | grep -E "runs|Failure|budget|N\+1" | head -20

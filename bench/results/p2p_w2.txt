@@ -1,0 +1,605 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/p2p_w2.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 600 max VUs, 1m30s max duration (incl. graceful stop):
+              * ramp: Up to 450.00 iterations/s for 1m0s over 4 stages (maxVUs: 200-600, gracefulStop: 30s)
+
+
+running (0m00.8s), 001/200 VUs, 43 complete and 0 interrupted iterations
+ramp   [   1% ] 001/200 VUs  0m00.8s/1m0s  055.62 iters/s
+
+running (0m01.8s), 001/200 VUs, 102 complete and 0 interrupted iterations
+ramp   [   3% ] 001/200 VUs  0m01.8s/1m0s  062.29 iters/s
+
+running (0m02.8s), 001/200 VUs, 167 complete and 0 interrupted iterations
+ramp   [   5% ] 001/200 VUs  0m02.8s/1m0s  068.90 iters/s
+
+running (0m03.8s), 002/200 VUs, 239 complete and 0 interrupted iterations
+ramp   [   6% ] 002/200 VUs  0m03.8s/1m0s  075.63 iters/s
+time="2026-12-18T15:20:30Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:31Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m04.8s), 002/200 VUs, 318 complete and 0 interrupted iterations
+ramp   [   8% ] 002/200 VUs  0m04.8s/1m0s  082.30 iters/s
+
+running (0m05.8s), 001/200 VUs, 404 complete and 0 interrupted iterations
+ramp   [  10% ] 001/200 VUs  0m05.8s/1m0s  088.92 iters/s
+time="2026-12-18T15:20:33Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:33Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m06.8s), 000/200 VUs, 497 complete and 0 interrupted iterations
+ramp   [  11% ] 000/200 VUs  0m06.8s/1m0s  095.57 iters/s
+time="2026-12-18T15:20:34Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m07.8s), 003/200 VUs, 593 complete and 0 interrupted iterations
+ramp   [  13% ] 003/200 VUs  0m07.8s/1m0s  102.24 iters/s
+time="2026-12-18T15:20:35Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m08.8s), 001/200 VUs, 701 complete and 0 interrupted iterations
+ramp   [  15% ] 001/200 VUs  0m08.8s/1m0s  108.93 iters/s
+
+running (0m09.8s), 002/200 VUs, 812 complete and 0 interrupted iterations
+ramp   [  16% ] 002/200 VUs  0m09.8s/1m0s  115.59 iters/s
+time="2026-12-18T15:20:36Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:37Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m10.8s), 001/200 VUs, 932 complete and 0 interrupted iterations
+ramp   [  18% ] 001/200 VUs  0m10.8s/1m0s  122.26 iters/s
+time="2026-12-18T15:20:37Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m11.8s), 003/200 VUs, 1055 complete and 0 interrupted iterations
+ramp   [  20% ] 003/200 VUs  0m11.8s/1m0s  128.89 iters/s
+time="2026-12-18T15:20:39Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m12.8s), 002/200 VUs, 1189 complete and 0 interrupted iterations
+ramp   [  21% ] 002/200 VUs  0m12.8s/1m0s  135.60 iters/s
+time="2026-12-18T15:20:40Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:40Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m13.8s), 003/200 VUs, 1327 complete and 0 interrupted iterations
+ramp   [  23% ] 003/200 VUs  0m13.8s/1m0s  142.27 iters/s
+
+running (0m14.8s), 002/200 VUs, 1473 complete and 0 interrupted iterations
+ramp   [  25% ] 002/200 VUs  0m14.8s/1m0s  148.91 iters/s
+
+running (0m15.8s), 002/200 VUs, 1627 complete and 0 interrupted iterations
+ramp   [  26% ] 002/200 VUs  0m15.8s/1m0s  158.40 iters/s
+time="2026-12-18T15:20:43Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m16.8s), 002/200 VUs, 1790 complete and 0 interrupted iterations
+ramp   [  28% ] 002/200 VUs  0m16.8s/1m0s  168.37 iters/s
+time="2026-12-18T15:20:43Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:44Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m17.8s), 002/200 VUs, 1964 complete and 0 interrupted iterations
+ramp   [  30% ] 002/200 VUs  0m17.8s/1m0s  178.41 iters/s
+time="2026-12-18T15:20:44Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:45Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m18.8s), 002/200 VUs, 2147 complete and 0 interrupted iterations
+ramp   [  31% ] 002/200 VUs  0m18.8s/1m0s  188.39 iters/s
+time="2026-12-18T15:20:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m19.8s), 005/200 VUs, 2338 complete and 0 interrupted iterations
+ramp   [  33% ] 005/200 VUs  0m19.8s/1m0s  198.42 iters/s
+time="2026-12-18T15:20:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:47Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m20.8s), 002/200 VUs, 2544 complete and 0 interrupted iterations
+ramp   [  35% ] 002/200 VUs  0m20.8s/1m0s  208.40 iters/s
+time="2026-12-18T15:20:47Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:48Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:48Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m21.8s), 007/200 VUs, 2752 complete and 0 interrupted iterations
+ramp   [  36% ] 007/200 VUs  0m21.8s/1m0s  218.38 iters/s
+
+running (0m22.8s), 005/200 VUs, 2978 complete and 0 interrupted iterations
+ramp   [  38% ] 005/200 VUs  0m22.8s/1m0s  228.41 iters/s
+time="2026-12-18T15:20:49Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:50Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:50Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m23.8s), 005/200 VUs, 3211 complete and 0 interrupted iterations
+ramp   [  40% ] 005/200 VUs  0m23.8s/1m0s  238.39 iters/s
+time="2026-12-18T15:20:51Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m24.8s), 006/200 VUs, 3453 complete and 0 interrupted iterations
+ramp   [  41% ] 006/200 VUs  0m24.8s/1m0s  248.37 iters/s
+time="2026-12-18T15:20:52Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m25.8s), 010/200 VUs, 3703 complete and 0 interrupted iterations
+ramp   [  43% ] 010/200 VUs  0m25.8s/1m0s  258.40 iters/s
+time="2026-12-18T15:20:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m26.8s), 011/200 VUs, 3965 complete and 0 interrupted iterations
+ramp   [  45% ] 011/200 VUs  0m26.8s/1m0s  268.38 iters/s
+time="2026-12-18T15:20:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m27.8s), 024/200 VUs, 4225 complete and 0 interrupted iterations
+ramp   [  46% ] 024/200 VUs  0m27.8s/1m0s  278.37 iters/s
+time="2026-12-18T15:20:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m28.8s), 016/200 VUs, 4517 complete and 0 interrupted iterations
+ramp   [  48% ] 016/200 VUs  0m28.8s/1m0s  288.39 iters/s
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m29.8s), 030/200 VUs, 4796 complete and 0 interrupted iterations
+ramp   [  50% ] 030/200 VUs  0m29.8s/1m0s  298.38 iters/s
+time="2026-12-18T15:20:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m30.8s), 024/200 VUs, 5106 complete and 0 interrupted iterations
+ramp   [  51% ] 024/200 VUs  0m30.8s/1m0s  308.40 iters/s
+time="2026-12-18T15:20:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m31.8s), 032/200 VUs, 5411 complete and 0 interrupted iterations
+ramp   [  53% ] 032/200 VUs  0m31.8s/1m0s  318.39 iters/s
+time="2026-12-18T15:20:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:59Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:20:59Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m32.8s), 101/200 VUs, 5666 complete and 0 interrupted iterations
+ramp   [  55% ] 101/200 VUs  0m32.8s/1m0s  328.41 iters/s
+time="2026-12-18T15:21:00Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:00Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m33.8s), 207/208 VUs, 5877 complete and 0 interrupted iterations
+ramp   [  56% ] 207/208 VUs  0m33.8s/1m0s  338.39 iters/s
+time="2026-12-18T15:21:00Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:01Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:01Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:01Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m34.8s), 264/264 VUs, 6087 complete and 0 interrupted iterations
+ramp   [  58% ] 264/264 VUs  0m34.8s/1m0s  348.38 iters/s
+
+running (0m35.8s), 335/335 VUs, 6271 complete and 0 interrupted iterations
+ramp   [  60% ] 335/335 VUs  0m35.8s/1m0s  358.40 iters/s
+time="2026-12-18T15:21:02Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:03Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:03Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:03Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:03Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m36.8s), 402/402 VUs, 6468 complete and 0 interrupted iterations
+ramp   [  61% ] 402/402 VUs  0m36.8s/1m0s  368.44 iters/s
+time="2026-12-18T15:21:03Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:04Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m37.8s), 473/474 VUs, 6669 complete and 0 interrupted iterations
+ramp   [  63% ] 473/474 VUs  0m37.8s/1m0s  378.38 iters/s
+time="2026-12-18T15:21:04Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:05Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m38.8s), 536/538 VUs, 6912 complete and 0 interrupted iterations
+ramp   [  65% ] 536/538 VUs  0m38.8s/1m0s  388.39 iters/s
+time="2026-12-18T15:21:06Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:06Z" level=warning msg="Insufficient VUs, reached 600 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=ramp
+
+running (0m39.8s), 600/600 VUs, 7148 complete and 0 interrupted iterations
+ramp   [  66% ] 600/600 VUs  0m39.8s/1m0s  398.38 iters/s
+time="2026-12-18T15:21:07Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:07Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m40.8s), 600/600 VUs, 7413 complete and 0 interrupted iterations
+ramp   [  68% ] 600/600 VUs  0m40.8s/1m0s  408.37 iters/s
+
+running (0m41.8s), 600/600 VUs, 7688 complete and 0 interrupted iterations
+ramp   [  70% ] 600/600 VUs  0m41.8s/1m0s  418.39 iters/s
+time="2026-12-18T15:21:09Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:09Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m42.8s), 600/600 VUs, 7965 complete and 0 interrupted iterations
+ramp   [  71% ] 600/600 VUs  0m42.8s/1m0s  428.38 iters/s
+time="2026-12-18T15:21:09Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m43.8s), 600/600 VUs, 8233 complete and 0 interrupted iterations
+ramp   [  73% ] 600/600 VUs  0m43.8s/1m0s  438.39 iters/s
+time="2026-12-18T15:21:10Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:10Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:11Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m44.8s), 600/600 VUs, 8503 complete and 0 interrupted iterations
+ramp   [  75% ] 600/600 VUs  0m44.8s/1m0s  448.39 iters/s
+time="2026-12-18T15:21:11Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m45.8s), 597/600 VUs, 8790 complete and 0 interrupted iterations
+ramp   [  76% ] 597/600 VUs  0m45.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:13Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m46.8s), 600/600 VUs, 9057 complete and 0 interrupted iterations
+ramp   [  78% ] 600/600 VUs  0m46.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:13Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:13Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:13Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:14Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m47.8s), 600/600 VUs, 9329 complete and 0 interrupted iterations
+ramp   [  80% ] 600/600 VUs  0m47.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m48.8s), 600/600 VUs, 9603 complete and 0 interrupted iterations
+ramp   [  81% ] 600/600 VUs  0m48.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:15Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:16Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:16Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:16Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m49.8s), 600/600 VUs, 9876 complete and 0 interrupted iterations
+ramp   [  83% ] 600/600 VUs  0m49.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:16Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m50.8s), 600/600 VUs, 10135 complete and 0 interrupted iterations
+ramp   [  85% ] 600/600 VUs  0m50.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:17Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m51.8s), 600/600 VUs, 10412 complete and 0 interrupted iterations
+ramp   [  86% ] 600/600 VUs  0m51.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:18Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m52.8s), 600/600 VUs, 10685 complete and 0 interrupted iterations
+ramp   [  88% ] 600/600 VUs  0m52.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:19Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m53.8s), 598/600 VUs, 10959 complete and 0 interrupted iterations
+ramp   [  90% ] 598/600 VUs  0m53.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:20Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m54.8s), 600/600 VUs, 11239 complete and 0 interrupted iterations
+ramp   [  91% ] 600/600 VUs  0m54.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:21Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m55.8s), 600/600 VUs, 11532 complete and 0 interrupted iterations
+ramp   [  93% ] 600/600 VUs  0m55.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:22Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m56.8s), 600/600 VUs, 11810 complete and 0 interrupted iterations
+ramp   [  95% ] 600/600 VUs  0m56.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:23Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m57.8s), 600/600 VUs, 12107 complete and 0 interrupted iterations
+ramp   [  96% ] 600/600 VUs  0m57.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:24Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m58.8s), 600/600 VUs, 12404 complete and 0 interrupted iterations
+ramp   [  98% ] 600/600 VUs  0m58.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:25Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m59.8s), 600/600 VUs, 12678 complete and 0 interrupted iterations
+ramp   [ 100% ] 600/600 VUs  0m59.8s/1m0s  450.00 iters/s
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:26Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (1m00.8s), 354/600 VUs, 12964 complete and 0 interrupted iterations
+ramp ↓ [ 100% ] 600/600 VUs  1m0s  450.00 iters/s
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:27Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (1m01.8s), 065/600 VUs, 13253 complete and 0 interrupted iterations
+ramp ↓ [ 100% ] 600/600 VUs  1m0s  450.00 iters/s
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-18T15:21:28Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:transfer}
+    ✗ 'p(95)<500' p(95)=2.22s
+
+    http_req_failed{name:transfer}
+    ✗ 'rate<0.01' rate=2.68%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 13318  214.575082/s
+    checks_succeeded...: 97.31% 12961 out of 13318
+    checks_failed......: 2.68%  357 out of 13318
+
+    ✗ 201 created
+      ↳  97% — ✓ 12961 / ✗ 357
+
+    HTTP
+    http_req_duration..............: avg=1.16s med=1.72s p(95)=2.22s p(99)=2.27s max=2.33s
+      { expected_response:true }...: avg=1.14s med=1.62s p(95)=2.22s p(99)=2.27s max=2.33s
+      { name:transfer }............: avg=1.16s med=1.72s p(95)=2.22s p(99)=2.27s max=2.33s
+    http_req_failed................: 2.68%  357 out of 13318
+      { name:transfer }............: 2.68%  357 out of 13318
+    http_reqs......................: 13318  214.575082/s
+
+    EXECUTION
+    dropped_iterations.............: 3930   63.318822/s
+    iteration_duration.............: avg=1.16s med=1.72s p(95)=2.22s p(99)=2.27s max=2.33s
+    iterations.....................: 13318  214.575082/s
+    vus............................: 65     min=0            max=600
+    vus_max........................: 600    min=200          max=600
+
+    NETWORK
+    data_received..................: 14 MB  230 kB/s
+    data_sent......................: 5.7 MB 92 kB/s
+
+
+
+
+running (1m02.1s), 000/600 VUs, 13318 complete and 0 interrupted iterations
+ramp ✓ [ 100% ] 000/600 VUs  1m0s  450.00 iters/s
+time="2026-12-18T15:21:28Z" level=error msg="thresholds on metrics 'http_req_duration{name:transfer}, http_req_failed{name:transfer}' have been crossed"
+

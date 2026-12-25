@@ -1,0 +1,1 @@
+class PlanPolicy < MerchantOwnedPolicy; end

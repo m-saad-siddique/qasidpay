@@ -1,0 +1,21 @@
+# 2026-12-19T09:07:02Z rate=450/s duration=20s  (workers:threads:jit)  before DB tuning/pooler
+6:10:yjit    rps=  266.3  med= 1604.3ms  p95= 2999.0ms  p99= 3558.2ms  dropped=3210  failed=0.00%
+6:5:yjit     rps=  406.7  med=  677.2ms  p95= 1084.5ms  p99= 1201.5ms  dropped=568   failed=6.83%
+8:5:yjit     rps=  427.5  med=  255.4ms  p95=  865.9ms  p99= 1139.5ms  dropped=443   failed=14.28%
+10:4:yjit    rps=  275.1  med=  261.9ms  p95= 4423.9ms  p99= 5381.2ms  dropped=2480  failed=5.67%
+8:5:zjit     rps=  107.3  med= 4236.2ms  p95= 6109.5ms  p99= 6649.0ms  dropped=6384  failed=0.00%
+8:5:off      rps=  260.1  med= 2027.4ms  p95= 2878.8ms  p99= 3097.3ms  dropped=3104  failed=0.08%
+# 2026-12-19T09:44:46Z rate=450/s duration=30s  (workers:threads:jit)  after code+indexes+checkpoints, PG tuned, via PgBouncer
+6:10:yjit    rps=  449.5  med=   13.4ms  p95=   69.3ms  p99=  172.7ms  dropped=0     failed=2.91%
+6:5:yjit     rps=  440.4  med=   16.1ms  p95=  151.3ms  p99=  486.2ms  dropped=6     failed=2.70%
+8:5:yjit     rps=  449.9  med=   13.2ms  p95=   43.9ms  p99=  152.6ms  dropped=0     failed=3.04%
+8:3:yjit     rps=  449.9  med=   12.3ms  p95=   65.1ms  p99=  166.1ms  dropped=0     failed=3.12%
+10:3:yjit    rps=  449.8  med=   12.1ms  p95=   45.4ms  p99=  111.5ms  dropped=0     failed=2.78%
+# 2026-12-19T09:59:09Z rate=450/s duration=30s  (workers:threads:jit)  JIT comparison at 8x5 (after tuning)
+# 2026-12-19T10:04:27Z rate=450/s duration=30s  (workers:threads:jit)  JIT comparison at 8x5 (final code, via PgBouncer)
+8:5:yjit     rps=  449.5  med=   49.4ms  p95=  415.0ms  p99=  618.9ms  dropped=8     failed=3.00%
+8:5:zjit     rps=  374.1  med= 1425.2ms  p95= 1762.8ms  p99= 1915.0ms  dropped=1696  failed=1.47%
+8:5:off      rps=  350.9  med= 1561.2ms  p95= 1882.5ms  p99= 1964.8ms  dropped=2423  failed=1.24%
+# 2026-12-19T10:09:14Z rate=450/s duration=30s  (workers:threads:jit)  PgBouncer OFF (direct to Postgres), final code
+8:5:yjit     rps=  449.9  med=   15.0ms  p95=  111.6ms  p99=  241.4ms  dropped=0     failed=6.78%
+6:10:yjit    rps=  449.5  med=   23.9ms  p95=  372.4ms  p99=  466.0ms  dropped=11    failed=2.97%

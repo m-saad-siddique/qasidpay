@@ -1,0 +1,40 @@
+db-1  | 2026-12-19 08:57:46.838 UTC [232] LOG:  duration: 261.296 ms  plan:
+db-1  | 2026-12-19 08:58:05.954 UTC [233] LOG:  process 233 still waiting for ShareLock on transaction 572894 after 200.409 ms
+db-1  | 2026-12-19 08:58:05.969 UTC [258] LOG:  process 258 still waiting for AccessExclusiveLock on tuple (40,5) of relation 16838 of database 16385 after 200.104 ms
+db-1  | 2026-12-19 08:58:05.978 UTC [276] LOG:  process 276 still waiting for AccessExclusiveLock on tuple (40,5) of relation 16838 of database 16385 after 200.235 ms
+db-1  | 2026-12-19 08:58:05.986 UTC [275] LOG:  process 275 still waiting for AccessExclusiveLock on tuple (40,5) of relation 16838 of database 16385 after 200.656 ms
+db-1  | 2026-12-19 08:58:05.988 UTC [277] LOG:  process 277 still waiting for AccessExclusiveLock on tuple (40,5) of relation 16838 of database 16385 after 200.686 ms
+db-1  | 2026-12-19 08:58:05.988 UTC [245] LOG:  process 245 still waiting for AccessExclusiveLock on tuple (40,5) of relation 16838 of database 16385 after 200.447 ms
+db-1  | 2026-12-19 08:58:05.988 UTC [247] LOG:  process 247 still waiting for AccessExclusiveLock on tuple (40,5) of relation 16838 of database 16385 after 200.055 ms
+db-1  | 2026-12-19 08:58:06.019 UTC [233] LOG:  duration: 254.519 ms  plan:
+db-1  | 2026-12-19 08:58:06.298 UTC [261] LOG:  duration: 284.260 ms  plan:
+db-1  | 2026-12-19 08:58:06.318 UTC [259] LOG:  duration: 310.079 ms  plan:
+db-1  | 2026-12-19 08:58:06.342 UTC [258] LOG:  duration: 565.161 ms  plan:
+db-1  | 2026-12-19 08:58:06.422 UTC [252] LOG:  duration: 410.158 ms  plan:
+db-1  | 2026-12-19 08:58:06.440 UTC [272] LOG:  duration: 428.627 ms  plan:
+db-1  | 2026-12-19 08:58:06.452 UTC [276] LOG:  duration: 673.504 ms  plan:
+db-1  | 2026-12-19 08:58:06.468 UTC [275] LOG:  duration: 678.400 ms  plan:
+db-1  | 2026-12-19 08:58:06.481 UTC [277] LOG:  duration: 690.504 ms  plan:
+db-1  | 2026-12-19 08:58:06.491 UTC [247] LOG:  duration: 700.982 ms  plan:
+db-1  | 2026-12-19 08:58:06.504 UTC [254] LOG:  duration: 493.530 ms  plan:
+db-1  | 2026-12-19 08:58:06.514 UTC [245] LOG:  duration: 724.496 ms  plan:
+db-1  | 2026-12-19 08:58:06.525 UTC [256] LOG:  duration: 683.551 ms  plan:
+db-1  | 2026-12-19 08:58:06.535 UTC [267] LOG:  process 267 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.060 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [248] LOG:  process 248 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.123 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [251] LOG:  process 251 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.082 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [241] LOG:  process 241 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.074 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [274] LOG:  process 274 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.131 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [257] LOG:  process 257 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.077 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [227] LOG:  process 227 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.203 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [279] LOG:  process 279 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.133 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [280] LOG:  process 280 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.068 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [278] LOG:  process 278 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.082 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [282] LOG:  process 282 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.054 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [263] LOG:  process 263 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.121 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [249] LOG:  process 249 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.090 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [281] LOG:  process 281 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.079 ms
+db-1  | 2026-12-19 08:58:06.535 UTC [238] LOG:  process 238 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.185 ms
+db-1  | 2026-12-19 08:58:06.536 UTC [285] LOG:  process 285 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.070 ms
+db-1  | 2026-12-19 08:58:06.536 UTC [262] LOG:  process 262 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.092 ms
+db-1  | 2026-12-19 08:58:06.536 UTC [284] LOG:  process 284 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.085 ms
+db-1  | 2026-12-19 08:58:06.536 UTC [250] LOG:  process 250 still waiting for AccessExclusiveLock on tuple (40,35) of relation 16838 of database 16385 after 200.050 ms

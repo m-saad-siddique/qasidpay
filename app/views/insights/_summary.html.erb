@@ -1,0 +1,15 @@
+<% total = @spend.values.sum; top = @spend.sort_by { -_2 }.first(5) %>
+<% if top.empty? %>
+  <%= empty_state("insights", "No spending yet this month", "Card, bill and QR payments show up here by category.") %>
+<% else %>
+  <div class="grid g2 eq">
+    <div class="chart-box square" data-controller="chart" data-chart-kind-value="donut" data-chart-format-value="rs"
+         data-chart-data-value="<%= top.map { |c, v| { l: SpendingAnalytics::CATEGORIES.dig(c, :label), v: v } }.to_json %>"
+         data-chart-options-value="<%= { center: rs(total).sub(/\.\d\d\z/, ''), short: rs_compact(total), sub: 'spent' }.to_json %>" aria-label="Spending by category">
+      <%= chart_table("Spending by category, #{@month.strftime('%B')}", top.map { |c, v| [SpendingAnalytics::CATEGORIES.dig(c, :label), rs(v)] }) %>
+    </div>
+    <ul class="legend rows">
+      <% top.each_with_index do |(c, v), i| %><li><span class="sw s<%= i + 1 %>"></span><%= SpendingAnalytics::CATEGORIES.dig(c, :label) %><span class="v"><%= total.zero? ? 0 : (v * 100 / total) %>%</span></li><% end %>
+    </ul>
+  </div>
+<% end %>

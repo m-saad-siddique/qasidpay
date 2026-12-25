@@ -1,0 +1,7 @@
+---
+# Brakeman options (read automatically). Not part of the Rails app, never run in web/jobs:
+#   redteam/  the attacker's tooling (it deliberately turns off TLS verification to probe our own endpoints)
+#   mobile/   the React Native client (W12); its node_modules carry CocoaPods helper scripts
+:skip_files:
+- redteam/
+- mobile/

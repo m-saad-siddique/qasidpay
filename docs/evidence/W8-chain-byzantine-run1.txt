@@ -1,0 +1,23 @@
+[03:48:27] == W8 chain drill: byzantine   host load  65.31 113.38 65.47 
+[03:48:29] start: heads 33693 33693 33693 33693  peers 3 3 3 3
+[03:48:29] A. rogue peer (fresh key, real genesis) at 10.77.0.66 dials every validator
+[03:49:15]   rogue: [rogue] mode=peer ip=10.77.0.66 address=0x8aa954b111fbe80212155897513accfe5e6ec69c
+[03:49:16]   rogue peers:   head: 
+[03:49:16]   rogue log (refusals): 
+[03:49:19]   validators: peers 3 3 3 3 heads 33718 33718 33718 33718
+[03:49:19]   validator-1 log about the rogue: 
+[03:49:20] B. rogue 'validator': genesis edited to make itself a 5th validator, at 10.77.0.67
+[03:50:05]   rogue: [rogue] genesis edited: validators ["0x3798b6473a8d834ee4c9c0d9c8c42fa33927318c","0x457e899e2ae0abbce25ef5f03089f0028eb89ee6","0x785a0fff365ac2ac7299c71c96da097b47bdee2a","0xb64adbd811378336db0e87324387d6362ffef1da","0x1
+[03:50:05]   rogue peers:   head: 
+[03:50:08]   validators: peers 3 3 3 3 heads 33735 33735 33735 33735  validator set: 4 validators
+[03:50:08] C. insider: validator 4's real key with a modified genesis (chainId 7999, extra validator) replaces validator 4
+[03:51:00]   byzantine node: [rogue] genesis edited: validators ["0x3798b6473a8d834ee4c9c0d9c8c42fa33927318c","0x457e899e2ae0abbce25ef5f03089f0028eb89ee6","0x785a0fff365ac2ac7299c71c96da097b47bdee2a","0xb64adbd811378336db0e873243
+[03:51:01]   byzantine peers:   head: 
+[03:51:16]   honest validators: head 33754 -> 33758 (+4 blocks in 10s)  peers 2 2 2
+[03:51:26]   3 payments with a Byzantine 4th validator -> {"payments":3,"ledger_settled":3,"receipts":{"confirmed":3},"finality_ms":{"min":946,"p50":1155,"max":1775},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":85248,"db_receipts_confirmed":85248}
+[03:52:02]   real validator 4 back: peers 3 3 3 3 heads 33770 33770 33770 33770
+[03:52:04] reorg watch: PASS: one hash per height on every node (no fork, no reorg) heights [33689, 33770] observed 82 conflicts 0
+[03:52:10]   oracle: {"ok":true,"chain_id":7337,"checks":{"anchors_test":{"status":"ok","problems":[],"stats":{"checked":1445,"chain_height":1445,"min_age_s":30}},"anchors_live":{"status":"ok","problems":[],"stats":{"checked":28,"chain_height":28,"min_age_s":30}}},"duplicate_settlement_refs":0,"duplicate_anchor_heights":0,"duplicate_nonces":0,"open_txs_older_than_2min":0,"failed_legs":0,"validators_up":4,"validators_in_set":4,"heads":[33772,33772,33772,33772],"peers":[3,3,3,3],"relayer_leader":true,"receipts_db_confirmed":85248,"contract_record_count":85248}
+[03:52:10] done
+[03:52:10] restore: reconnecting networks, starting validators + relayer
+[03:52:23] restore: 4 validators healthy, peers 3 3 3 3, heads 33775 33775 33776 33776

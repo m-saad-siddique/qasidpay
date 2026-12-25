@@ -1,0 +1,9 @@
+# Tamper test (run 2026-12-18, test-mode book, inside a rolled-back transaction)
+# Before migration 20261218000007 step 1 failed with: PG::UndefinedColumn: record "old" has no field "ledger_block_id"
+1) plain UPDATE -> ActiveRecord::StatementInvalid: PG::RestrictViolation: ERROR:  ledger history is append-only (UPDATE on postings)
+2) trigger disabled + UPDATE -> verifier ok=false
+   - entry 2 (bank:bt_RXVBNIoFBTRyHToT:complete) hash mismatch: postings were changed
+   - books unbalanced: {"credit" => 20275130120, "debit" => 20269130121}
+   - bank:trust:test: cached 20007800000 != computed 20001800001.0
+3) rolled back -> verifier ok=true
+role superuser? true

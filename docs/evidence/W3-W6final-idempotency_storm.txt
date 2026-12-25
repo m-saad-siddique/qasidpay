@@ -1,0 +1,43 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/idempotency_storm.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 10m30s max duration (incl. graceful stop):
+              * storm: 1 iterations for each of 50 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    replayed.......................: 6      37.384488/s
+    status_201.....................: 7      43.615236/s
+    status_409.....................: 43     267.922162/s
+
+    HTTP
+    http_req_duration..............: avg=122.14ms min=93.9ms   med=121.15ms max=153.39ms p(90)=146.03ms p(95)=149.72ms
+      { expected_response:true }...: avg=147.95ms min=137.76ms med=149.4ms  max=153.39ms p(90)=152.5ms  p(95)=152.94ms
+    http_req_failed................: 86.00% 43 out of 50
+    http_reqs......................: 50     311.537398/s
+
+    EXECUTION
+    iteration_duration.............: avg=125.79ms min=96.91ms  med=124.68ms max=157.85ms p(90)=149.31ms p(95)=153.22ms
+    iterations.....................: 50     311.537398/s
+
+    NETWORK
+    data_received..................: 66 kB  412 kB/s
+    data_sent......................: 21 kB  132 kB/s
+
+
+
+
+running (00m00.2s), 00/50 VUs, 50 complete and 0 interrupted iterations
+storm ✓ [ 100% ] 50 VUs  00m00.2s/10m0s  50/50 iters, 1 per VU

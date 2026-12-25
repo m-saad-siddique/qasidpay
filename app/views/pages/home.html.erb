@@ -1,0 +1,68 @@
+<% content_for :title, "QasidPay · pay anyone, get paid by everyone (sandbox)" %>
+<nav class="mk-nav" aria-label="Site">
+  <%= link_to root_path, class: "brand" do %><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12z"/></svg></span>QasidPay<% end %>
+  <div class="links">
+    <%= link_to "Developers", docs_path, class: "btn ghost hide-m" %>
+    <%= link_to "QasidChain", chain_path, class: "btn ghost hide-m" %>
+    <%= link_to "Sign in", new_session_path, class: "btn" %>
+    <%= link_to "Open a wallet", new_registration_path, class: "btn primary" %>
+  </div>
+</nav>
+<main id="main">
+<section class="hero">
+  <div class="rise">
+    <span class="eyebrow"><span class="badge info">Sandbox</span> Wallet · Payment gateway · Ops console</span>
+    <h1>Pay anyone.<br><span class="grad">Get paid by everyone.</span></h1>
+    <p class="lead">A digital wallet and merchant gateway on a double-entry ledger that the database itself protects — sealed into tamper-evident blocks and anchored on a 4-validator chain.</p>
+    <div class="btn-row mt-l">
+      <%= link_to new_registration_path, class: "btn primary xl" do %>Open a free wallet<%= icon("arrow-right") %><% end %>
+      <%= link_to new_session_path, class: "btn xl" do %><%= icon("passkey") %>Sign in with a passkey<% end %>
+    </div>
+    <div class="trust-row">
+      <span><%= icon("shield", cls: "sm") %> Exactly-once payments</span>
+      <span><%= icon("passkey", cls: "sm") %> Passkeys + step-up</span>
+      <span><%= icon("blocks", cls: "sm") %> Every entry sealed</span>
+    </div>
+  </div>
+  <div class="rise" aria-hidden="true">
+    <div class="device">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="balance-card">
+          <div class="label">Available balance · PKR</div>
+          <div class="amount"><small>Rs</small>48,250<span class="small">.00</span></div>
+          <div class="meta">@ayesha · sealed in block #12,804</div>
+        </div>
+        <div class="quick">
+          <span class="qa"><span class="qi"><%= icon("scan") %></span>Scan</span>
+          <span class="qa"><span class="qi"><%= icon("send") %></span>Send</span>
+          <span class="qa"><span class="qi"><%= icon("qr") %></span>Receive</span>
+          <span class="qa"><span class="qi"><%= icon("plus") %></span>Add</span>
+        </div>
+        <div class="card">
+          <div class="day-label">Today</div>
+          <div class="li"><%= avatar("Bilal Ahmed") %><div class="li-main"><span class="t">Bilal</span><span class="s">Received · Lunch</span></div><span class="amt in">+ Rs 2,500</span></div>
+          <div class="li"><%= avatar("Chai Corner", square: true) %><div class="li-main"><span class="t">Chai Corner</span><span class="s">QR payment</span></div><span class="amt">− Rs 380</span></div>
+          <div class="li"><%= icon_avatar("bank", incoming: true) %><div class="li-main"><span class="t">Bank top-up</span><span class="s">Confirmed by bank</span></div><span class="amt in">+ Rs 20,000</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="float-card a"><span class="av icon in"><%= icon("check") %></span><div><b>Paid Rs 380</b><div class="small muted">Chai Corner · 0.9 s</div></div></div>
+    <div class="float-card b"><span class="av icon"><%= icon("blocks") %></span><div><b>Final on QasidChain</b><div class="small muted">3 of 4 validators signed</div></div></div>
+  </div>
+</section>
+
+<section class="features" aria-label="What is inside">
+  <div class="card feature"><div class="fi"><%= icon("ledger") %></div><h3>Double-entry ledger</h3><p class="small muted m0">Every rupee has a debit and a credit. Postgres triggers refuse anything else.</p></div>
+  <div class="card feature"><div class="fi"><%= icon("blocks") %></div><h3>Sealed &amp; anchored</h3><p class="small muted m0">Entries are hashed into Merkle blocks and anchored on a BFT chain. Any edit is detected.</p></div>
+  <div class="card feature"><div class="fi"><%= icon("approvals") %></div><h3>Exactly once</h3><p class="small muted m0">Idempotency keys, row locks and unique references stop double charges — even under races.</p></div>
+  <div class="card feature"><div class="fi"><%= icon("shield") %></div><h3>Secure by default</h3><p class="small muted m0">Passkeys, step-up for big payments, encrypted PII, strict CSP and a hash-chained audit log.</p></div>
+</section>
+
+<section class="personas" aria-label="Three apps">
+  <div class="card pad-l"><span class="badge info">Personal</span><h2 class="mt">A wallet that feels instant</h2><p class="muted small">Scan, send, request, split, pots, multi-currency, a virtual card you can freeze in one tap.</p><%= link_to "Open a wallet →", new_registration_path %></div>
+  <div class="card pad-l"><span class="badge">Business</span><h2 class="mt">Get paid your way</h2><p class="muted small">Counter QR, payment links, invoices, subscriptions, marketplace payouts and a Stripe-shaped API.</p><%= link_to "Read the API docs →", docs_path %></div>
+  <div class="card pad-l"><span class="badge ok">Operations</span><h2 class="mt">Books you can prove</h2><p class="muted small">Safeguarding, reconciliation, four-eyes approvals, risk cases and a public chain explorer.</p><%= link_to "Open the explorer →", chain_path %></div>
+</section>
+</main>
+<footer class="mk-foot">QasidPay is a sandbox built for learning. Not a licensed EMI · no real money ever moves.</footer>

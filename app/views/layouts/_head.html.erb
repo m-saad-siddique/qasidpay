@@ -1,0 +1,16 @@
+<meta charset="utf-8">
+<title><%= content_for(:title) || [content_for(:heading), "QasidPay"].compact.join(" · ") %></title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="QasidPay sandbox wallet and payment gateway">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090b10" media="(prefers-color-scheme: dark)">
+<meta name="view-transition" content="same-origin">
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="<%= asset_path('geist-latin.woff2') %>" as="font" type="font/woff2" crossorigin>
+<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+<%= javascript_importmap_tags %>

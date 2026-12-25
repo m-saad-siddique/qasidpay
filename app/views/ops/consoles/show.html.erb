@@ -1,0 +1,60 @@
+<% cover = @owed.zero? ? 100.0 : (@trust * 100.0 / @owed).round(1) %>
+<%= page_header("Ops overview", "Books, chain integrity, reconciliation and risk — #{current_mode} book. KPIs refresh every 15 s.") do %>
+  <%= button_to seal_ops_console_path, class: "btn" do %><%= icon("blocks", cls: "sm") %>Seal now<% end %>
+  <%= button_to verify_ops_console_path, class: "btn primary", data: { turbo_submits_with: "Verifying…" } do %><%= icon("verified", cls: "sm") %>Verify entire ledger<% end %>
+<% end %>
+
+<turbo-frame id="ops-kpis" data-controller="refresh" data-refresh-every-value="15" data-refresh-url-value="<%= ops_console_path %>">
+<div class="grid g4 eq">
+  <div class="card stat"><span class="k"><%= icon("shield", cls: "sm") %> Safeguarding</span>
+    <div class="chart-box gauge" data-controller="chart" data-chart-kind-value="gauge"
+         data-chart-options-value="<%= { value: [cover, 100].min, center: "#{cover}%", sub: (@trust >= @owed ? 'fully covered' : 'SHORTFALL'), tone: (@trust >= @owed ? 'ok' : 'bad'), label: 'Customer funds covered by the trust account' }.to_json %>">
+      <%= chart_table("Safeguarding", [["Bank trust", rs(@trust)], ["Owed to customers", rs(@owed)], ["Coverage", "#{cover}%"]]) %></div></div>
+  <div class="card stat"><span class="k"><%= icon("bank", cls: "sm") %> Bank trust (asset)</span><span class="v"><%= rs(@trust) %></span><span class="d">money really at the bank</span></div>
+  <div class="card stat"><span class="k"><%= icon("users", cls: "sm") %> Owed to customers</span><span class="v"><%= rs(@owed) %></span><span class="d <%= @trust >= @owed ? 'pos' : 'neg-text' %>"><%= @trust >= @owed ? "fully safeguarded" : "shortfall #{rs(@owed - @trust)}" %></span></div>
+  <div class="card stat"><span class="k"><%= icon("ledger", cls: "sm") %> Journal entries</span><span class="v"><%= number_with_delimiter(@entries_count) %></span><span class="d"><%= pluralize(@pending_bank, "bank transfer") %> pending · fees <%= rs(@fees) %></span></div>
+</div>
+</turbo-frame>
+
+<div class="grid g-main mt">
+  <div class="stack">
+    <section class="card" aria-labelledby="lc-h">
+      <div class="card-head"><h2 id="lc-h">Ledger chain health</h2><%= link_to "QasidChain", ops_chain_path, class: "small" %></div>
+      <div class="cb-strip">
+        <% @blocks.each do |b| %>
+          <div class="cb has-tx"><span class="cb-n num">#<%= b.height %></span><span class="cb-tx"><%= pluralize(b.entries_count, "entry") %></span>
+            <span class="cb-p" title="block hash">hash <%= b.block_hash[0, 10] %>…</span><span class="cb-t" title="merkle root">root <%= b.merkle_root[0, 10] %>…</span></div>
+        <% end %>
+      </div>
+      <% if @blocks.empty? %><%= empty_state("blocks", "No blocks yet", "Entries are sealed every 5 seconds.") %><% end %>
+      <% if @verify %>
+        <div class="callout <%= @verify['ok'] ? 'ok' : 'bad' %> mt" role="status">
+          <%= icon(@verify["ok"] ? "verified" : "alert") %>
+          <div class="grow"><b><%= @verify["ok"] ? "Ledger verified" : "Problems found" %></b> <span class="small">(<%= @verify.dig("stats", "entries") %> entries, <%= @verify.dig("stats", "blocks") %> blocks, <%= @verify.dig("stats", "ms") %> ms)</span>
+            <div class="chips mt-s"><% @verify["checks"].each do |k, v| %><span class="badge <%= v.nil? ? 'warn' : (v ? 'ok' : 'bad') %>"><%= v.nil? ? "–" : (v ? "✓" : "✗") %> <%= k.to_s.humanize %><%= " skipped" if v.nil? %></span><% end %></div>
+            <% @verify["problems"].each do |p| %><div class="small mt-s"><%= p %></div><% end %></div></div>
+      <% end %>
+    </section>
+    <section class="card" aria-labelledby="hm-h">
+      <div class="card-head"><h2 id="hm-h">Risk heat-map</h2><%= link_to "Risk cases", ops_risk_cases_path, class: "small" %></div>
+      <turbo-frame id="risk-heatmap" src="<%= ops_risk_heatmap_path %>" loading="lazy"><div class="skel skel-chart" aria-hidden="true"></div><span class="sr-only">Loading heat-map…</span></turbo-frame>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="card" aria-labelledby="rc-h">
+      <div class="card-head"><h2 id="rc-h">Reconciliation</h2>
+        <%= button_to reconcile_ops_console_path, class: "btn sm primary", data: { turbo_submits_with: "Reconciling…" } do %><%= icon("refresh", cls: "sm") %>Run now<% end %></div>
+      <% if @recon %>
+        <div class="row wrap"><%= status_badge(@recon.status) %><span class="small muted"><%= time_ago_in_words(@recon.created_at) %> ago</span></div>
+        <div class="grid g3 eq mt-s"><div class="stat"><span class="k">Bank</span><span class="v"><%= @recon.bank_count %></span></div><div class="stat"><span class="k">Ledger</span><span class="v"><%= @recon.ledger_count %></span></div><div class="stat"><span class="k">Matched</span><span class="v"><%= @recon.matched %></span></div></div>
+        <% @recon.mismatches.first(6).each do |m| %><div class="small mt-s"><span class="badge bad"><%= m["type"] %></span> <span class="mono"><%= m["external_ref"] %></span> <span class="muted"><%= m["hint"] %></span></div><% end %>
+      <% else %><p class="muted small m0">Not run yet.</p><% end %>
+      <p class="hint"><%= link_to "Run settlement", ops_approvals_path %> needs a second approver.</p>
+    </section>
+    <section class="card" aria-labelledby="ra-h">
+      <div class="card-head"><h2 id="ra-h">Latest risk alerts</h2></div>
+      <% if @alerts.empty? %><%= empty_state("shield", "No alerts") %><% else %>
+      <div class="list"><% @alerts.each do |a| %><div class="li"><%= icon_avatar("risk") %><div class="li-main"><span class="t"><%= a.rule.humanize %></span><span class="s"><%= a.user&.email_address %> · <%= a.details["message"] %></span></div><%= status_badge(a.decision) %></div><% end %></div><% end %>
+    </section>
+  </div>
+</div>

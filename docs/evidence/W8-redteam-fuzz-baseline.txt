@@ -1,0 +1,22 @@
+# W8 red team - suite fuzz
+# 2026-12-20T23:56:38Z -> 2026-12-20T23:57:36Z  host load before: 56.81 44.55 34.22
+# result counts: {"FAIL" => 3, "PASS" => 2}
+
+[FAIL] fz-01 (fuzz robustness) 3000 mutated requests over 47 API operations (types, sizes, unicode, nesting, boundary numbers, encodings, headers, auth, ids)
+    expected: no HTTP 5xx
+    evidence: {"statuses":{"200":509,"201":105,"202":27,"400":884,"401":314,"402":10,"403":2,"404":805,"409":119,"422":116,"500":107},"five_xx":107}
+    fix: ApiParamGuard (scalar-only params + documented nesting, timestamp bounds, RangeError -> 400) included in Api::V1::BaseController
+[FAIL] fz-02 (fuzz info leak) every response body scanned for stack traces, SQL, Ruby/Rails class names, file paths
+    expected: none (unless echoing the attacker's own text)
+    evidence: {"leaks":{"leak:#<ActionController::Parameters ":23}}
+[FAIL] fz-03 (fuzz error shape) every 4xx body parsed
+    expected: JSON {error:{type,message}} (request_id in body or X-Request-Id)
+    evidence: {"bad_shape":{"error_shape":780,"not_json":121},"no_request_id_in_body":90,"puma_level_plain":{}}
+    fix: W8::ApiErrorsApp (config/initializers/w8_api_errors.rb): unparseable JSON/query, unknown /api routes and crashes use the API error shape
+[PASS] fz-04 (fuzz coverage) signature-guided corpus (route, status, error type/code, message class)
+    expected: corpus keeps finding new behaviour, then plateaus
+    evidence: {"unique_signatures":596,"corpus_size":737,"growth":[[1000,336],[2000,484],[3000,596],[3000,596],[3000,596]],"rate_per_s":60.5}
+[PASS] fz-05 (fuzz harness) transport errors + throttled answers
+    expected: no connection resets/timeouts (a crash of a Puma worker would show here); 429s rare
+    evidence: {"transport":{"Errno::ECONNRESET":2},"throttled":0}
+note: seed 185120705, 3000 cases, 14 workers; personas rt-fuzz* (never funded)

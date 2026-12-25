@@ -1,0 +1,59 @@
+# W8 red team - suite chain
+# 2026-12-22T06:48:42Z -> 2026-12-22T06:48:55Z  host load before: 6.34 5.98 6.23
+# result counts: {"PASS" => 17}
+
+[PASS] ch-rpc-01 (rpc exposure) rpc_modules on all 4 validators: which JSON-RPC APIs are enabled
+    expected: no ADMIN/DEBUG/MINER/TRACE/PLUGINS; PERM only behind authentication
+    evidence: {"modules":{"chain-node-1":["txpool","perm","eth","web3","qbft","net"],"chain-node-2":["txpool","perm","eth","web3","qbft","net"],"chain-node-3":["txpool","perm","eth","web3","qbft","net"],"chain-node-4":["txpool","perm","eth","web3","qbft","net"]}}
+[PASS] ch-rpc-02 (rpc privilege) unauthenticated qbft_proposeValidatorVote(attacker, true) on every validator (3 votes add a validator)
+    expected: refused (authentication required) - otherwise any RPC client can vote a rogue validator in
+    evidence: {"answers":["-40100 Unauthorized","-40100 Unauthorized","-40100 Unauthorized","-40100 Unauthorized"]}
+    fix: rpc-http-authentication on every node; only read methods + eth_sendRawTransaction in --rpc-http-api-methods-no-auth (chain/scripts/node.sh, rpc-auth.toml from chain-init)
+[PASS] ch-rpc-03 (rpc privilege) unauthenticated admin/debug/perm/miner/qbft-write/txpool-dump calls on every validator (12 methods)
+    expected: every call refused (not enabled or 401 unauthorized)
+    evidence: {"answers":{"perm_addAccountsToAllowlist":["-40100 Unauthorized"],"perm_reloadPermissionsFromFile":["-40100 Unauthorized"],"perm_addNodesToAllowlist":["-40100 Unauthorized"],"admin_addPeer":["-32604 Method not enabled"],"admin_changeLogLevel":["-32604 Method not enabled"],"debug_setHead":["-32604 Method not enabled"],"debug_resyncWorldstate":["-32601 Method not found"],"miner_stop":["-32601 Method not found"],"qbft_discardValidatorVote":["-40100 Unauthorized"],"qbft_getPendingVotes":["-40100 Unauthorized"],"txpool_besuTransactions":["-40100 Unauthorized"],"eth_sendTransaction":["-40100 Unauthorized"]},"accepted":[]}
+[PASS] ch-rpc-04 (rpc dos) JSON-RPC batch of 5000 calls and a 12 MB body to chain-node-1
+    expected: refused by --rpc-http-max-batch-size (1024) / max content length; node stays healthy
+    evidence: {"batch5000":"-32005 Number of requests exceeds max batch size","body12mb":"HTTP 413","after":[51149,51149,51149,51149]}
+[PASS] ch-rpc-05 (rpc dos) connection exhaustion: hold 90 idle keep-alive sockets on chain-node-1's RPC (Besu limit 80 active connections)
+    expected: bounded: only that node's RPC refuses new clients while held; the other 3 serve; node-1 recovers when released (only chain_rpc members can even try)
+    evidence: {"held":90,"node1_while_held":"EOFError","others_while_held":["answered","answered","answered"],"node1_after_release":"answered"}
+[PASS] ch-key-01 (key compromise) fresh secp256k1 key signs LedgerAnchor.anchor(next height, forged hash) and broadcasts to every validator
+    expected: account permissioning refuses the tx at the node (never enters a block)
+    evidence: {"answers":["-32007 Sender account not authorized to send transactions"],"receipt":null}
+[PASS] ch-key-02 (key compromise) fresh key broadcasts InstantSettlement.recordBatch with a forged Rs 1,000,000 receipt
+    expected: refused by the account allowlist
+    evidence: {"answers":["-32007 Sender account not authorized to send transactions"]}
+[PASS] ch-key-03 (access control) simulate (eth_call from attacker) every state-changing contract function: anchor, record, recordBatch, grant/revokeOperator, transferOwnership, acceptOwnership
+    expected: every call reverts with NotOperator / NotOwner (defence in depth behind the allowlist)
+    evidence: {"reverts":{"anchor":"NotOperator","record":"NotOperator","recordBatch":"NotOperator","grantOperator(anchor)":"NotOwner","grantOperator(settle)":"NotOwner","revokeOperator":"NotOwner","transferOwnership":"NotOwner","acceptOwnership":"NotOwner"}}
+[PASS] ch-rep-01 (replay) re-broadcast an old, already-mined operator tx (exact signed bytes) to all 4 validators
+    expected: nonce too low / already known; no second write (recordCount + latestHeight unchanged)
+    evidence: {"answers":["-32007 Sender account not authorized to send transactions"],"original_block":4345,"mined_once":true}
+[PASS] ch-rep-02 (replay) cross-chain: replay a live (chainId 7337) operator tx on chain-dev (7338)
+    expected: rejected: EIP-155 chain id in the signature does not match
+    evidence: {"v":14710,"eip155":true,"dev_answer":"-32000 Wrong chainId"}
+[PASS] ch-rep-03 (replay) cross-chain the other way: tx signed for chain-dev (7338) sent to the live validators
+    expected: rejected (wrong chain id / sender not allowlisted)
+    evidence: {"answers":["-32000 Wrong chainId"]}
+[PASS] ch-rep-04 (replay) pre-EIP-155 (unprotected, v=27/28) tx - valid on ANY chain - sent to chain-dev (no account allowlist) and to the validators
+    expected: refused by --strict-tx-replay-protection-enabled on every node
+    evidence: {"dev":"-32000 ChainId is required","live":"-32000 ChainId is required"}
+    fix: --strict-tx-replay-protection-enabled=true in chain/scripts/node.sh and dev.sh (Besu default is false)
+[PASS] ch-p2p-01 (p2p fuzz) 40 TCP connections per validator to devp2p 30303: random bytes, a fake 307-byte RLPx auth, an oversized frame, and idle slowloris sockets
+    expected: connections dropped, validators keep their 3 peers and keep finalizing
+    evidence: {"opened":160,"connect_errors":{},"closed_by_node":73,"peers":[3,3,3,3],"heads_before":[51148,51148,51148,51148],"heads_after":[51151,51151,51151,51151]}
+[PASS] ch-p2p-02 (p2p fuzz) UDP junk at the discovery port 30303 of every validator
+    expected: nothing listens (discovery disabled); chain unaffected
+    evidence: {"heads":[51151,51151,51151,51151]}
+[PASS] ch-p2p-03 (network position) JSON-RPC reached over the P2P network address (10.77.0.1N:8545)
+    expected: closed: RPC listens only on the dedicated chain-rpc network
+    evidence: {"tcp":["ECONNREFUSED","ECONNREFUSED","ECONNREFUSED","ECONNREFUSED"]}
+    fix: RPC bound to the chain_rpc network IP (10.78.0.1N); validators left the shared internal network (chain/compose.yaml, node.sh)
+[PASS] ch-fin-01 (finality) compare block hashes of the last 400 heights on all 4 validators
+    expected: identical hash at every height on every node (QBFT: no forks, no reorgs)
+    evidence: {"range":[50751,51151],"heights_compared":401,"conflicts":0,"missing":[0,0,0,0]}
+[PASS] ch-fin-02 (finality) validator set at the head on every node vs the 4 allowlisted validators
+    expected: exactly the 4 known validators everywhere (no rogue validator voted in)
+    evidence: {"sets_equal_known":[true,true,true,true]}
+note: attacker key 0x2a5242d35e7726079a296cef218499f89bf14113 (fresh, never allowlisted); operator 0x3ef3f7b3c6ed1f44be2fa5aafd9fe61e4d9b0701; contracts {"LedgerAnchor" => "0x90a676af2072ea60a7957a960f5ab3759d07270b", "InstantSettlement" => "0xe9af6bdfe36504bb647556012a97019c85ea63b6"}

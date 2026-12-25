@@ -1,0 +1,11 @@
+#!/bin/sh
+# W6: migrations run BEFORE the new version takes traffic, as a one-off container with the
+# MIGRATOR AppRole (the runtime role is DML-only and cannot change the schema).
+# Kamal sets KAMAL_HOSTS / KAMAL_VERSION for hooks.
+set -e
+host=$(echo "$KAMAL_HOSTS" | cut -d, -f1)
+ssh "root@$host" docker run --rm --network host \
+  -e RAILS_ENV=production -e QASIDPAY_ROLE=migrator -e DB_HOST=10.10.0.31 \
+  -e VAULT_ADDR=https://10.10.0.41:8200 -e VAULT_APPROLE_FILE=/run/secrets/vault_approle \
+  -v /etc/qasidpay/approle-migrator.json:/run/secrets/vault_approle:ro \
+  "ghcr.io/qasidpay/app:$KAMAL_VERSION" ./bin/rails db:prepare

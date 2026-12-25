@@ -1,0 +1,220 @@
+{
+ "generated_at": "2026-12-20T23:32:17Z",
+ "machine": "MacBook Pro M1 Max; Docker Desktop VM 10 vCPU / 14 GB; whole stack in Docker incl. 4 Besu validators, relayer, Jaeger",
+ "note": "macOS 1-min load average recorded before/after every scenario (load1_start/load1_end); target < 6",
+ "k6_scenarios": {
+  "double_spend": {
+   "http_reqs": 50,
+   "rps": 99.4,
+   "p50_ms": 397.8,
+   "p95_ms": 489.1,
+   "p99_ms": 0,
+   "failed_rate": 0.9,
+   "dropped": 0,
+   "transfers_nsf": {
+    "count": 45,
+    "rate": 89.5
+   },
+   "transfers_ok": {
+    "count": 5,
+    "rate": 9.9
+   },
+   "load1_start": 5.2,
+   "load1_end": 5.53,
+   "pg_lock_wait_lines": 1,
+   "pg_deadlocks": 0
+  },
+  "hot_merchant_after": {
+   "http_reqs": 293,
+   "rps": 1.6,
+   "p50_ms": 8023.7,
+   "p95_ms": 94636.6,
+   "p99_ms": 104235.6,
+   "failed_rate": 0.0102,
+   "dropped": 1972,
+   "load1_start": 11.53,
+   "load1_end": 27.05,
+   "pg_lock_wait_lines": 0,
+   "pg_deadlocks": 0
+  },
+  "idempotency_storm": {
+   "http_reqs": 50,
+   "rps": 149.1,
+   "p50_ms": 267.9,
+   "p95_ms": 321.8,
+   "p99_ms": 0,
+   "failed_rate": 0.98,
+   "dropped": 0,
+   "status_409": {
+    "count": 49,
+    "rate": 146.1
+   },
+   "status_201": {
+    "count": 1,
+    "rate": 3.0
+   },
+   "load1_start": 5.53,
+   "load1_end": 7.95,
+   "pg_lock_wait_lines": 0,
+   "pg_deadlocks": 0
+  },
+  "instant_settlement": {
+   "http_reqs": 3743,
+   "rps": 41.2,
+   "p50_ms": 3692.6,
+   "p95_ms": 40040.5,
+   "p99_ms": 43616.2,
+   "failed_rate": 0.004,
+   "dropped": 1211,
+   "payments_paid": {
+    "count": 764,
+    "rate": 8.4
+   },
+   "poll_304_not_modified": {
+    "count": 669,
+    "rate": 7.4
+   },
+   "settlement_final_ms": {
+    "max": 73538,
+    "avg": 17730.9,
+    "med": 12291,
+    "p(95)": 61070.8,
+    "p(99)": 67539.9
+   },
+   "load1_start": 5.42,
+   "load1_end": 18.88,
+   "pg_lock_wait_lines": 1,
+   "pg_deadlocks": 0
+  },
+  "p2p_throughput": {
+   "http_reqs": 10880,
+   "rps": 174.1,
+   "p50_ms": 1932.2,
+   "p95_ms": 3505.8,
+   "p99_ms": 3754.8,
+   "failed_rate": 0.0074,
+   "dropped": 6369,
+   "load1_start": 5.22,
+   "load1_end": 13.14,
+   "pg_lock_wait_lines": 0,
+   "pg_deadlocks": 0
+  },
+  "throttle": {
+   "http_reqs": 1910,
+   "rps": 191.0,
+   "p50_ms": 1.6,
+   "p95_ms": 110.0,
+   "p99_ms": 0,
+   "failed_rate": 0.734,
+   "dropped": 91,
+   "allowed": {
+    "count": 508,
+    "rate": 50.8
+   },
+   "throttled_429": {
+    "count": 1402,
+    "rate": 140.2
+   },
+   "load1_start": 5.44,
+   "load1_end": 7.57,
+   "pg_lock_wait_lines": 1,
+   "pg_deadlocks": 0
+  }
+ },
+ "statement_export_155646_postings": {
+  "before": {
+   "postings": 155646,
+   "label": "before",
+   "at": "2026-12-20T09:13:34Z",
+   "csv": {
+    "status": 200,
+    "content_type": "text/csv",
+    "bytes": 24198395,
+    "seconds": 7.75,
+    "first_byte_s": 7.749,
+    "rss_before_mb": 138.1,
+    "peak_rss_growth_mb": 832.3
+   },
+   "pdf": {
+    "status": 200,
+    "content_type": "application/pdf",
+    "bytes": 34076847,
+    "seconds": 22.76,
+    "first_byte_s": 22.754,
+    "rss_before_mb": 817.7,
+    "peak_rss_growth_mb": 353.4
+   }
+  },
+  "after": {
+   "postings": 155646,
+   "label": null,
+   "at": "2026-12-20T09:15:40Z",
+   "csv": {
+    "status": 200,
+    "content_type": "text/csv",
+    "bytes": 24198395,
+    "seconds": 4.93,
+    "first_byte_s": 0.043,
+    "rss_before_mb": 138.4,
+    "peak_rss_growth_mb": 129.8
+   },
+   "pdf": {
+    "status": 200,
+    "content_type": "application/pdf",
+    "bytes": 34076847,
+    "seconds": 13.83,
+    "first_byte_s": 0.37,
+    "rss_before_mb": 252.0,
+    "peak_rss_growth_mb": 91.0
+   }
+  }
+ },
+ "chain_stats": [
+  " Execution Time: 0.486 ms",
+  "(12 rows)"
+ ],
+ "official_quiet_host_numbers": "docs/upgrade/W3-performance.md section 0 (W3-final-*, W3-after-*); W6 changed no hot request path except tracing (A/B below)",
+ "first_W6_suite": "label W6final, full Rails+ActiveRecord tracing instrumentation (since removed); see W3-W6final-*.json",
+ "perf_check": {
+  "result": "FAIL on busy host (not a code regression)",
+  "load1": 11.08,
+  "p95_ms": 1347.0,
+  "dropped": 204,
+  "rerun": "uptime  # 1-min < 6, then: bin/dlock bin/perf-check"
+ },
+ "otel_ab_300rps": "docs/evidence/W6-otel-ab.txt",
+ "ci": {
+  "runs": 214,
+  "failures": 0,
+  "brakeman_warnings": 0,
+  "note": "last full run: 4 chain errors from a starved chain-dev at load ~22; chain files re-run after restart: 16 runs 0 failures (W6-ci.txt). Previous full run 213/0/0."
+ },
+ "ledger_verifier": {
+  "test": "15/15 green",
+  "live": "15/15 green",
+  "file": "docs/evidence/W6-verifier.txt"
+ },
+ "security_scan": {
+  "result": "PASS",
+  "bundler_audit": "no vulnerabilities",
+  "trivy_image": "0 HIGH/CRITICAL fixable, 0 secrets",
+  "trivy_config": "0",
+  "file": "docs/evidence/W6-security-scan.txt"
+ },
+ "e2e": {
+  "steps": "43/43",
+  "csp_violations": 0,
+  "http_5xx": 0,
+  "file": "docs/evidence/W6-e2e/W6-e2e.txt"
+ },
+ "ui_charts": {
+  "views": 42,
+  "label_overflows": 0,
+  "console_csp_errors": 0,
+  "hscroll": 0,
+  "dir": "docs/evidence/W6-ui"
+ },
+ "trace": "docs/evidence/W6-trace-payment.txt",
+ "kamal": "docs/evidence/W6-kamal-config.txt (exit 0)",
+ "chain_resilience": "re-run at load 58: 1 down continues, 2 down halts (ledger settles, receipts queue), resumes after 88 s, 0 duplicates, AnchorCheck ok (docs/evidence/W6-chain-resilience.txt)"
+}

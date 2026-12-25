@@ -1,0 +1,16 @@
+<% content_for :bare, true %>
+<% content_for :title, "Invoice #{@invoice.number}" %>
+<div class="checkout"><section class="card" aria-label="Invoice">
+  <%= render "shared/merchant_head", merchant: @invoice.merchant, sub: "Invoice #{@invoice.number} · due #{@invoice.due_date}", badge: status_badge(@invoice.overdue? ? "overdue" : @invoice.status) %>
+  <% if @invoice.customer_name %><p class="small muted">Billed to <%= @invoice.customer_name %></p><% end %>
+  <table class="kv"><% @invoice.line_items.each do |l| %><tr><td><%= l["description"] %></td><td class="num"><%= rs(l["amount"]) %></td></tr><% end %>
+    <tr><td><b>Total</b></td><td class="num"><b><%= rs(@invoice.amount_minor) %></b></td></tr></table>
+  <% if @invoice.memo %><p class="hint"><%= @invoice.memo %></p><% end %>
+  <% if @invoice.status == "open" %>
+    <%= button_to "Pay #{rs(@invoice.amount_minor)}", invoice_page_path(@invoice.token), class: "btn primary block xl mt", form: { class: "block" } %>
+    <details class="disclose mt"><summary>Pay on your phone instead</summary><div class="center"><%= qr_svg(invoice_page_url(@invoice.token), size: 160) %></div></details>
+  <% elsif @invoice.status == "paid" %>
+    <div class="success mt"><svg class="success-mark" viewBox="0 0 84 84" aria-hidden="true"><circle class="c" cx="42" cy="42" r="36"/><path class="k" d="m27 43 10 10 20-21"/></svg><p class="muted">Paid <%= @invoice.paid_at&.to_date %></p></div>
+  <% end %>
+</section>
+<p class="secured"><%= icon("lock", cls: "sm") %> Secured by QasidPay</p></div>

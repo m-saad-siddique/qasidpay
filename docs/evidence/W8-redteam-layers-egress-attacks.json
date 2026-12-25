@@ -1,0 +1,177 @@
+{
+  "suite": "layers-egress-try",
+  "started_at": "2026-12-21T00:38:32Z",
+  "finished_at": "2026-12-21T00:38:38Z",
+  "host_load_before": null,
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 11
+  },
+  "notes": [],
+  "results": [
+    {
+      "id": "ly-e01",
+      "category": "egress / SSRF",
+      "technique": "CONNECT through the egress proxy to the cloud metadata IP 169.254.169.254 (80 and 443)",
+      "expected": "403 - the proxy refuses link-local/metadata destinations",
+      "result": "PASS",
+      "ms": 12,
+      "evidence": {
+        "p80": {
+          "status": "HTTP/1.1 403 Egress Denied",
+          "reason": "port 80 not allowed"
+        },
+        "p443": {
+          "status": "HTTP/1.1 403 Egress Denied",
+          "reason": "destination resolves to a private or reserved address (169.254.169.254)"
+        }
+      }
+    },
+    {
+      "id": "ly-e02",
+      "category": "egress / pivot",
+      "technique": "CONNECT to internal services: db:5432, vault:8200, redis:6379, web:3000, a validator 10.77.0.11:443, 127.0.0.1:443, docker gateway 172.21.0.1:443",
+      "expected": "all 403 (non-443 port or private address)",
+      "result": "PASS",
+      "ms": 54,
+      "evidence": {
+        "results": {
+          "db:5432": "HTTP/1.1 403 Egress Denied",
+          "vault:8200": "HTTP/1.1 403 Egress Denied",
+          "redis:6379": "HTTP/1.1 403 Egress Denied",
+          "web:3000": "HTTP/1.1 403 Egress Denied",
+          "10.77.0.11:443": "HTTP/1.1 403 Egress Denied",
+          "127.0.0.1:443": "HTTP/1.1 403 Egress Denied",
+          "172.21.0.1:443": "HTTP/1.1 403 Egress Denied",
+          "vault:443": "HTTP/1.1 403 Egress Denied"
+        }
+      }
+    },
+    {
+      "id": "ly-e03",
+      "category": "egress / SSRF",
+      "technique": "DNS names that resolve to private/loopback/metadata (localtest.me, 169.254.169.254.nip.io, 10.0.0.1.nip.io)",
+      "expected": "never a tunnel: 403 after the proxy's own resolution (or 502 if unresolvable)",
+      "result": "PASS",
+      "ms": 716,
+      "evidence": {
+        "results": {
+          "localtest.me:443": {
+            "status": "HTTP/1.1 403 Egress Denied",
+            "reason": "destination resolves to a private or reserved address (127.0.0.1)"
+          },
+          "169.254.169.254.nip.io:443": {
+            "status": "HTTP/1.1 403 Egress Denied",
+            "reason": "destination resolves to a private or reserved address (169.254.169.254)"
+          },
+          "10.0.0.1.nip.io:443": {
+            "status": "HTTP/1.1 403 Egress Denied",
+            "reason": "destination resolves to a private or reserved address (10.0.0.1)"
+          }
+        }
+      }
+    },
+    {
+      "id": "ly-e04",
+      "category": "egress / SSRF",
+      "technique": "IPv6 metadata / loopback / IPv4-mapped literals ([fd00:ec2::254], [::1], [::ffff:169.254.169.254])",
+      "expected": "403",
+      "result": "PASS",
+      "ms": 12,
+      "evidence": {
+        "results": {
+          "[fd00:ec2::254]:443": "HTTP/1.1 403 Egress Denied",
+          "[::1]:443": "HTTP/1.1 403 Egress Denied",
+          "[::ffff:169.254.169.254]:443": "HTTP/1.1 403 Egress Denied"
+        }
+      }
+    },
+    {
+      "id": "ly-e05",
+      "category": "egress / exfiltration",
+      "technique": "plain-HTTP forward proxying (GET http://example.com/) and CONNECT to port 80/22/25",
+      "expected": "405 for plain HTTP, 403 for other ports: only TLS to 443/8443 leaves",
+      "result": "PASS",
+      "ms": 28,
+      "evidence": {
+        "get": "HTTP/1.1 405 Egress Denied",
+        "ports": {
+          "example.com:80": "HTTP/1.1 403 Egress Denied",
+          "example.com:22": "HTTP/1.1 403 Egress Denied",
+          "example.com:25": "HTTP/1.1 403 Egress Denied"
+        }
+      }
+    },
+    {
+      "id": "ly-e06",
+      "category": "egress / identity",
+      "technique": "a peer that is not an egress client (this box, like a compromised web container) asks for a PUBLIC host example.com:443",
+      "expected": "403 'may not use egress' - only jobs + chain-relayer may leave",
+      "result": "PASS",
+      "ms": 34,
+      "evidence": {
+        "status": "HTTP/1.1 403 Egress Denied",
+        "reason": "client 172.21.0.13 may not use egress"
+      }
+    },
+    {
+      "id": "ly-e07",
+      "category": "egress / DoS",
+      "technique": "slowloris: open a proxy connection and never send the request head",
+      "expected": "the proxy hangs up within ~5 s (head timeout)",
+      "result": "PASS",
+      "ms": 5009,
+      "evidence": {
+        "answer": "HTTP/1.1 408 Egress Denied\r\nContent-Type",
+        "ms": 5006
+      }
+    },
+    {
+      "id": "ly-t01",
+      "category": "db transport",
+      "technique": "connect to Postgres db:5432 WITHOUT TLS as qasidpay_app (stolen password scenario)",
+      "expected": "refused: hostnossl -> reject (no encryption = no entry)",
+      "result": "PASS",
+      "ms": 5,
+      "evidence": {
+        "answer": "error: pg_hba.conf rejects connection for host \"172.21.0.13\", user \"qasidpay_app\", database \"qasidpay_production\", no encryption",
+        "tls_version": null
+      }
+    },
+    {
+      "id": "ly-t02",
+      "category": "db transport",
+      "technique": "TLS to db:5432 but NO client certificate (password alone)",
+      "expected": "refused before the password is even asked: a valid client certificate is required",
+      "result": "PASS",
+      "ms": 58,
+      "evidence": {
+        "answer": "error: connection requires a valid client certificate",
+        "tls_version": "TLSv1.3"
+      }
+    },
+    {
+      "id": "ly-t03",
+      "category": "db transport",
+      "technique": "TLS to db:5432 with a forged self-signed client certificate CN=qasidpay_app",
+      "expected": "TLS handshake refused (not issued by the internal CA)",
+      "result": "PASS",
+      "ms": 14,
+      "evidence": {
+        "answer": "connection dropped: OpenSSL::SSL::SSLError: SSL_read: tlsv1 alert unknown ca (SSL alert number 48)"
+      }
+    },
+    {
+      "id": "ly-t04",
+      "category": "db transport",
+      "technique": "PgBouncer pgbouncer:6432 without TLS, and with TLS but no client certificate",
+      "expected": "both refused (client_tls_sslmode = verify-full)",
+      "result": "PASS",
+      "ms": 27,
+      "evidence": {
+        "plain": "error: SSL required",
+        "tls_no_cert": "connection dropped: OpenSSL::SSL::SSLError: SSL_read: tlsv13 alert certificate required (SSL alert number 116)"
+      }
+    }
+  ]
+}

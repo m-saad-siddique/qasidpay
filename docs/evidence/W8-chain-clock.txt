@@ -1,0 +1,22 @@
+[03:58:09] == W8 chain drill: clock   host load  15.46 37.71 47.11 
+[03:58:11] start: heads 33862 33862 33862 33862  peers 3 3 3 3
+[03:58:12] phase: validator 4 clock +90s (host now 03:58:12)
+[04:01:54]   validator 4 believes it is 04:03:23; latest block timestamp on node1 04:01:50, node4 
+[04:02:18]   head 33919 -> 33924 (+5 blocks in 20s)   heads 33924 33924 33924 -  peers 3 3 3 -
+[04:02:24]   3 payments -> {"payments":3,"ledger_settled":3,"receipts":{"confirmed":3},"finality_ms":{"min":3091,"p50":3223,"max":3696},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":85251,"db_receipts_confirmed":85251}
+[04:02:25]   proposer stats: 0x18 0x1a 0x19 0x19 
+[04:02:25]   validator-4 log: 
+[04:02:25]   honest validators' view: 
+[04:02:25] phase: validator 4 clock -90s (host now 04:02:25)
+[04:07:04]   validator 4 believes it is 04:05:33; latest block timestamp on node1 04:07:03, node4 
+[04:07:29]   head 33993 -> 33998 (+5 blocks in 20s)   heads 33999 33999 33999 -  peers 3 3 3 -
+[04:07:37]   3 payments -> {"payments":3,"ledger_settled":3,"receipts":{"confirmed":3},"finality_ms":{"min":823,"p50":1040,"max":1644},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":85254,"db_receipts_confirmed":85254}
+[04:07:37]   proposer stats: 0x19 0x19 0x18 0x1a 
+[04:07:37]   validator-4 log: 
+[04:07:37]   honest validators' view: 
+[04:08:06] real validator 4 back (true clock): peers 3 3 3 3 heads 34008 34008 34009 34009
+[04:08:08] reorg watch: PASS: one hash per height on every node (no fork, no reorg) heights [33857, 34009] observed 153 conflicts 0
+[04:08:11]   oracle: {"ok":true,"chain_id":7337,"checks":{"anchors_test":{"status":"ok","problems":[],"stats":{"checked":1451,"chain_height":1451,"min_age_s":30}},"anchors_live":{"status":"ok","problems":[],"stats":{"checked":28,"chain_height":28,"min_age_s":30}}},"duplicate_settlement_refs":0,"duplicate_anchor_heights":0,"duplicate_nonces":0,"open_txs_older_than_2min":0,"failed_legs":0,"validators_up":4,"validators_in_set":4,"heads":[34010,34010,34010,34010],"peers":[3,3,3,3],"relayer_leader":true,"receipts_db_confirmed":85254,"contract_record_count":85254}
+[04:08:11] done
+[04:08:11] restore: reconnecting networks, starting validators + relayer
+[04:08:24] restore: 4 validators healthy, peers 3 3 3 3, heads 34013 34013 34013 34013

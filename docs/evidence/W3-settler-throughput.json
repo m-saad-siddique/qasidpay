@@ -1,0 +1,27 @@
+{
+ "what": "InstantSettlementService.settle_due! alone (script/perf/settler_throughput.rb), chain-relayer stopped, sandbox book, 750 due payments per run",
+ "one_transaction_per_payment (batch=1)": {
+  "settled": 750,
+  "seconds": 7.29,
+  "per_second": 102.9,
+  "ms_each": 9.72
+ },
+ "micro_batch_50_v1 (one commit per 50; lookups/locks/fan-out still per payment)": {
+  "settled": 300,
+  "seconds": 3.66,
+  "per_second": 81.9,
+  "ms_each": 12.2,
+  "note": "jobs container was running: its ChainSweepJob settled the other 450 concurrently (SKIP LOCKED)"
+ },
+ "micro_batch_50_v2 (accounts looked up+locked once per merchant per batch, fan-out bulk-enqueued after COMMIT)": {
+  "settled": 750,
+  "seconds": 4.52,
+  "per_second": 165.9,
+  "ms_each": 6.03
+ },
+ "hot_balance_read_ms (merchant pending)": {
+  "postings": 52508,
+  "full_sum": 1.31,
+  "checkpoint_plus_tail": 0.56
+ }
+}

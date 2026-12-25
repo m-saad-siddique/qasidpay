@@ -1,0 +1,16 @@
+<% content_for :bare, true %>
+<% content_for :title, "Subscribe to #{@plan.name}" %>
+<div class="checkout"><section class="card" aria-label="Subscribe">
+  <%= render "shared/merchant_head", merchant: @plan.merchant, sub: @plan.name, test: @plan.mode == "test" %>
+  <div class="center"><div class="big-amount"><%= @plan.label %></div>
+    <% if @plan.trial_days.positive? %><p class="muted"><%= @plan.trial_days %>-day free trial, then <%= @plan.label %>.</p><% end %></div>
+  <% if @authed %>
+    <%= form_with url: subscribe_page_path(@plan.public_id) do |f| %>
+      <label class="check mt"><%= f.check_box :consent, { required: true }, "1", "0" %> <span>I authorise <%= @plan.merchant.name %> to charge my QasidPay wallet up to <%= rs(@plan.amount_minor) %> per payment until I cancel. I can cancel or revoke this any time in Subscriptions.</span></label>
+      <%= f.submit "Subscribe", class: "btn primary block xl mt" %>
+    <% end %>
+  <% else %>
+    <%= link_to new_session_path, class: "btn primary block xl mt" do %><%= icon("passkey") %>Sign in to subscribe<% end %>
+  <% end %>
+</section>
+<p class="secured"><%= icon("lock", cls: "sm") %> Cancel any time · mandate stored by QasidPay</p></div>

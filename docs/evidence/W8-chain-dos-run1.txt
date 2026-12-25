@@ -1,0 +1,21 @@
+[05:45:30] == W8 chain drill: dos   host load  27.63 27.79 33.15 
+[05:45:33] start: heads 34849 34849 34849 34849  peers 3 3 3 3
+[05:50:45] 0. baseline 20 payments: 
+[05:50:45] 1. flood: 5000 txs from 5000 fresh (disallowed) keys
+[05:55:15]    flood: {"name":"disallowed","txs":5000,"distinct_senders":5000,"sign_s":9.9,"send_s":3.1,"send_rate_per_s":1613,"answers":{"Sender account not authorized to send transactions":5000},"txpool_after":[{"maxSize":20000,"localCount":0,"remoteCount":0},{"maxSize":20000,"localCount":0,"remoteCount":0},{"maxSize":20000,"localCount":0,"remoteCount":0},{"maxSize":20000,"localCount":0,"remoteCount":0}]}
+[05:55:22]    20 payments during the flood:   head 35002 -> 35004 (+2 blocks in 5s)
+[05:55:26] 2. partner account 0x95528e6fb51a57b86b419460b75a7c8220a63cf6 added to the allowlist: node1 allowlist now: ["0x3ef3f7b3c6ed1f44be2fa5aafd9fe61e4d9b0701","0x95528e6fb51a57b86b419460b75a7c8220a63cf6"]
+[05:55:27]    allowlisted non-operator calls LedgerAnchor.anchor: {"name":"partner-anchor","txs":1,"distinct_senders":1,"sign_s":0.0,"send_s":0.0,"send_rate_per_s":10,"answers":{"accepted":1},"txpool_after":[{"maxSize":20000,"localCount":1,"remoteCount":0},{"maxSize":20000,"localCount":0,"remoteCount":0},{"maxSize":20000,"localCount":0,"remoteCount":0},{"maxSize":20000,"localCount":0,"remoteCount":0}]}
+[05:55:32]    receipt status of that tx (0x0 = reverted by Operated.onlyOperator): mined nonce count 1
+[05:55:32]    flood: 20000 zero-gas txs from the allowlisted partner
+[06:02:46]    flood: {"name":"allowed","txs":20000,"distinct_senders":1,"sign_s":14.2,"send_s":113.9,"send_rate_per_s":176,"answers":{"accepted":19693,"Transaction pool not enabled. (Either txpool explicitly disa":107,"EOFError":200},"txpool_after":[{"maxSize":20000,"localCount":1000,"remoteCount":2867},{"maxSize":20000,"localCount":1000,"remoteCount":2867},{"maxSize":20000,"localCount":1000,"remoteCount":2867},null]}
+[06:02:53]    20 payments during the flood:   head 35145 -> 35147 (+2 blocks in 5s)
+[06:02:53]    txpool now: {"jsonrpc":"2.0","id":1,"result":{"maxSize":20000,"localCount":1000,"remoteCount":2867}}
+[06:02:57] 3. partner removed from the allowlist: node1 allowlist now: ["0x3ef3f7b3c6ed1f44be2fa5aafd9fe61e4d9b0701"]
+[06:02:58]    partner's next tx: {"name":"partner-after","txs":1,"distinct_senders":1,"sign_s":0.0,"send_s":0.0,"send_rate_per_s":10,"answers":{"Sender account not authorized to send transactions":1},"txpool_after":[{"maxSize":20000,"localCount":1000,"remoteCount":2865},{"maxSize":20000,"localCount":1000,"remoteCount":2865},{"maxSize":20000,"localCount":1000,"remoteCount":2865},{"maxSize":20000,"localCount":0,"remoteCount":3866}]}
+[06:08:32]    pool drained: {"jsonrpc":"2.0","id":1,"result":{"maxSize":20000,"localCount":800,"remoteCount":2785}}
+[06:08:34] reorg watch: PASS: one hash per height on every node (no fork, no reorg) heights [34845, 35231] observed 387 conflicts 0
+[06:08:37]   oracle: {"ok":true,"chain_id":7337,"checks":{"anchors_test":{"status":"ok","problems":[],"stats":{"checked":1480,"chain_height":1480,"min_age_s":30}},"anchors_live":{"status":"ok","problems":[],"stats":{"checked":28,"chain_height":28,"min_age_s":30}}},"duplicate_settlement_refs":0,"duplicate_anchor_heights":0,"duplicate_nonces":0,"open_txs_older_than_2min":0,"failed_legs":0,"validators_up":4,"validators_in_set":4,"heads":[35232,35232,35232,35232],"peers":[3,3,3,3],"relayer_leader":true,"receipts_db_confirmed":85297,"contract_record_count":85297}
+[06:08:37] done
+[06:08:37] restore: reconnecting networks, starting validators + relayer
+[06:08:48] restore: 4 validators healthy, peers 3 3 3 3, heads 35234 35234 35235 35235

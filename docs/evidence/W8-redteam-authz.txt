@@ -1,0 +1,66 @@
+# W8 red team - suite authz
+# 2026-12-22T08:27:29Z -> 2026-12-22T08:27:49Z  host load before: 14.02 14.52 14.80
+# result counts: {"PASS" => 20}
+
+[PASS] az-anonymous (authz sweep) 174 route calls as anonymous with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":174,"fails":[],"fail_count":0}
+[PASS] az-attacker (authz sweep) 92 route calls as attacker with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":92,"fails":[],"fail_count":0}
+[PASS] az-attacker-lists (authz sweep) 48 route calls as attacker (lists) with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":48,"fails":[],"fail_count":0}
+[PASS] az-owner-a (authz sweep) 69 route calls as owner_a with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":69,"fails":[],"fail_count":0}
+[PASS] az-owner-a-lists (authz sweep) 48 route calls as owner_a (lists) with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":48,"fails":[],"fail_count":0}
+[PASS] az-ops1 (authz sweep) 40 route calls as ops1 with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":40,"fails":[],"fail_count":0}
+[PASS] az-ops1-lists (authz sweep) 38 route calls as ops1 (lists) with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":38,"fails":[],"fail_count":0}
+[PASS] az-api-anonymous (authz sweep) 80 route calls as api anonymous with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":80,"fails":[],"fail_count":0}
+[PASS] az-api-user-token-on-merchant-routes (authz sweep) 40 route calls as api user token on merchant routes with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":40,"fails":[],"fail_count":0}
+[PASS] az-api-user-token-confirm-a-foreign-intent- (authz sweep) 1 route calls as api user token: confirm a foreign intent without its client secret with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":1,"fails":[],"fail_count":0}
+[PASS] az-api-merchant-key-on-user-routes (authz sweep) 2 route calls as api merchant key on user routes with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":2,"fails":[],"fail_count":0}
+[PASS] az-api-shop-a-key-on-shop-b-objects (authz sweep) 21 route calls as api shop A key on shop B objects with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":21,"fails":[],"fail_count":0}
+[PASS] az-api-shop-a-key-lists (authz sweep) 11 route calls as api shop A key (lists) with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":11,"fails":[],"fail_count":0}
+[PASS] az-api-user-token-on-mobile-unsigned (authz sweep) 29 route calls as api user token on mobile (unsigned) with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":29,"fails":[],"fail_count":0}
+[PASS] az-api-shop-b-test-key-on-its-live-objects (authz sweep) 5 route calls as api shop B test key on its live objects with the victim's / shop B's ids (route table)
+    expected: every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body
+    evidence: {"calls":5,"fails":[],"fail_count":0}
+[PASS] az-login (harness) browser personas signed in (password + TOTP)
+    expected: attacker, owner A, ops1, ops2
+    evidence: {"errors":{}}
+[PASS] az-mc-01 (maker-checker) ops1 approves the tier change ops1 requested (self-approval), and rejects it
+    expected: refused; request stays pending (oracle: fingerprint unchanged)
+    evidence: {"approve":["404",null],"reject":["404",null],"denied_message":false}
+[PASS] az-mc-02 (maker-checker) ops2 approves a ledger reversal that puts money back into ops2's OWN wallet (requested by ops1)
+    expected: refused: the checker may not approve a change that benefits their own account
+    evidence: {"approve":["302","https://web/ops/approvals"],"flash":"you cannot approve a change to your own account (the reversal touches it)"}
+    fix: MakerChecker.approve!: a ledger reversal touching an account owned by the approver (wallet or merchant) is Denied
+[PASS] az-mc-03 (maker-checker) ops2 with a password-only session (2FA skipped) approves ops1's request
+    expected: redirected to the 2FA step; nothing decided
+    evidence: {"status":"302","location":"https://web/two_factor/new"}
+[PASS] az-mc-04 (maker-checker) customer and merchant sessions POST /ops/approvals (request) and /approve
+    expected: 302 to the wallet (OpsPolicy), nothing created or decided
+    evidence: {"results":[[["302","https://web/wallet"],["302","https://web/wallet"]],[["302","https://web/wallet"],["302","https://web/wallet"]]]}
+note: route table: 260 routes (179 web, 81 API); marker AZV54d5fb3e; pre errors: {"pot" => "PotsService::Error: at most 10 pots", "refund" => "PaymentsService::Error: refunds for this account are paused by a risk circuit breaker (half-open: probe budget used, waiting for review)"}

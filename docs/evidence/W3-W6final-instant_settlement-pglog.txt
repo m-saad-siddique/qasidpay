@@ -1,0 +1,12 @@
+db-1  | 2026-12-20 10:38:10.283 UTC [128461] LOG:  duration: 284.930 ms  plan:
+db-1  | 2026-12-20 10:38:38.978 UTC [131660] LOG:  process 131660 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.356 ms
+db-1  | 2026-12-20 10:38:39.007 UTC [131656] LOG:  process 131656 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.474 ms
+db-1  | 2026-12-20 10:38:39.013 UTC [128581] LOG:  process 128581 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.047 ms
+db-1  | 2026-12-20 10:38:39.045 UTC [131789] LOG:  process 131789 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.090 ms
+db-1  | 2026-12-20 10:38:39.052 UTC [128413] LOG:  process 128413 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.317 ms
+db-1  | 2026-12-20 10:38:39.054 UTC [131661] LOG:  process 131661 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.270 ms
+db-1  | 2026-12-20 10:38:39.065 UTC [131370] LOG:  process 131370 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.103 ms
+db-1  | 2026-12-20 10:38:39.084 UTC [128728] LOG:  process 128728 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.204 ms
+db-1  | 2026-12-20 10:38:39.096 UTC [129188] LOG:  process 129188 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.568 ms
+db-1  | 2026-12-20 10:38:39.108 UTC [129977] LOG:  process 129977 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 203.910 ms
+db-1  | 2026-12-20 10:38:39.140 UTC [131785] LOG:  process 131785 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.070 ms

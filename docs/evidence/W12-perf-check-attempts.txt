@@ -1,0 +1,122 @@
+# perf-check attempts after the W12 fixes for the W8 findings, 2026-12-22 13:35-15:03 PKT (bin/dlock bin/perf-check, 300 transfers/s x 20 s, gate p95 <= 56 ms, 0 dropped)
+# RESULT: NOT PASSED. No quiet window. The owner's renders (headless Chromium/Playwright) kept the host (10 cores) at 1-min load 5-27; every run drove it to 6-15.
+# Runs were started only when the 1-min load was < 6 (later: 1-min AND 5-min < 6, with a 3-min cool-down between runs).
+# Best runs: 295-297 rps, 0 dropped, p50 71-72 ms, p95 431-546 ms (at load 3.8-4.4). Reference (quiet host): p50 16, p95 45. W8's passing warm runs were at load 4.0-4.8 without a render.
+# Not a code regression (checked): (1) Postgres sampled during a run showed no lock waits, only 'idle in transaction / ClientRead' = Ruby waiting for CPU,
+#   with web at ~450% CPU; (2) in-process A/B of the old vs refactored BehaviourRisk.score on 300 bench pairs: 0.38-0.84 vs 0.42-0.52 ms CPU per call, identical reasons;
+#   (3) the API transfer path otherwise changed only by one tuple destructure in Idempotency.run. Re-run on a quiet host: bin/dlock bin/perf-check (BENCH_PREFIX=pwarm for warm runs).
+
+## first runs (default pool 'bench')
+13:35 load 4.59 -> 11.66: p95 3584.4 ms, p50 2369.3, 189.2 rps, 1627 dropped (cold, right after redeploy)
+13:47 load 6.74 -> 12.78 (diagnostic, with pg sampling): p95 1205.0, p50 473.8, 276.9 rps, 131 dropped
+
+## loop log
+13:45:15 busy: { 7.01 8.57 10.17 }
+13:46:15 load before: { 5.29 7.84 9.79 } warmed=0
+perf-check now: {'p95_ms': 4627.2, 'med_ms': 3134.7, 'rps': 152.3, 'dropped': 2367, 'failed_rate': 0}
+13:46:47 rc=1 load after: { 9.54 8.59 9.99 }
+13:46:47 busy: { 9.54 8.59 9.99 }
+--- restart (warm) 13:48:28
+13:48:29 busy: { 11.34 9.11 10.00 }
+13:49:29 busy: { 8.63 8.58 9.73 }
+13:50:29 busy: { 7.04 8.10 9.47 }
+13:51:29 load before: { 5.75 7.57 9.18 } warmed=1
+perf-check now: {'p95_ms': 3263.5, 'med_ms': 1973.4, 'rps': 209.9, 'dropped': 1296, 'failed_rate': 0}
+13:51:58 rc=1 load after: { 9.57 8.29 9.39 }
+13:52:18 busy: { 7.47 7.90 9.22 }
+13:53:18 busy: { 6.55 7.56 9.00 }
+13:54:19 load before: { 4.66 6.84 8.64 } warmed=1
+perf-check now: {'p95_ms': 1752.3, 'med_ms': 1060.7, 'rps': 274.1, 'dropped': 516, 'failed_rate': 0.0002}
+13:54:48 rc=1 load after: { 8.26 7.50 8.81 }
+13:55:08 busy: { 7.58 7.40 8.74 }
+13:56:08 busy: { 6.14 7.05 8.52 }
+13:57:08 load before: { 5.88 6.81 8.33 } warmed=1
+perf-check now: {'p95_ms': 9497.3, 'med_ms': 4978.7, 'rps': 84.0, 'dropped': 3871, 'failed_rate': 0}
+13:57:47 rc=1 load after: { 14.62 8.84 8.99 }
+--- restart (gate: 1-min AND 5-min < 6) 13:58:03
+13:58:04 busy: { 14.09 8.99 9.05 }
+13:59:04 busy: { 9.63 8.69 8.93 }
+14:00:04 busy: { 7.88 8.31 8.77 }
+14:01:04 busy: { 8.19 8.52 8.83 }
+14:02:04 busy: { 5.52 7.67 8.49 }
+14:03:04 busy: { 5.14 7.12 8.22 }
+14:04:04 busy: { 5.53 6.98 8.10 }
+14:05:04 busy: { 4.11 6.30 7.77 }
+14:06:04 load before: { 3.79 5.81 7.48 } warmed=1
+perf-check now: {'p95_ms': 546.4, 'med_ms': 71.7, 'rps': 295.9, 'dropped': 0, 'failed_rate': 0}
+14:06:31 rc=1 load after: { 5.15 5.93 7.47 }
+14:06:51 load before: { 4.43 5.72 7.36 } warmed=1
+perf-check now: {'p95_ms': 1193.9, 'med_ms': 305.3, 'rps': 292.0, 'dropped': 155, 'failed_rate': 0.0128}
+14:07:18 rc=1 load after: { 7.54 6.34 7.53 }
+14:07:38 busy: { 6.99 6.29 7.48 }
+14:08:38 load before: { 5.03 5.85 7.24 } warmed=1
+perf-check now: {'p95_ms': 731.2, 'med_ms': 80.9, 'rps': 295.6, 'dropped': 20, 'failed_rate': 0.0007}
+14:09:06 rc=1 load after: { 6.38 6.06 7.26 }
+14:09:26 load before: { 5.55 5.90 7.17 } warmed=1
+--- restart (BENCH_PREFIX=pwarm) 14:09:36
+14:09:37 load before: { 5.16 5.80 7.12 } warmed=1
+perf-check now: {'p95_ms': 784.4, 'med_ms': 179.5, 'rps': 292.7, 'dropped': 42, 'failed_rate': 0}
+14:10:04 rc=1 load after: { 11.26 7.33 7.65 }
+14:10:24 busy: { 9.04 7.08 7.55 }
+14:11:24 busy: { 5.31 6.36 7.24 }
+14:12:24 load before: { 3.67 5.67 6.92 } warmed=1
+perf-check now: {'p95_ms': 579.8, 'med_ms': 106.8, 'rps': 296.3, 'dropped': 7, 'failed_rate': 0.0003}
+14:12:52 rc=1 load after: { 6.65 6.17 7.06 }
+14:13:13 busy: { 7.02 6.28 7.07 }
+14:14:13 busy: { 5.93 6.05 6.93 }
+14:15:13 load before: { 5.53 5.88 6.80 } warmed=1
+perf-check now: {'p95_ms': 671.0, 'med_ms': 122.3, 'rps': 289.9, 'dropped': 38, 'failed_rate': 0.0002}
+14:15:40 rc=1 load after: { 7.08 6.21 6.89 }
+14:16:00 busy: { 6.35 6.09 6.83 }
+14:17:00 busy: { 6.07 6.03 6.75 }
+14:18:00 load before: { 4.44 5.55 6.52 } warmed=1
+perf-check now: {'p95_ms': 430.9, 'med_ms': 71.1, 'rps': 297.1, 'dropped': 0, 'failed_rate': 0}
+14:18:28 rc=1 load after: { 5.97 5.80 6.58 }
+14:18:48 busy: { 6.02 5.83 6.57 }
+14:19:48 load before: { 4.40 5.41 6.37 } warmed=1
+perf-check now: {'p95_ms': 1419.1, 'med_ms': 285.5, 'rps': 283.0, 'dropped': 336, 'failed_rate': 0}
+14:20:16 rc=1 load after: { 7.67 6.08 6.57 }
+--- restart (pwarm, 3-min cool-down) 14:20:24
+14:20:30 busy: { 9.29 6.52 6.72 }
+14:21:30 busy: { 5.74 6.02 6.52 }
+14:22:30 busy: { 6.89 6.28 6.58 }
+14:23:30 load before: { 5.08 5.84 6.39 } warmed=1
+perf-check now: {'p95_ms': 899.6, 'med_ms': 337.3, 'rps': 295.5, 'dropped': 87, 'failed_rate': 0.0002}
+14:23:57 rc=1 load after: { 7.35 6.30 6.54 }
+14:26:57 busy: { 5.17 6.01 6.38 }
+14:27:57 busy: { 6.19 6.18 6.41 }
+14:28:57 busy: { 8.28 6.83 6.64 }
+14:29:57 busy: { 16.15 9.50 7.66 }
+14:30:57 busy: { 9.34 8.85 7.55 }
+14:31:57 busy: { 13.32 10.16 8.13 }
+14:32:57 busy: { 12.43 10.32 8.32 }
+14:33:57 busy: { 18.80 12.95 9.46 }
+14:34:57 busy: { 13.22 12.50 9.54 }
+14:35:57 busy: { 16.14 13.99 10.32 }
+14:36:57 busy: { 8.00 12.11 9.87 }
+14:37:58 busy: { 12.66 12.90 10.33 }
+14:38:58 busy: { 8.36 11.62 10.02 }
+14:39:58 busy: { 9.04 11.38 10.05 }
+14:40:58 busy: { 7.70 10.51 9.81 }
+14:41:58 busy: { 13.89 11.50 10.21 }
+14:42:58 busy: { 11.41 11.69 10.40 }
+14:43:58 busy: { 10.94 11.56 10.44 }
+14:44:58 busy: { 19.17 13.48 11.21 }
+14:45:59 busy: { 11.94 12.60 11.04 }
+14:46:59 busy: { 12.28 13.16 11.39 }
+14:47:59 busy: { 15.63 13.65 11.67 }
+14:48:59 busy: { 16.86 14.34 12.07 }
+14:50:00 busy: { 23.33 16.14 12.86 }
+14:51:00 busy: { 26.08 18.86 14.14 }
+14:52:00 busy: { 44.32 24.67 16.58 }
+14:53:00 busy: { 27.09 23.42 16.67 }
+14:54:00 busy: { 18.96 21.69 16.47 }
+14:55:00 busy: { 48.33 29.51 19.73 }
+14:56:00 busy: { 25.10 26.38 19.23 }
+14:57:00 busy: { 17.23 23.80 18.75 }
+14:58:00 busy: { 14.51 21.61 18.26 }
+14:59:00 busy: { 19.33 21.64 18.49 }
+15:00:00 busy: { 15.81 20.20 18.16 }
+15:01:01 busy: { 33.98 24.13 19.74 }
+15:02:01 busy: { 32.79 25.85 20.70 }
+DONE timeout passes=0

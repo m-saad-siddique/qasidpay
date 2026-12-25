@@ -1,0 +1,25 @@
+{
+  "name": "crash",
+  "started_at": "2026-12-21T00:45:50Z",
+  "finished_at": "2026-12-21T00:49:31Z",
+  "samples": 249,
+  "heights": [
+    32159,
+    32229
+  ],
+  "heights_observed": 71,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {
+    "4": 86,
+    "3": 66,
+    "2": 54
+  },
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

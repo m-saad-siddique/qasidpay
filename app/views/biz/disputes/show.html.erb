@@ -1,0 +1,21 @@
+<%= page_header("Dispute #{@dispute.public_id}", "#{@dispute.reason.humanize} · #{rs(@dispute.amount_minor)} held · respond by #{@dispute.evidence_due_by.to_date}", back: ["Disputes", biz_disputes_path]) %>
+<div class="grid g-main">
+  <section class="card pad-l" aria-labelledby="ev-h"><h2 id="ev-h">Evidence</h2>
+    <% if @dispute.status == "needs_response" %>
+      <%= form_with url: evidence_biz_dispute_path(@dispute.public_id), class: "stack-form" do |f| %>
+        <% Dispute::EVIDENCE_FIELDS.each do |k| %><label><%= k.humanize %> <%= f.text_area k, value: @dispute.evidence[k], rows: 2, maxlength: 2000 %></label><% end %>
+        <label class="check"><%= f.check_box :submit_now, {}, "1", "0" %> Submit to the network now (you can't edit after)</label>
+        <%= f.submit "Save evidence", class: "btn primary lg" %>
+      <% end %>
+      <hr>
+      <%= button_to "Accept dispute (refund the customer)", accept_biz_dispute_path(@dispute.public_id), class: "btn danger", data: { turbo_confirm: "Accept and lose #{rs(@dispute.amount_minor)}?" } %>
+      <p class="hint">Sandbox: evidence text "winning_evidence" wins, "losing_evidence" loses.</p>
+    <% else %>
+      <table class="kv"><% @dispute.evidence.each do |k, v| %><tr><td><%= k.humanize %></td><td><%= v %></td></tr><% end %></table>
+    <% end %></section>
+  <section class="card" aria-labelledby="st-h"><div class="card-head"><h2 id="st-h">Status</h2><%= status_badge(@dispute.status) %></div>
+    <table class="kv"><tr><td>Payment</td><td class="mono small"><%= @dispute.payment_intent.public_id %></td></tr>
+      <tr><td>Opened by</td><td><%= @dispute.opened_by %></td></tr>
+      <tr><td>Fee if lost</td><td class="num"><%= rs(Dispute::FEE) %></td></tr>
+      <% if @dispute.closed_at %><tr><td>Closed</td><td><%= @dispute.closed_at.to_date %></td></tr><% end %></table></section>
+</div>

@@ -1,0 +1,29 @@
+[11:24:22] == W8 chaos under load: 12 it/s mixed money traffic, pool w8lchaos1624, host load 16.95 20.25 22.56
+[11:24:58] fixtures: 1000 customers, 24 instant-merchant keys
+[11:25:59] MARK baseline-end
+[11:25:59] MARK web restart (graceful)
+[11:26:33]   web healthy after 28s
+[11:27:33] MARK web SIGKILL
+[11:27:37]   web not auto-restarted -> docker compose start
+[11:27:53]   web healthy after 10s
+[11:28:54] MARK jobs SIGKILL (20 s down)
+[11:29:30]   jobs up after 0s
+[11:30:31] MARK chain-relayer SIGKILL (30 s down)
+[11:31:17]   relayer healthy after 5s
+[11:32:17] MARK pgbouncer SIGKILL
+[11:32:24]   pgbouncer healthy after 3s
+[11:33:25] MARK validator 4 SIGKILL (45 s down)
+[11:35:13]   validator 4 healthy after 53s
+[11:35:14] MARK all restored
+[11:41:11] k6 done (load 19.78 20.71 22.64 -> 11.54 14.18 17.07)
+analysis: {"requests": 16493, "duration_s": 961.0, "rps": 17.2, "status": {"0": 1693, "200": 6152, "201": 8363, "402": 82, "409": 92, "429": 4, "500": 107}, "latency_ms_all": {"n": 16493, "p50": 140, "p95": 6143, "p99": 10002, "max": 10110}, "error_rate_5xx_or_network": 0.10914, "rate_429": 0.00024, "retried_attempts": 1736, "drift": {"p95_first_windows_median": 3236, "p95_last_windows_median": 465, "ratio": 0.14}, "host_load1": {"min": 8.36, "max": 22.03, "avg": 15.2}, "db_deadlocks_during_run": 0, "jobs_ready_max": 9}
+chaos: [{"action": "baseline-end", "at_s": 56.9, "client_errors_5xx_or_network": 0, "errors_by_status": {}, "first_error_after_ms": null, "recovered_after_ms": 0, "money_2xx_in_segment": 0, "p95_in_segment_ms": null, "requests_in_segment": 0}, {"action": "web restart (graceful)", "at_s": 57.1, "client_errors_5xx_or_network": 1051, "errors_by_status": {"0": 1051}, "first_error_after_ms": 2378, "recovered_after_ms": 59290, "money_2xx_in_segment": 730, "p95_in_segment_ms": 10003, "requests_in_segment": 2341}, {"action": "web SIGKILL", "at_s": 151.3, "client_errors_5xx_or_network": 605, "errors_by_status": {"0": 605}, "first_error_after_ms": 706, "recovered_after_ms": 43475, "money_2xx_in_segment": 664, "p95_in_segment_ms": 6495, "requests_in_segment": 1830}, {"action": "jobs SIGKILL (20 s down)", "at_s": 231.9, "client_errors_5xx_or_network": 10, "errors_by_status": {"0": 10}, "first_error_after_ms": 75712, "recovered_after_ms": 84797, "money_2xx_in_segment": 782, "p95_in_segment_ms": 3434, "requests_in_segment": 1514}, {"action": "chain-relayer SIGKILL (30 s down)", "at_s": 328.9, "client_errors_5xx_or_network": 6, "errors_by_status": {"0": 6}, "first_error_after_ms": 101615, "recovered_after_ms": 103931, "money_2xx_in_segment": 909, "p95_in_segment_ms": 5025, "requests_in_segment": 1687}, {"action": "pgbouncer SIGKILL", "at_s": 435.8, "client_errors_5xx_or_network": 107, "errors_by_status": {"500": 107}, "first_error_after_ms": 259, "recovered_after_ms": 4689, "money_2xx_in_segment": 501, "p95_in_segment_ms": 1795, "requests_in_segment": 1052}, {"action": "validator 4 SIGKILL (45 s down)", "at_s": 502.8, "client_errors_5xx_or_network": 16, "errors_by_status": {"0": 16}, "first_error_after_ms": 2266, "recovered_after_ms": 71532, "money_2xx_in_segment": 933, "p95_in_segment_ms": 4942, "requests_in_segment": 1791}, {"action": "all restored", "at_s": 612.1, "client_errors_5xx_or_network": 1, "errors_by_status": {"0": 1}, "first_error_after_ms": 118245, "recovered_after_ms": 118410, "money_2xx_in_segment": 2863, "p95_in_segment_ms": 1649, "requests_in_segment": 5411}]
+oracle OK {'no_lost': True, 'amounts_match': True, 'no_double_post': True, 'no_ghosts': True, 'sums_match': True, 'settlement_exact': True, 'chain_exact': True, 'backlog_drained': True} acked {'transfer': 4602, 'payment': 3233, 'refund': 434} lost 0 orphans {'transfers': 0, 'refunds': 0, 'payments_paid': 0} unacked commits {'transfers': 6, 'payments': 0, 'refunds': 4} drain {'due': 0, 'open_legs': 0, 'waited_s': 0}
+invariants BROKEN test False live True {'duplicate_references': 0, 'negative_wallets': 0, 'unbalanced_entries': 0}
+[11:42:38] done (load 9.50 12.76 16.23)
+[11:42:38] restore: making sure web jobs chain-relayer pgbouncer chain-node-4 are running
+[11:42:38]   web: healthy
+[11:42:39]   jobs: running
+[11:42:39]   chain-relayer: healthy
+[11:42:39]   pgbouncer: healthy
+[11:42:39]   chain-node-4: healthy

@@ -1,0 +1,6 @@
+db-1  | 2026-12-19 10:16:11.340 UTC [3558] LOG:  process 3558 detected deadlock while waiting for ShareLock on transaction 1698139 after 200.085 ms
+db-1  | 2026-12-19 10:16:11.340 UTC [3558] ERROR:  deadlock detected
+db-1  | 2026-12-19 10:16:11.342 UTC [2714] LOG:  process 2714 still waiting for ShareLock on transaction 1698133 after 200.168 ms
+db-1  | 2026-12-19 10:16:36.421 UTC [2714] LOG:  process 2714 detected deadlock while waiting for ShareLock on transaction 1736829 after 200.045 ms
+db-1  | 2026-12-19 10:16:36.421 UTC [2714] ERROR:  deadlock detected
+db-1  | 2026-12-19 10:16:36.422 UTC [3566] LOG:  process 3566 still waiting for ShareLock on transaction 1736828 after 200.047 ms

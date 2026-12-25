@@ -1,0 +1,18 @@
+<%# Big amount entry: numerals first, quick chips, inline validation, phone keypad.
+    locals: value, chips (rupees), autofocus, placeholder, name, required %>
+<% value = local_assigns[:value]; chips = local_assigns.fetch(:chips, []) %>
+<div class="amount-field" data-controller="keypad">
+  <label for="amount" class="sr-only">Amount in rupees</label>
+  <div class="amount-line"><span class="cur" aria-hidden="true">Rs</span>
+    <input id="amount" name="<%= local_assigns.fetch(:name, "amount") %>" type="text" class="amount-input" inputmode="decimal" autocomplete="off" <%= "required" if local_assigns.fetch(:required, true) %>
+           placeholder="<%= local_assigns.fetch(:placeholder, '0') %>" value="<%= value %>" <%= "autofocus" if local_assigns[:autofocus] %>
+           data-amount-target="input" data-keypad-target="input" data-action="input->amount#update" aria-describedby="amount-msg"></div>
+  <div class="amount-msg" id="amount-msg" data-amount-target="message" aria-live="polite"></div>
+  <% if chips.any? %>
+    <div class="chips" role="group" aria-label="Quick amounts"><% chips.each do |a| %><button type="button" class="chip" data-action="amount#pick" data-amount-amount-param="<%= a %>">Rs <%= number_with_delimiter(a) %></button><% end %></div>
+  <% end %>
+  <div class="keypad" role="group" aria-label="Keypad">
+    <% %w[1 2 3 4 5 6 7 8 9 . 0].each do |k| %><button type="button" data-action="keypad#press" data-key="<%= k %>" aria-label="<%= k == '.' ? 'decimal point' : k %>"><%= k %></button><% end %>
+    <button type="button" data-action="keypad#press" data-key="back" aria-label="Delete"><%= icon("backspace", cls: "lg") %></button>
+  </div>
+</div>

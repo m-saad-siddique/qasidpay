@@ -1,0 +1,108 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/w3_p2p_const.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 600 max VUs, 50s max duration (incl. graceful stop):
+              * c: 300.00 iterations/s for 20s (maxVUs: 200-600, gracefulStop: 30s)
+
+
+running (00.8s), 115/200 VUs, 117 complete and 0 interrupted iterations
+c      [   4% ] 115/200 VUs  00.8s/20s  300.00 iters/s
+
+running (01.8s), 203/203 VUs, 144 complete and 0 interrupted iterations
+c      [   9% ] 203/203 VUs  01.8s/20s  300.00 iters/s
+
+running (02.8s), 219/219 VUs, 149 complete and 0 interrupted iterations
+c      [  14% ] 219/219 VUs  02.8s/20s  300.00 iters/s
+
+running (03.8s), 222/236 VUs, 367 complete and 0 interrupted iterations
+c      [  19% ] 222/236 VUs  03.8s/20s  300.00 iters/s
+
+running (04.8s), 129/236 VUs, 760 complete and 0 interrupted iterations
+c      [  24% ] 129/236 VUs  04.8s/20s  300.00 iters/s
+
+running (05.8s), 032/236 VUs, 1157 complete and 0 interrupted iterations
+c      [  29% ] 032/236 VUs  05.8s/20s  300.00 iters/s
+
+running (06.8s), 004/236 VUs, 1485 complete and 0 interrupted iterations
+c      [  34% ] 004/236 VUs  06.8s/20s  300.00 iters/s
+
+running (07.8s), 006/236 VUs, 1783 complete and 0 interrupted iterations
+c      [  39% ] 006/236 VUs  07.8s/20s  300.00 iters/s
+
+running (08.8s), 016/236 VUs, 2073 complete and 0 interrupted iterations
+c      [  44% ] 016/236 VUs  08.8s/20s  300.00 iters/s
+
+running (09.8s), 056/236 VUs, 2333 complete and 0 interrupted iterations
+c      [  49% ] 056/236 VUs  09.8s/20s  300.00 iters/s
+
+running (10.8s), 006/236 VUs, 2683 complete and 0 interrupted iterations
+c      [  54% ] 006/236 VUs  10.8s/20s  300.00 iters/s
+
+running (11.8s), 005/236 VUs, 2984 complete and 0 interrupted iterations
+c      [  59% ] 005/236 VUs  11.8s/20s  300.00 iters/s
+
+running (12.8s), 005/236 VUs, 3285 complete and 0 interrupted iterations
+c      [  64% ] 005/236 VUs  12.8s/20s  300.00 iters/s
+
+running (13.8s), 004/236 VUs, 3585 complete and 0 interrupted iterations
+c      [  69% ] 004/236 VUs  13.8s/20s  300.00 iters/s
+
+running (14.8s), 005/236 VUs, 3884 complete and 0 interrupted iterations
+c      [  74% ] 005/236 VUs  14.8s/20s  300.00 iters/s
+
+running (15.8s), 004/236 VUs, 4185 complete and 0 interrupted iterations
+c      [  79% ] 004/236 VUs  15.8s/20s  300.00 iters/s
+
+running (16.8s), 006/236 VUs, 4483 complete and 0 interrupted iterations
+c      [  84% ] 006/236 VUs  16.8s/20s  300.00 iters/s
+
+running (17.8s), 005/236 VUs, 4784 complete and 0 interrupted iterations
+c      [  89% ] 005/236 VUs  17.8s/20s  300.00 iters/s
+
+running (18.8s), 008/236 VUs, 5081 complete and 0 interrupted iterations
+c      [  94% ] 008/236 VUs  18.8s/20s  300.00 iters/s
+
+running (19.8s), 004/236 VUs, 5385 complete and 0 interrupted iterations
+c      [  99% ] 004/236 VUs  19.8s/20s  300.00 iters/s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5457   272.541062/s
+    checks_succeeded...: 99.19% 5413 out of 5457
+    checks_failed......: 0.80%  44 out of 5457
+
+    ✗ 201 created
+      ↳  99% — ✓ 5413 / ✗ 44
+
+    HTTP
+    http_req_duration..............: avg=195.63ms med=23.52ms p(95)=843.71ms p(99)=2.61s max=2.94s
+      { expected_response:true }...: avg=197.13ms med=23.72ms p(95)=852.34ms p(99)=2.62s max=2.94s
+    http_req_failed................: 0.80%  44 out of 5457
+    http_reqs......................: 5457   272.541062/s
+
+    EXECUTION
+    dropped_iterations.............: 543    27.119259/s
+    iteration_duration.............: avg=196.03ms med=23.73ms p(95)=843.99ms p(99)=2.62s max=2.94s
+    iterations.....................: 5457   272.541062/s
+    vus............................: 4      min=4          max=222
+    vus_max........................: 236    min=200        max=236
+
+    NETWORK
+    data_received..................: 7.5 MB 373 kB/s
+    data_sent......................: 2.3 MB 117 kB/s
+
+
+
+
+running (20.0s), 000/236 VUs, 5457 complete and 0 interrupted iterations
+c    ✓ [ 100% ] 000/236 VUs  20s  300.00 iters/s

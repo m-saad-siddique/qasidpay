@@ -1,0 +1,186 @@
+# W6: Kamal 2 deploy of QasidPay to real servers (no servers exist for this sandbox: the
+# file is validated with `kamal config`, see docs/upgrade/FINAL-report.md "Kamal").
+#
+#   app roles  web (Puma behind kamal-proxy -> Caddy), jobs (Solid Queue), relayer (QasidChain,
+#              ONE instance: leader lock + only holder of the signer key)
+#   accessories db (Postgres 17), pgbouncer, redis, vault (OpenBao), jaeger, chain nodes 1-4
+#
+# Secrets: NOTHING secret in this file or in .kamal/secrets except the registry password.
+# Every process gets its secrets at boot from the vault with its own AppRole (role_id +
+# secret_id file mounted read-only from /etc/qasidpay on the host, written by
+# `bin/vault-init` on the vault host and copied with `kamal app exec`-free provisioning).
+# Same model as compose.yaml: rotate with `bin/vault-init rotate-approle <role>`.
+service: qasidpay
+image: qasidpay/app
+
+servers:
+  web:
+    hosts: [10.10.0.11, 10.10.0.12]
+    options:
+      read-only: true
+      tmpfs: /tmp
+      cap-drop: ALL
+      security-opt: no-new-privileges:true
+  jobs:
+    hosts: [10.10.0.21]
+    cmd: env DB_POOLER=pgbouncer ./bin/jobs
+    env:
+      clear:
+        OTEL_SERVICE_NAME: qasidpay-jobs
+        OTEL_TRACES_SAMPLER: parentbased_always_off
+    options:
+      read-only: true
+      tmpfs: /tmp
+      cap-drop: ALL
+  relayer:
+    hosts: [10.10.0.21]
+    cmd: ./bin/rails runner Chain::Relayer.run
+    env:
+      clear:
+        OTEL_SERVICE_NAME: qasidpay-relayer
+        OTEL_TRACES_SAMPLER: parentbased_always_off
+        CHAIN_SIGNER_KEY_FILE: /run/chain-signer/key
+        CHAIN_NODES_FILE: /chain/config/nodes.json
+        RAILS_MAX_THREADS: 4
+    options:
+      read-only: true
+      tmpfs: /tmp
+      memory: 512m
+      volume: [/etc/qasidpay/chain-signer:/run/chain-signer:ro, /etc/qasidpay/chain-config:/chain/config:ro]
+
+# kamal-proxy: zero-downtime deploys + health checks on /up; TLS terminates at Caddy in
+# front of it (TLS 1.3, PQ hybrid key exchange, HSTS preload - deploy/Caddyfile).
+proxy:
+  app_port: 3000
+  host: pay.qasidpay.example
+  ssl: false
+  healthcheck:
+    path: /up
+    interval: 3
+    timeout: 3
+  response_timeout: 30
+  forward_headers: true
+
+registry:
+  server: ghcr.io
+  username: qasidpay-deploy
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: arm64
+  dockerfile: Dockerfile
+  cache:
+    type: registry
+    image: qasidpay/app-build-cache
+
+env:
+  clear:
+    RAILS_ENV: production
+    DB_HOST: 10.10.0.31
+    DB_POOLER: pgbouncer
+    REDIS_URL: redis://10.10.0.31:6379/0
+    APP_HOSTS: pay.qasidpay.example
+    APP_ORIGIN: https://pay.qasidpay.example
+    BANK_URL: https://bank-sandbox.qasidpay.example
+    VAULT_ADDR: https://10.10.0.41:8200
+    VAULT_APPROLE_FILE: /run/secrets/vault_approle
+    QASIDPAY_ROLE: app
+    RAILS_LOG_LEVEL: warn
+    WEB_CONCURRENCY: 8
+    RAILS_MAX_THREADS: 5
+    RUBY_JIT: yjit
+    OTEL_SERVICE_NAME: qasidpay-web
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://10.10.0.31:4318
+    OTEL_TRACES_SAMPLER: parentbased_traceidratio
+    OTEL_TRACES_SAMPLER_ARG: "0.05"
+    PII_RETENTION_DAYS: 1825
+
+volumes:
+  - /etc/qasidpay/approle-app.json:/run/secrets/vault_approle:ro
+
+asset_path: /rails/public/assets
+
+# One-off schema change before the new version boots, with the migrator AppRole (DDL rights
+# only there; the runtime role is DML-only).
+hooks_path: .kamal/hooks
+
+accessories:
+  db:
+    image: postgres:17-alpine
+    host: 10.10.0.31
+    port: 10.10.0.31:5432:5432
+    env:
+      clear:
+        POSTGRES_USER: qasidpay
+      secret:
+        - POSTGRES_PASSWORD
+    cmd: >-
+      postgres -c shared_buffers=768MB -c effective_cache_size=2GB -c work_mem=8MB -c maintenance_work_mem=256MB
+      -c wal_compression=lz4 -c max_wal_size=2GB -c checkpoint_completion_target=0.9 -c random_page_cost=1.1
+      -c synchronous_commit=on -c jit=off -c shared_preload_libraries=pg_stat_statements,auto_explain
+    directories:
+      - pgdata:/var/lib/postgresql/data
+    options:
+      memory: 3g
+  pgbouncer:
+    image: qasidpay/pgbouncer
+    host: 10.10.0.31
+    port: 10.10.0.31:6432:6432
+    files:
+      - deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
+    volumes:
+      - /etc/qasidpay/approle-pgbouncer.json:/run/secrets/vault_approle:ro
+  redis:
+    image: redis:7-alpine
+    host: 10.10.0.31
+    port: 10.10.0.31:6379:6379
+    cmd: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru
+  vault:
+    image: openbao/openbao:2.7.4
+    host: 10.10.0.41
+    port: 10.10.0.41:8200:8200
+    cmd: server
+    files:
+      - deploy/openbao/qasidpay.hcl:/openbao/config/qasidpay.hcl
+    directories:
+      - vault-data:/openbao/data
+    options:
+      cap-add: IPC_LOCK
+      memory: 256m
+  jaeger:
+    image: jaegertracing/jaeger:2.13.0
+    host: 10.10.0.31
+    port: 10.10.0.31:4318:4318
+    cmd: --config /etc/jaeger/config.yaml
+    files:
+      - deploy/jaeger/config.yaml:/etc/jaeger/config.yaml
+    options:
+      memory: 384m
+  chain-node-1: &besu
+    image: hyperledger/besu:26.12.0
+    host: 10.10.0.51
+    cmd: --config-file=/chain/config/node.toml
+    directories:
+      - chain-data:/data
+    volumes:
+      - /etc/qasidpay/chain-config/node-1:/chain/config:ro
+    options:
+      memory: 896m
+  chain-node-2:
+    <<: *besu
+    host: 10.10.0.52
+    volumes: [/etc/qasidpay/chain-config/node-2:/chain/config:ro]
+  chain-node-3:
+    <<: *besu
+    host: 10.10.0.53
+    volumes: [/etc/qasidpay/chain-config/node-3:/chain/config:ro]
+  chain-node-4:
+    <<: *besu
+    host: 10.10.0.54
+    volumes: [/etc/qasidpay/chain-config/node-4:/chain/config:ro]
+
+retain_containers: 3
+readiness_delay: 10
+deploy_timeout: 60
+drain_timeout: 30

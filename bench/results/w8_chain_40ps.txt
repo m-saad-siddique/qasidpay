@@ -1,0 +1,42 @@
+
+
+  █ THRESHOLDS 
+
+    payments_failed
+    ✗ 'count<1' count=24
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1400   15.535372/s
+    checks_succeeded...: 98.28% 1376 out of 1400
+    checks_failed......: 1.71%  24 out of 1400
+
+    ✗ paid
+      ↳  98% — ✓ 1376 / ✗ 24
+
+    CUSTOM
+    payments_failed................: 24     0.266321/s
+    payments_paid..................: 1376   15.269052/s
+
+    HTTP
+    http_req_duration..............: avg=13.37s med=12.87s p(95)=23s    p(99)=24.63s max=27.87s
+      { expected_response:true }...: avg=13.37s med=12.85s p(95)=23s    p(99)=24.63s max=27.87s
+    http_req_failed................: 0.84%  24 out of 2851
+    http_reqs......................: 2851   31.636676/s
+
+    EXECUTION
+    dropped_iterations.............: 950    10.54186/s
+    iteration_duration.............: avg=26.44s med=27.77s p(95)=41.14s p(99)=45.06s max=46.16s
+    iterations.....................: 1400   15.535372/s
+    vus............................: 63     min=23         max=714
+    vus_max........................: 718    min=200        max=718
+
+    NETWORK
+    data_received..................: 4.9 MB 54 kB/s
+    data_sent......................: 1.2 MB 13 kB/s
+
+
+
+time="2026-12-21T06:49:43Z" level=error msg="thresholds on metrics 'payments_failed' have been crossed"
+

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Serialize Docker-heavy commands between parallel agents (builds, ci runs, up/restart).
+#   bin/dlock docker compose --profile tools run --rm ci
+# Waits up to 40 min for the lock. One holder at a time.
+exec /usr/bin/lockf -t 2400 /private/tmp/claude-501/qasidpay-docker.lock "$@"

@@ -1,0 +1,16 @@
+<%= page_header("Add money", "Pull money from your bank account into your wallet.", back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <section class="card pad-l">
+    <%= form_with url: topups_path, data: { controller: "amount", amount_verb_value: "Add" } do |f| %>
+      <%= render "shared/amount_field", value: params[:amount], chips: [1000, 5000, 10000, 25000] %>
+      <div class="field mt"><%= f.label :iban, "From bank account (IBAN)" %><%= f.text_field :iban, value: "PK36SCBL0000001123456702", required: true, class: "mono" %></div>
+      <%= f.submit "Add money", class: "btn primary block xl", data: { amount_target: "button", turbo_submits_with: "Contacting bank…" } %>
+    <% end %>
+  </section>
+  <aside class="card soft"><h2>Why it isn't instant here</h2>
+    <ul class="timeline">
+      <li class="info"><div class="t">You ask</div><div class="s">We send a pull request to your bank.</div></li>
+      <li class="warn"><div class="t">Bank confirms</div><div class="s">A signed callback — sometimes twice, sometimes lost.</div></li>
+      <li class="ok"><div class="t">Credited exactly once</div><div class="s">Webhook dedupe, a status poller and nightly reconciliation.</div></li>
+    </ul></aside>
+</div>

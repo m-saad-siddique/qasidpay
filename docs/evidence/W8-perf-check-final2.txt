@@ -1,0 +1,79 @@
+# perf-check after the W8 final round + W12 fixes + web money-out scoring, 2026-12-22 (PKT), same build as deployed 15:24
+# Gate: bin/perf-check, 300 transfers/s x 20 s (bench/w3_p2p_const.js), p95 <= max(1.25 x 45, 60) ms, 0 dropped. Reference and gate unchanged.
+# Every run started only when the 1-min load was < 6; BENCH_PREFIX=pwarm (warm, aged pool).
+#
+# VERDICT: host contention, not code. The SAME build passes in quiet minutes (p95 43.6 / 56.3 ms, 300 rps, 0 dropped)
+# and fails minutes later when other host processes (renders: node, Python, Chrome, Cursor) take 1-4.6 cores.
+# Nothing on the API transfer path got slower or serialised. No code was changed; reference and gate untouched.
+
+## 1. In-process profile of POST /api/v1/transfers (script/perf/profile_transfer.rb, Vernier, 600 requests, whole Rack stack)
+W3 after (docs/evidence/W3-profile-transfer-after.json): 16.44 ms/request, 15 SQL, SQL 9.74 ms
+today 15:36 (load 5.1):                                 16.24 ms/request, 18 SQL, SQL 9.91 ms, GC 0.33 ms (2.0 %)
+  the +3 SQL are all older than yesterday's PASS: SELECT transfers (BehaviourRisk.score, W8 bots; ONE query for a known payee),
+  SELECT idempotency_keys ... FOR UPDATE (W8 load: key row held for the run), INSERT ledger_audit_records (W8 layers).
+  Query budget for the API transfer (test/integration/query_budget_test.rb): 22, measured 18.
+A/B in-process, same minute:   BOT_DEFENCES=on  LOAD_SHED=on  -> 18.11 ms, 18 SQL (SELECT transfers x3)
+                               BOT_DEFENCES=off LOAD_SHED=off -> 25.71 ms, 17 SQL (SELECT transfers x2)  <- slower only because host load jumped 4.3 -> 11.7 during it
+  => the new defences cost exactly one indexed SELECT; LoadShedder costs nothing measurable.
+One source IP for every request (as k6 sends) vs a distinct IP per request: 13.67 vs 14.10 ms -> no per-IP cost (Rack::Attack / BotGuard).
+
+## 2. What was ruled out
+- New advisory lock serialising transfers: the API/web P2P path takes none. BehaviourRisk.serialize! (key = (0x510012, payer user id),
+  per payer, never shared) is only used by the shop-QR and cross-currency paths; the P2P score runs under the two wallet row locks
+  that already existed. Ledger's per-account advisory lock is only for hot (track_balance: false) accounts; the audit
+  seal lock is only taken by LedgerAudit.seal! (job), not on the posting path.
+- Extra queries under the wallet lock: one (the score), unchanged since yesterday's PASS.
+- LoadShedder false sheds: 0 "[load-shed]" log lines in web during today's runs; k6 hits web:3000 directly (no X-Request-Start).
+- The 3 % failures of the 15:34 run: 181 x 422 risk_velocity (AML 10/min rule; pwarm pool reused back to back), RiskAlert rule
+  "velocity" = 181. Not 503 sheds, not behaviour blocks/step-ups (0 behaviour alerts on pwarm users).
+- pwarm users stepped up or blocked by the new scoring: no (as above).
+- k6: constant-arrival-rate, preAllocatedVUs 200 / maxVUs 600, unchanged; VUs in use 6-112.
+- Postgres lock waits: none (earlier agent's sampling, docs/evidence/W12-perf-check-attempts.txt).
+
+## 3. Same build, quiet minute vs busy minute (diagnostic twin of bin/perf-check: same fixtures, scenario and gate,
+##    plus cgroup CPU counters around k6 only and a VM CPU probe: 10 forked processes of fixed Ruby work)
+15:48 rate 300  load 5.74 8.49 9.11 -> 9.24 9.15 9.33   p95 1148.2 ms, p50 39.4, 292 rps, 156 dropped  FAIL   web 12.8 ms CPU/req, db 5.6
+15:49 rate 150  load 5.20 7.86 8.83 -> 5.28 7.65 8.72   p95   20.3 ms, p50 14.7, 150 rps,   0 dropped  PASS   web  9.5 ms CPU/req, db 4.4
+15:50 rate 300  load 4.94 7.54 8.67 -> 7.98 8.11 8.85   p95   43.6 ms, p50 20.4, 300 rps,   0 dropped  PASS   web 11.0 ms CPU/req, db 4.4 (web 3.3 cores)
+
+## 4. Official runs: BENCH_PREFIX=pwarm bin/dlock bin/perf-check (+ host CPU used OUTSIDE the Docker VM, sampled every 2 s)
+run 1 15:51:26 load before 5.89 7.57 8.62  p95  56.3 ms, p50 19.7, 299.8 rps,    0 dropped, failed 0.0007  OK (gate 60)   load after 5.11 7.15 8.41
+                                           query budgets: 8 runs, 98 assertions, 0 failures
+run 2 15:52:11 load before 5.11 7.15 8.41  p95  63.7 ms, p50 20.8, 299.8 rps,    0 dropped, failed 0.0197  FAIL (63.7>60)   load after 7.22 7.46 8.48
+run 3 15:53:41 load before 5.54 6.96 8.22  p95 1612.3 ms, p50 955, 284.2 rps,  396 dropped               FAIL   load after 13.20 8.52 8.73 (a render started mid-run)
+run 4 16:03:36 load before 5.44 8.37 8.78  p95 5374.3 ms, p50 2042, 174 rps, 1738 dropped               FAIL   load after 14.69 10.23 9.44
+               host CPU outside the VM during the run: avg 259 %, max 457 %
+run 5 16:07:17 load before 5.71 8.10 8.70  p95 1246.7 ms, p50 456, 268.7 rps,  248 dropped              FAIL   load after 8.01 8.39 8.78
+               outside the VM: avg 104 %, max 160 %
+run 6 16:08:40 load before 5.64 7.69 8.50  p95 1795.4 ms, p50 767, 270.4 rps,  494 dropped              FAIL   load after 9.85 8.48 8.75
+               outside the VM: avg 146 %, max 206 %
+run 7 16:21:17 load before 5.94 7.87 8.63  p95 2818.6 ms, p50 1974, 220.6 rps, 1101 dropped             FAIL   load after 14.01 9.53 9.19
+               outside the VM: avg 331 %, max 466 %
+
+## 5. Why a 1-min load < 6 is not a quiet host, and where the time goes in a failing run (run 6)
+Inside the VM (docker stats every ~2 s) during the 20 s bench: all containers ~800 % of 1000 %; web avg 417 % (max 468), db avg 211 % (max 244),
+k6 27 %, pgbouncer 26 %, jobs 20 %, chain/relayer/redis/vault < 6 % each. The host gave the VM process 660-840 % at the same time, so
+the VM got its cores, but each core did less work: web 15.4 ms and db 7.8 ms CPU per request at 270 rps, against 11.0 / 4.4 ms in the
+passing 300 rps run (+40 % / +77 %) for identical requests. The M1 Max has 8 performance + 2 efficiency cores for the VM's 10 vCPUs;
+with 1-4.6 cores of renders/browsers running beside it, vCPU threads land on the slow cores and share caches/memory bandwidth.
+Apple's Virtualization.framework reports no steal (/proc/stat steal = 0), so this inflation of guest CPU per request is the visible form
+of it. The bench itself needs ~5.3 cores of the VM at 300/s (web 11 + db 4.4 + pgbouncer 1.5 + jobs 0.4 ms per request, + k6), so the
+margin is only ~2-3 effective cores; when that margin goes, latency collapses into queueing (dropped iterations, p50 in seconds) rather
+than degrading gently. The 1-min load average is a lagging signal: runs 3, 4 and 7 started below 6 and ended at 13-15.
+
+## 6. Checks on this build (no code changed)
+full ci (ci image rebuilt): 468 runs, 6485 assertions, 0 failures, 0 errors, 0 skips; Brakeman: No warnings found
+LedgerVerifier (running stack): test ok=true 17/17, live ok=true 17/17
+bin/redteam bots (16:2x-16:38): 28 PASS, oracle OK, invariants OK (duplicate_references 0, negative_wallets 0, unbalanced_entries 0); host load after 38
+load drills (redteam/load/, the ld-* "load_chaos" set; bin/redteam has no suite of that name):
+  chaos4  (redteam/load/chaos.sh 12: web graceful + SIGKILL, jobs, relayer, PgBouncer, validator 4 killed under money traffic; host load 25-56):
+          oracle OK (no_lost, amounts_match, no_double_post, no_ghosts, sums_match, settlement_exact, chain_exact, backlog_drained),
+          acked 4,167 transfers / 3,146 payments / 309 refunds, lost 0; invariants OK, LedgerVerifier test True / live True
+  spike3  (drill.sh spike, 15 -> 120 it/s; host load 29-51): LoadShedder answered 7,349 x 503 (shed, nothing run); oracle OK, acked 1,479 / 937 / 37,
+          lost 0, orphans 0; invariants OK, test True / live True
+  (the 30-min soak was not re-run: no code changed since soak4)
+
+## 7. Second set of official runs (stricter gate: 1-min < 6 AND 5-min < 7 AND < 1 core outside the VM over the last 10 s)
+17:10-17:53: the gate never opened. 1-min load 16-51, renders / Python / Chrome / Cursor using 3-6.6 cores outside the VM throughout.
+Stopped at 17:53 (load 50.26 49.76 40.58). Re-run in a quiet window:
+  BENCH_PREFIX=pwarm bin/dlock bin/perf-check   (twice back to back; check that nothing outside Docker is using CPU first, not only the load average)

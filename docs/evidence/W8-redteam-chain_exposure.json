@@ -1,0 +1,71 @@
+{
+  "suite": "chain_exposure",
+  "started_at": "2026-12-22T06:50:36Z",
+  "finished_at": "2026-12-22T06:50:53Z",
+  "host_load_before": "26.93 11.79 8.36",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 3
+  },
+  "notes": [],
+  "results": [
+    {
+      "id": "chx-01",
+      "category": "rpc exposure",
+      "technique": "TCP connect to every validator's RPC (8545) and P2P (30303) by name and by IP from internal+edge",
+      "expected": "no route / name does not resolve: the validators are only on the chain + chain_rpc networks",
+      "result": "PASS",
+      "ms": 16655,
+      "evidence": {
+        "tcp": {
+          "chain-node-1:8545": "ResolutionError",
+          "chain-node-1:30303": "ResolutionError",
+          "10.78.0.11:8545": "ETIMEDOUT",
+          "10.77.0.11:30303": "ETIMEDOUT",
+          "chain-node-2:8545": "ResolutionError",
+          "chain-node-2:30303": "ResolutionError",
+          "10.78.0.12:8545": "ETIMEDOUT",
+          "10.77.0.12:30303": "ETIMEDOUT",
+          "chain-node-3:8545": "ResolutionError",
+          "chain-node-3:30303": "ResolutionError",
+          "10.78.0.13:8545": "ETIMEDOUT",
+          "10.77.0.13:30303": "ETIMEDOUT",
+          "chain-node-4:8545": "ResolutionError",
+          "chain-node-4:30303": "ResolutionError",
+          "10.78.0.14:8545": "ETIMEDOUT",
+          "10.77.0.14:30303": "ETIMEDOUT"
+        }
+      },
+      "fix": "validators left the shared internal network; RPC has its own chain_rpc network (chain/compose.yaml)"
+    },
+    {
+      "id": "chx-02",
+      "category": "rpc exposure",
+      "technique": "JSON-RPC eth_blockNumber to http://chain-node-1..4:8545 from the plain box",
+      "expected": "no answer",
+      "result": "PASS",
+      "ms": 116,
+      "evidence": {
+        "answers": [
+          "ResolutionError",
+          "ResolutionError",
+          "ResolutionError",
+          "ResolutionError"
+        ]
+      }
+    },
+    {
+      "id": "chx-03",
+      "category": "rpc exposure",
+      "technique": "the explorer over the edge (https://caddy:8443/chain) is the only public window",
+      "expected": "200 from the explorer page, and no RPC proxying (POST JSON-RPC to /chain is not forwarded to a node)",
+      "result": "PASS",
+      "ms": 761,
+      "evidence": {
+        "explorer": "200",
+        "post_jsonrpc": "404",
+        "post_body_has_result": false
+      }
+    }
+  ]
+}

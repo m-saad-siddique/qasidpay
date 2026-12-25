@@ -1,0 +1,160 @@
+ Image qasidpay-ci:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 572B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.00kB done
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 9.1s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 CACHED
+
+#5 [internal] load metadata for docker.io/library/ruby:4.0.10-slim
+#5 DONE 4.3s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 1.20kB done
+#6 DONE 0.0s
+
+#7 [base 1/3] FROM docker.io/library/ruby:4.0.10-slim@sha256:eaecebca63205af55a09292294e4d2421c20b07ae5ee7192ae6a9c3f7aff07f5
+#7 resolve docker.io/library/ruby:4.0.10-slim@sha256:eaecebca63205af55a09292294e4d2421c20b07ae5ee7192ae6a9c3f7aff07f5 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 453.13kB 0.1s done
+#8 DONE 0.1s
+
+#9 [base 3/3] RUN apt-get update -qq && apt-get upgrade -y --no-install-recommends &&     apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client &&     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so &&     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+#9 CACHED
+
+#10 [build 1/7] RUN apt-get update -qq &&     apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config &&     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+#10 CACHED
+
+#11 [build 2/7] COPY vendor/* ./vendor/
+#11 CACHED
+
+#12 [build 3/7] COPY Gemfile Gemfile.lock ./
+#12 CACHED
+
+#13 [base 2/3] WORKDIR /rails
+#13 CACHED
+
+#14 [build 4/7] RUN bundle install &&     rm -rf ~/.bundle/ "/usr/local/bundle"/ruby/*/cache "/usr/local/bundle"/ruby/*/bundler/gems/*/.git &&     bundle exec bootsnap precompile -j 1 --gemfile
+#14 CACHED
+
+#15 [build 5/7] COPY . .
+#15 DONE 0.9s
+
+#16 [build 6/7] RUN bundle exec bootsnap precompile -j 1 app/ lib/
+#16 DONE 0.8s
+
+#17 [build 7/7] RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+#17 1.485 Writing geist-latin-9741eb25.woff2
+#17 1.485 Writing LICENSE-Geist-3ed4e449.txt
+#17 1.486 Writing geist-mono-latin-cf2b23e0.woff2
+#17 1.486 Writing icons-49531473.svg
+#17 1.486 Writing chain-8425c582.css
+#17 1.486 Writing application-565788c3.css
+#17 1.487 Writing application-190c87bf.js
+#17 1.487 Writing controllers/chart_controller-4c4c0e62.js
+#17 1.490 Writing controllers/demo_toast_controller-b0538d4c.js
+#17 1.490 Writing controllers/scanner_controller-47455fdc.js
+#17 1.491 Writing controllers/dialog_controller-3715c54b.js
+#17 1.491 Writing controllers/amount_controller-bcdf85d7.js
+#17 1.491 Writing controllers/chain_trim_controller-f391ca16.js
+#17 1.492 Writing controllers/pwa_controller-8ec5f0df.js
+#17 1.492 Writing controllers/theme_controller-2d581224.js
+#17 1.493 Writing controllers/carousel_controller-9ca2b7d4.js
+#17 1.493 Writing controllers/chain_poll_controller-6f20a770.js
+#17 1.493 Writing controllers/celebrate_controller-e366fffd.js
+#17 1.494 Writing controllers/hold_controller-3c64802c.js
+#17 1.494 Writing controllers/countdown_controller-1b42107f.js
+#17 1.495 Writing controllers/index-ee64e1f1.js
+#17 1.495 Writing controllers/pow_controller-17d67cea.js
+#17 1.495 Writing controllers/dismiss_controller-d032fd3d.js
+#17 1.495 Writing controllers/frame_refresh_controller-95e4bbd6.js
+#17 1.496 Writing controllers/toasts_controller-f6adeef9.js
+#17 1.496 Writing controllers/webauthn_controller-d52b6614.js
+#17 1.496 Writing controllers/application-3affb389.js
+#17 1.496 Writing controllers/palette_controller-b5227ee5.js
+#17 1.498 Writing controllers/live_controller-73d7766b.js
+#17 1.504 Writing controllers/poll_controller-41d2c7cb.js
+#17 1.505 Writing controllers/keypad_controller-8a6fa6cf.js
+#17 1.505 Writing controllers/refresh_controller-9dff5c80.js
+#17 1.506 Writing controllers/behaviour_controller-42b3e193.js
+#17 1.506 Writing controllers/clipboard_controller-1b39ab8f.js
+#17 1.506 Writing stimulus-loading-1fc53fe7.js
+#17 1.506 Writing stimulus.min-2395e199.js.map
+#17 1.507 Writing stimulus-autoloader-9d447422.js
+#17 1.507 Writing stimulus-d59b3b7f.js
+#17 1.508 Writing stimulus-importmap-autoloader-64cc03e1.js
+#17 1.508 Writing stimulus.min-4b1e420e.js
+#17 1.508 Writing turbo.min-5eb167c2.js.map
+#17 1.508 Writing turbo-736fb387.js
+#17 1.509 Writing turbo.min-9fd88cd5.js
+#17 1.509 Writing actioncable.esm-e0ec9819.js
+#17 1.509 Writing action_cable-5212cfee.js
+#17 1.509 Writing actioncable-ac25813f.js
+#17 1.510 Writing rails-ujs.esm-e925103b.js
+#17 1.510 Writing rails-ujs-20eaf715.js
+#17 DONE 1.5s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 2.5s done
+#18 exporting manifest sha256:a41154618e8fc0349424d97f0fcf59b53dbadae0a3ccf088a2ec827d06024eda done
+#18 exporting config sha256:bd5425a62ac2950969fcdbd0fd2b6243381c6df2f1c5819d952f0cb7512709f3 done
+#18 exporting attestation manifest sha256:9a13158c8df7d31ae864b99e8d6f8821c19b04014253eb57af0ea176172d0dc0 done
+#18 exporting manifest list sha256:58aa75f8cf281028a6956856558afa6de8b141d6488f99715ed6882583fa7774 done
+#18 naming to docker.io/library/qasidpay-ci:latest done
+#18 unpacking to docker.io/library/qasidpay-ci:latest
+#18 unpacking to docker.io/library/qasidpay-ci:latest 0.6s done
+#18 DONE 3.2s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image qasidpay-ci:latest Built 
+ Container 13c0e70afcf8_qasidpay-vault-1 Running 
+ Container qasidpay-db-1 Running 
+ Container 13c0e70afcf8_qasidpay-vault-1 Waiting 
+ Container qasidpay-db-1 Waiting 
+ Container qasidpay-db-1 Healthy 
+ Container 13c0e70afcf8_qasidpay-vault-1 Healthy 
+ Container qasidpay-ci-run-8de61e92aecc Creating 
+ Container qasidpay-ci-run-8de61e92aecc Created 
+== brakeman (static security analysis; any warning fails the build)
+
+No warnings found
+
+== bundler-audit (offline here: the ci container has no internet; bin/security-scan updates the advisory DB)
+skipped: no advisory DB in this container
+== tests
+Database 'qasidpay_test' already exists
+Run options: --seed 43244
+
+# Running:
+
+...............................................................................................................................WARNING:  there is no transaction in progress
+...................................................................
+[w8 fuzz] 1000 cases, 185 traced methods, 392 lines covered, corpus 507, 412 signatures, statuses {200 => 142, 201 => 38, 202 => 5, 400 => 457, 401 => 75, 402 => 2, 404 => 246, 409 => 28, 422 => 7}
+.............
+[sanctions] labelled=95 tp=57 fp=0 fn=0 tn=38 precision=1.000 recall=1.000 exact-band-mismatches=0
+.......
+[sanctions] held-out=47 precision=0.960 recall=1.000 fp=1 fn=0
+  miss: Golden Gulf Exchange want clear got block (0.903)
+[sanctions] review-threshold sweep over both sets (precision / recall):
+  review >= 0.70  precision=0.920 recall=1.000 fp=7 fn=0
+  review >= 0.75  precision=0.988 recall=1.000 fp=1 fn=0
+  review >= 0.80  precision=0.988 recall=1.000 fp=1 fn=0
+  review >= 0.85  precision=0.987 recall=0.938 fp=1 fn=5
+  review >= 0.90  precision=0.987 recall=0.938 fp=1 fn=5
+.............................................................................................................................................................................................................................
+
+Finished in 213.040618s, 2.0419 runs/s, 27.6426 assertions/s.
+435 runs, 5889 assertions, 0 failures, 0 errors, 0 skips
+ci exit=0

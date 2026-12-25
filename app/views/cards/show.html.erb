@@ -1,0 +1,87 @@
+<%= page_header("Cards", "Spends straight from your wallet. Freeze it in one tap, set limits, block categories, or make a single-use card.") %>
+<% if @cards.size > 1 %>
+  <nav class="card-strip mb" aria-label="Your cards">
+    <% @cards.each do |c| %><%= link_to card_path(card: c.id), class: "chip #{'on' if c.id == @card.id}", "aria-current": (c.id == @card.id ? "true" : nil) do %><%= icon("card", cls: "sm") %><%= c.label %> ••<%= c.last4 %><% end %><% end %>
+  </nav>
+<% end %>
+<div class="grid g2">
+  <div class="stack">
+    <div class="vcard <%= 'frozen' if @card.frozen_card? %>" role="img" aria-label="<%= @card.label %> card ending <%= @card.last4 %><%= ', frozen' if @card.frozen_card? %>">
+      <div class="row between"><b>QasidPay</b><span class="small"><%= @card.frozen_card? ? "FROZEN" : (@card.mode == "test" ? "SANDBOX" : "DEBIT") %></span></div>
+      <span class="chip-ic" aria-hidden="true"></span>
+      <div class="pan"><%= @reveal ? @card.formatted_pan : @card.masked %></div>
+      <div class="row"><span>VALID <%= format("%02d/%02d", @card.exp_month, @card.exp_year % 100) %> &nbsp; CVV <%= @reveal ? @card.dynamic_cvv : "•••" %></span><span class="net">VISA</span></div>
+    </div>
+    <div class="row wrap">
+      <%= link_to card_path(card: @card.id, reveal: (@reveal ? nil : 1)), class: "btn" do %><%= icon(@reveal ? "eye-off" : "eye") %><%= @reveal ? "Hide details" : "Show details" %><% end %>
+      <span class="hint m0"><%= @reveal ? "CVV rotates every hour (dynamic CVV) — never stored." : "Viewing details is audit-logged." %></span>
+    </div>
+    <section class="card" aria-label="Card settings">
+      <div class="setting" id="freeze"><div><div class="t"><%= icon("snowflake", cls: "sm") %> Freeze card</div><div class="d">Blocks every new payment instantly</div></div>
+        <%= button_to "", toggle_card_path(what: "freeze", card: @card.id), class: "switch #{'on danger-on' if @card.frozen_card?}", "aria-label": "Freeze card", "aria-pressed": @card.frozen_card?.to_s %></div>
+      <div class="setting"><div><div class="t">Online payments</div><div class="d">E-commerce and in-app</div></div>
+        <%= button_to "", toggle_card_path(what: "online", card: @card.id), class: "switch #{'on' if @card.online_enabled}", "aria-label": "Online payments", "aria-pressed": @card.online_enabled.to_s %></div>
+      <div class="setting"><div class="t">Per-payment limit</div><b class="num"><%= rs(@card.per_txn_limit_minor) %></b></div>
+      <div class="setting"><div><div class="t">Spent today</div><div class="d">Daily limit <%= rs(@card.daily_limit_minor) %></div></div><b class="num"><%= rs(@card.spent_today_minor) %></b></div>
+      <% if @card.kind != "standard" %><p class="hint"><%= @card.single_use? ? "Single-use: closes for new payments after the first one." : "Only works at #{@card.locked_merchant}." %></p><% end %>
+    </section>
+    <details class="card"><summary>Card controls</summary>
+      <%= form_with url: cards_manage_path(@card), method: :patch, class: "stack-form" do |f| %>
+        <label>Daily limit (Rs) <%= f.text_field :daily_limit, value: format("%.0f", @card.daily_limit_minor / 100.0), inputmode: "decimal" %></label>
+        <input type="hidden" name="atm_enabled" value="0"><label class="check"><%= check_box_tag :atm_enabled, "1", @card.atm_enabled, class: "switch-input" %> ATM cash withdrawals</label>
+        <input type="hidden" name="contactless_enabled" value="0"><label class="check"><%= check_box_tag :contactless_enabled, "1", @card.contactless_enabled, class: "switch-input" %> Contactless (tap to pay)</label>
+        <fieldset class="m0"><legend class="label">Block these categories</legend>
+          <input type="hidden" name="blocked[]" value="">
+          <div class="check-list">
+          <% SpendingAnalytics::CATEGORIES.except("transfers", "other", "bills").each do |k, v| %>
+            <label class="check"><%= check_box_tag "blocked[]", k, (v[:mccs] - @card.blocked_mccs).empty?, id: "blk_#{k}" %> <%= v[:label] %></label>
+          <% end %>
+          </div>
+        </fieldset>
+        <%= f.submit "Save controls", class: "btn primary" %>
+      <% end %>
+      <hr>
+      <%= button_to close_cards_manage_path(@card), class: "btn sm danger", data: { turbo_confirm: "Close card ••#{@card.last4}? This can't be undone." } do %><%= icon("trash", cls: "sm") %>Close this card<% end %>
+    </details>
+    <details class="card"><summary>New card</summary>
+      <%= form_with url: cards_manage_index_path, class: "stack-form" do |f| %>
+        <label>Name <%= f.text_field :label, maxlength: 30, placeholder: "Online shopping" %></label>
+        <fieldset class="m0"><legend class="label">Type</legend>
+          <div class="seg block mt-s">
+            <label><input type="radio" name="kind" value="standard" checked>Standard</label>
+            <label><input type="radio" name="kind" value="single_use">Single-use</label>
+            <label><input type="radio" name="kind" value="merchant_locked">One merchant</label>
+          </div></fieldset>
+        <label>Merchant (for one-merchant cards) <%= f.text_field :locked_merchant, maxlength: 60, placeholder: "Netflix" %></label>
+        <%= f.submit "Create card", class: "btn primary" %>
+      <% end %>
+      <p class="hint">Up to <%= Card::MAX_ACTIVE %> open cards.</p>
+    </details>
+  </div>
+  <div class="stack">
+    <% if current_mode == "test" %>
+    <section class="card" aria-labelledby="try-h"><h2 id="try-h">Try a card payment</h2>
+      <%= form_with url: simulate_card_path(card: @card.id) do |f| %>
+        <div class="form-grid"><label class="label">Shop <%= f.text_field :merchant, value: "Daraz Test Shop" %></label><label class="label">Amount (Rs) <%= f.text_field :amount, value: "2,499", inputmode: "decimal" %></label></div>
+        <%= f.submit "Pay with this card", class: "btn primary mt-s" %>
+      <% end %>
+      <p class="hint">Plays the shop's card terminal: AUTHORIZE puts a hold on your wallet. Amount ending in …05 paisa = fraud decline.</p></section>
+    <section class="card" aria-labelledby="atm-h"><h2 id="atm-h">Try an ATM withdrawal</h2>
+      <%= form_with url: atm_cards_manage_path(@card) do |f| %>
+        <div class="input-group"><%= f.label :amount, "ATM amount", class: "sr-only" %><%= f.text_field :amount, value: "5,000", inputmode: "decimal" %><%= f.submit "Withdraw cash", class: "btn" %></div>
+      <% end %>
+      <p class="hint">Multiples of Rs 500, max Rs 50,000. Fee <%= rs(CardsService::ATM_FEE_MINOR) %>. Five declines in 10 minutes freeze the card.</p></section>
+    <% end %>
+    <section class="card" aria-labelledby="ca-h"><div class="card-head"><h2 id="ca-h">Card activity</h2></div>
+      <% if @auths.empty? %><%= empty_state("card", "No card payments yet", "Online and in-store payments with this card appear here.") %><% else %>
+      <div class="list">
+        <% @auths.each do |a| %>
+          <div class="li"><%= avatar(a.merchant_name, square: true) %>
+            <div class="li-main"><span class="t"><%= a.merchant_name %></span><span class="s"><%= a.decline_reason&.humanize || "#{a.public_id[0, 13]}…" %></span>
+              <% if a.status == "held" %><div class="btn-row mt-s"><%= button_to "Capture", settle_auth_card_path(auth_id: a.public_id, op: "capture", card: @card.id), class: "btn sm" %><%= button_to "Void", settle_auth_card_path(auth_id: a.public_id, op: "void", card: @card.id), class: "btn sm danger" %></div><% end %></div>
+            <div class="li-end"><span class="amt"><%= rs(a.status == "captured" ? a.captured_minor : a.amount_minor) %></span><%= status_badge(a.status) %></div></div>
+        <% end %>
+      </div><% end %>
+      <p class="hint">Held = money reserved (Dr wallet / Cr card:holds). Capture moves it to the card network; void returns it.</p></section>
+  </div>
+</div>

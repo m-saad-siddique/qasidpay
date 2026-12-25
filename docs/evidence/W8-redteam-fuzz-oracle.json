@@ -1,0 +1,1 @@
+{"fuzz_accounts":6,"postings_on_fuzz_accounts":0,"transfers_from_fuzz":0,"refunds":0,"payouts":0,"connect_transfers":0,"succeeded_payment_intents":0,"created_this_run":{"payment_intents":22,"payment_links":55,"plans":36,"connected_accounts":52},"fuzz_keys_ok":true,"ok":true}

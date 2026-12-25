@@ -1,0 +1,31 @@
+<%= page_header("Activity", "Every movement of your #{current_mode == 'test' ? 'sandbox' : 'live'} wallet — straight from the immutable ledger.") do %>
+  <%= link_to statement_path(format: :csv), class: "btn sm", data: { turbo: false } do %><%= icon("download", cls: "sm") %>CSV<% end %>
+<% end %>
+<nav class="seg mb" aria-label="Filter">
+  <% [["all", "All"], ["in", "Money in"], ["out", "Money out"]].each do |k, l| %>
+    <%= link_to l, activity_path(filter: (k unless k == "all")), class: ("on" if @filter == k), "aria-current": (@filter == k ? "true" : nil) %>
+  <% end %>
+</nav>
+<turbo-frame id="activity-list" data-live-refresh="<%= activity_path(filter: (@filter unless @filter == 'all')) %>">
+<section class="card mt" aria-label="Transactions">
+  <% if @postings.empty? %>
+    <%= empty_state("activity", params[:before] ? "That's everything" : "Nothing here yet", "Money in and out of your wallet appears here the moment the ledger posts it.") %>
+  <% else %>
+    <div class="list">
+      <% @postings.group_by { _1.created_at.to_date }.each do |day, rows| %>
+        <% net = rows.sum { |p| p.direction == "credit" ? p.amount_minor : -p.amount_minor } %>
+        <div class="day-label"><span><%= day_label(day) %></span><span class="num"><%= rs(net, sign: true) %></span></div>
+        <% rows.each do |p| %>
+          <% incoming = p.direction == "credit"; label = posting_label(p) %>
+          <div class="li"><%= activity_visual(p, label) %>
+            <div class="li-main"><span class="t"><%= label %></span><span class="s"><%= p.journal_entry.kind.humanize %> · <%= l(p.created_at, format: "%H:%M") %> · <span class="mono" title="Entry hash"><%= p.journal_entry.entry_hash.to_s[0, 10] %></span></span></div>
+            <%= money(p.amount_minor, incoming:) %></div>
+        <% end %>
+      <% end %>
+    </div>
+    <% if @more %>
+      <div class="center mt"><%= link_to activity_path(filter: (@filter unless @filter == "all"), before: @postings.last.id), class: "btn", data: { turbo_frame: "_top" } do %>Older activity<%= icon("chevron-down", cls: "sm") %><% end %></div>
+    <% end %>
+  <% end %>
+</section>
+</turbo-frame>

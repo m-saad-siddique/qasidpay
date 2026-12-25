@@ -1,0 +1,3 @@
+# W8 layers - egress baseline BEFORE the fix (web on the edge network), 2026-12-21T00:41:05Z
+web: {"1.1.1.1:443" => "open", "example.com:443" => "open", "169.254.169.254:80" => "Errno::ECONNREFUSED", "banksim:4000" => "open", "vault:8200" => "open"}
+jobs: (internal only) 1.1.1.1:443 ENETUNREACH, example.com ResolutionError -> live merchant webhooks could not be delivered at all

@@ -1,0 +1,6 @@
+<a href="<%= chain_block_path(block.number) %>" id="cb-<%= block.number %>" class="cb <%= 'has-tx' if block.tx_count.positive? %>">
+  <span class="cb-n num">#<%= number_with_delimiter(block.number) %></span>
+  <span class="cb-tx"><%= block.tx_count.positive? ? pluralize(block.tx_count, "tx") : "empty" %></span>
+  <span class="cb-p" title="proposer"><%= validator_name(block.proposer, nodes) %></span>
+  <span class="cb-t num"><%= block.minted_at.strftime("%H:%M:%S") %></span>
+</a>

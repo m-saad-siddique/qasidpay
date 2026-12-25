@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>QasidPay</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<!-- W12: jailbreak-store URL schemes probed by QPIntegrity (risk signal only). -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>cydia</string>
+		<string>sileo</string>
+		<string>zbra</string>
+		<string>filza</string>
+		<string>undecimus</string>
+	</array>
+	<!--
+	  W12 transport security. ATS stays strict (no arbitrary loads, TLS 1.2+ with forward secrecy; Caddy
+	  serves TLS 1.3 only). NSAllowsLocalNetworking is needed for Metro (http://localhost:8081) in Debug.
+	  NSPinnedDomains pins the CA key of the sandbox edge (Caddy's local root, "Caddy Local Authority - 2026
+	  ECC Root", valid to 2036) plus a BACKUP pin. Pins are SPKI SHA-256 (base64). Caddy's leaf and
+	  intermediate keys rotate (12 h / 7 d), so the stable root key is pinned, never the leaf.
+	  The backup pin is the SPKI of a P-256 key generated for this purpose whose private half was destroyed
+	  after hashing: it is a PLACEHOLDER for the offline-generated (HSM / key-ceremony) backup CA key a real
+	  deployment keeps in a safe, so the app survives a CA-key rotation without an emergency release.
+	  The same two pins are used by Android (network_security_config.xml). Production: pin your issuing CA
+	  intermediates (e.g. two of Let's Encrypt's) or your own key, with an expiry and a backup.
+	-->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSPinnedDomains</key>
+		<dict>
+			<key>localhost</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+				<key>NSPinnedCAIdentities</key>
+				<array>
+					<dict>
+						<key>SPKI-SHA256-BASE64</key>
+						<string>Tm5s7Dg8VrKYwU4CeIgRJl31sosZ5et8mGMFJz2H6Qg=</string>
+					</dict>
+					<dict>
+						<key>SPKI-SHA256-BASE64</key>
+						<string>5sFeKJ5rWKbM7bNoiy+SRMGIirUcJi0hJkhzOmHPhlQ=</string>
+					</dict>
+				</array>
+			</dict>
+		</dict>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>QasidPay uses the camera to scan payment QR codes and, for identity verification, to take a selfie and photos of your CNIC. Images are processed on this device and sent only to verify you.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>QasidPay uses Face ID to unlock the app and to approve payments, card details and new devices.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+</dict>
+</plist>

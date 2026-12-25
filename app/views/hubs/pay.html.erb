@@ -1,0 +1,30 @@
+<%= page_header("Pay", "Every way to move money — one tap each.") %>
+<nav class="quick" aria-label="Main ways to pay">
+  <%= link_to scan_path, class: "qa prime" do %><span class="qi"><%= icon("scan") %></span>Scan QR<% end %>
+  <%= link_to new_transfer_path, class: "qa" do %><span class="qi"><%= icon("send") %></span>Send<% end %>
+  <%= link_to receive_path, class: "qa" do %><span class="qi"><%= icon("qr") %></span>Receive<% end %>
+  <%= link_to new_payment_request_path, class: "qa" do %><span class="qi"><%= icon("receive") %></span>Request<% end %>
+</nav>
+
+<section class="card mt" aria-labelledby="ppl-h">
+  <div class="card-head"><h2 id="ppl-h">People</h2><span class="meta">tap to pay</span></div>
+  <div class="people">
+    <%= link_to new_transfer_path, class: "person add" do %><span class="av"><%= icon("plus") %></span>New<% end %>
+    <% @people.each do |u| %><%= link_to quick_pay_path(u.handle), class: "person", "aria-label": "Pay #{u.full_name}" do %><%= avatar(u.full_name) %><%= u.first_name %><% end %><% end %>
+  </div>
+</section>
+
+<h2 class="section-title">Bank &amp; bills</h2>
+<div class="tiles">
+  <%= link_to beneficiaries_path, class: "tile" do %><span class="ti"><%= icon("bank") %></span><span class="tt">Bank transfer</span><span class="ts">Raast · IBAN</span><% end %>
+  <%= link_to bills_path, class: "tile" do %><span class="ti"><%= icon("bolt") %></span><span class="tt">Bills &amp; top-ups</span><span class="ts">Electricity, gas, mobile</span><% end %>
+  <%= link_to scheduled_transfers_path, class: "tile" do %><span class="ti"><%= icon("calendar") %></span><span class="tt">Scheduled</span><span class="ts">Rent, standing orders</span><% end %>
+  <%= link_to new_split_bill_path, class: "tile" do %><span class="ti"><%= icon("split") %></span><span class="tt">Split a bill</span><span class="ts">Requests to friends</span><% end %>
+</div>
+<h2 class="section-title">Move your own money</h2>
+<div class="tiles">
+  <%= link_to new_topup_path, class: "tile" do %><span class="ti"><%= icon("plus") %></span><span class="tt">Add money</span><span class="ts">From your bank</span><% end %>
+  <%= link_to new_withdrawal_path, class: "tile" do %><span class="ti"><%= icon("upload") %></span><span class="tt">Withdraw</span><span class="ts">To your bank</span><% end %>
+  <%= link_to currencies_path, class: "tile" do %><span class="ti"><%= icon("exchange") %></span><span class="tt">Convert</span><span class="ts">USD · AED · GBP · EUR · SAR</span><% end %>
+  <%= link_to pots_path, class: "tile" do %><span class="ti"><%= icon("pot") %></span><span class="tt">Pots</span><span class="ts">Save for a goal</span><% end %>
+</div>

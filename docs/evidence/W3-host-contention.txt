@@ -1,0 +1,23 @@
+# W3: re-runs at 11:15-11:40 UTC degraded although the app code on the API path was unchanged.
+# Cause: host contention (other agents' browser/UI work), not the app. Evidence:
+host loadavg (macOS, 10 cores): { 12.06 11.26 8.52 }
+COMMAND          %CPU
+WindowServer     41.5
+mediaanalysisd   41.0
+Google Chrome He 37.5
+ecosystemd       33.8
+com.apple.Virtua 30.4
+Google Chrome He 28.7
+kernel_task      22.8
+trustd           13.4
+
+Docker VM: swap 1 GB fully used (other projects' processes swapped), MemAvailable ~2.2 GB; Postgres commit latency still 0.18 ms (pgbench, 1 client) / 25.9k tps (16 clients)
+P2P 450/s, 25 s, same image + config as the 10:46 run: p95 2.99 s, 4775 dropped (vs p95 22-45 ms, 0 dropped at 10:46 with a quiet host)
+
+PgBouncer SHOW POOLS under 300/s before the pool fix (default_pool_size=24):
+ qasidpay_production        cl_active         33  cl_waiting          13  sv_active         24  sv_idle        0  maxwait_us        7590 
+ qasidpay_production_cable  cl_active          9  cl_waiting           0  sv_active          1  sv_idle        3  maxwait_us           0 
+ qasidpay_production_cache  cl_active          2  cl_waiting           0  sv_active          0  sv_idle        0  maxwait_us           0 
+ qasidpay_production_queue  cl_active         17  cl_waiting           0  sv_active          0  sv_idle        6  maxwait_us           0 
+--
+after default_pool_size=56: cl_waiting 0, sv_active 31

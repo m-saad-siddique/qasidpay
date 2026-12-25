@@ -1,0 +1,12 @@
+<div class="card">
+  <div class="row between"><h2>Anchor audit</h2>
+    <div class="row"><% %w[live test].each do |m| %><%= button_to "Audit #{m}", ops_chain_audit_path(mode: m), class: "btn sm #{'primary' if m == 'live'}" %><% end %></div></div>
+  <p class="hint">Reads the contract state for EVERY sealed ledger block and compares its hash with Postgres.</p>
+  <% if audit %>
+    <div class="cx-verify <%= audit['status'] == 'ok' ? 'ok' : (audit['status'] == 'skipped' ? 'warn' : 'bad') %>">
+      <b><%= { "ok" => "✓ All #{audit.dig('stats', 'checked')} #{audit['mode']} blocks anchored and matching", "skipped" => "– Skipped", "failed" => "✗ Problems found" }[audit["status"]] %></b>
+      <% if audit["status"] == "skipped" %><div class="small"><%= audit.dig("stats", "reason") %></div><% end %>
+      <% audit["problems"].each do |p| %><div class="small"><%= p %></div><% end %>
+    </div>
+  <% end %>
+</div>

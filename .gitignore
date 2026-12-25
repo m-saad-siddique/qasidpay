@@ -1,0 +1,23 @@
+/.bundle
+/.env*
+/config/master.key
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/public/assets
+/bench/results/*.json
+/node_modules
+/bench/fixtures.json
+/.vault/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# coverage, caches and red-team run output
+/coverage/
+/redteam/out/
+/redteam/results/
+/redteam/tmp/

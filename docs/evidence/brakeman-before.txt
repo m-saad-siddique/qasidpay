@@ -1,0 +1,3 @@
+Security Warnings: 2
+Mass Assignment: 1   params.fetch(:metadata, {}).permit!   app/controllers/api/v1/payment_intents_controller.rb:10
+SQL Injection: 1     connection.execute("SELECT pg_advisory_xact_lock(hashtext('ledger-sealer-#{mode}'))")   app/services/ledger.rb:122

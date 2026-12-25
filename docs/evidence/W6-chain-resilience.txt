@@ -1,0 +1,23 @@
+# W6 re-run of chain/bin/resilience (host load before/after at the end of the run log)
+ 3:27  up 2 days,  3:51, 1 user, load averages: 58.49 59.32 40.63
+[22:27:03] == QasidChain resilience drill  (Besu QBFT, 4 validators, quorum 3, f=1)
+[22:27:03] phase 1: all validators up
+[22:27:15]   head 30113 -> 30116 (+3 blocks in 8s)
+[22:27:28]   5 payments: pi_5ny7tvipkHloyYDZMfQR,pi_oMB3ONbIFH5wN9F8ujma,pi_nIi483Zb30nHN0Bwoi3E,pi_uP66bDWONj7fs9tJGep8,pi_R3RL4Fe424iqgGj45nL5
+[22:27:34]   {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":1958,"p50":2464,"max":3382},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":83456,"db_receipts_confirmed":83456}
+[22:27:34] phase 2: stop validator 4 (1 of 4 down)
+[22:27:47]   head 30122 -> 30124 (+2 blocks in 10s)
+[22:27:51]   5 payments while 1 validator is down
+[22:27:53]   {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":368,"p50":891,"max":1092},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":83461,"db_receipts_confirmed":83461}
+[22:27:53] phase 3: stop validator 3 as well (2 of 4 down -> no quorum)
+[22:28:16]   head 30127 -> 30127 (+0 blocks in 12s)   <- expected: no new blocks (halt)
+[22:28:22]   5 payments while the chain is halted: pi_HYGDWAtiPR2YiK3ERIqI,pi_5JSVtB6ggusBsIisrDI3,pi_LkBl5WNnVtGVJ3HOaKEh,pi_o1oBWOrXtpZSiip871it,pi_gXUVu8MsQRE6Oanbhrde
+[22:28:34]   {"payments":5,"ledger_settled":5,"receipts":{"sent":5},"finality_ms":null,"anchors_open":2,"txs_open":7,"dup_refs":0,"dup_anchor_txs":0,"contract_records":83461,"db_receipts_confirmed":83461}   <- ledger settled instantly, receipts queued
+[22:28:34] phase 4: restart validators 3 and 4
+[22:30:09]   chain finalizing again after 88s; head 30128 -> 30130 (+2 blocks in 6s)
+[22:30:26]   {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":101111,"p50":101270,"max":102183},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":83466,"db_receipts_confirmed":83466}
+[22:30:28]   peers: node1=3 node3=3 node4=3
+[22:30:40]   verifier: {"status":"ok","problems":[],"stats":{"checked":1203,"chain_height":1203,"min_age_s":0}}
+[22:30:40] done
+exit=0
+ 3:30  up 2 days,  3:55, 1 user, load averages: 28.66 42.96 37.78

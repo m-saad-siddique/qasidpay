@@ -1,0 +1,24 @@
+[00:45:45] == W8 chain drill: crash   host load  18.69 18.73 19.94 
+[00:45:48] start: heads 32162 32162 32162 32162  peers 3 3 3 3
+[00:46:00] phase 0: all up. head 32167 -> 32173 (+6 blocks in 5s)
+[00:46:08]   5 payments -> {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":470,"p50":945,"max":1187},"anchors_open":0,"txs_open":2,"dup_refs":0,"dup_anchor_txs":0,"contract_records":84564,"db_receipts_confirmed":84563}
+[00:46:08] phase 1: SIGKILL validator 4 (1 of 4 down)
+[00:46:26]   head 32183 -> 32187 (+4 blocks in 10s)  heads 32188 32188 32188 -
+[00:46:38]   5 payments while 1 down -> {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":820,"p50":2783,"max":3146},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":84628,"db_receipts_confirmed":84628}
+[00:46:38] phase 2: SIGKILL validator 3 too (2 of 4 down -> no quorum)
+[00:46:57]   head 32192 -> 32192 (+0 blocks in 10s)   <- expected +0 (halt)
+[00:47:09]   5 payments while halted -> {"payments":5,"ledger_settled":5,"receipts":{"sent":5},"finality_ms":null,"anchors_open":4,"txs_open":9,"dup_refs":0,"dup_anchor_txs":0,"contract_records":84628,"db_receipts_confirmed":84628}
+[00:47:09] phase 3: SIGKILL validator 2 too (3 of 4 down)
+[00:47:25]   head 32192 -> 32192 (+0 blocks in 8s)   <- expected +0; heads 32192 - - -
+[00:47:37]   5 payments with 1 of 4 alive -> {"payments":5,"ledger_settled":5,"receipts":{"sent":5},"finality_ms":null,"anchors_open":10,"txs_open":20,"dup_refs":0,"dup_anchor_txs":0,"contract_records":84628,"db_receipts_confirmed":84628}
+[00:47:37]   relayer health: healthy; open txs/legs queue up (ledger never waits)
+[00:47:37] phase 4: restart validators 2, 3, 4
+[00:48:14]   first new block after 35s (QBFT round-change backoff); heads 32193 32193 32193 32194
+[00:48:19]   catch-up: {"payments":20,"ledger_settled":20,"receipts":{"confirmed":20},"finality_ms":{"min":470,"p50":44184,"max":74040},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":84671,"db_receipts_confirmed":84671}
+[00:48:19]   recovery (restart -> all 20 receipts final): 42s
+[00:48:30]   peers 3 3 3 3  heads 32199 32199 32199 32200
+[00:48:37]   oracle: {"ok":true,"chain_id":7337,"checks":{"anchors_test":{"status":"ok","problems":[],"stats":{"checked":1360,"chain_height":1365,"min_age_s":30}},"anchors_live":{"status":"ok","problems":[],"stats":{"checked":28,"chain_height":28,"min_age_s":30}}},"duplicate_settlement_refs":0,"duplicate_anchor_heights":0,"duplicate_nonces":0,"open_txs_older_than_2min":0,"failed_legs":0,"validators_up":4,"validators_in_set":4,"heads":[32205,32205,32205,32205],"peers":[3,2,2,1],"relayer_leader":true,"receipts_db_confirmed":84685,"contract_record_count":84685}
+[00:48:37] done
+[00:48:37] restore: reconnecting networks, starting validators + relayer
+[00:49:27] restore: 4 validators healthy, peers 3 3 3 3, heads 32228 32229 32229 32229
+[00:49:35] reorg watch: PASS: one hash per height on every node (no fork, no reorg) heights [32159, 32229] observed 71 conflicts 0

@@ -1,0 +1,17 @@
+<div id="chain-validators" class="card">
+  <div class="row between"><h2>Validators</h2>
+    <% if health %><span class="badge <%= health['quorum'] ? 'ok' : 'bad' %>"><span class="dot"></span> <%= health["up"] %>/<%= health["total"] %> up · needs <%= Chain::Health.quorum(health["total"]) %></span><% end %></div>
+  <% Array(health && health["nodes"]).each do |n| %>
+    <div class="cv <%= n['up'] ? 'up' : 'down' %>">
+      <span class="cv-dot"></span>
+      <div class="grow"><b><%= n["name"] %></b> <% if n["validator"] %><span class="cx-kind deploy">QBFT validator</span><% end %>
+        <div class="hash"><%= n["address"] || n["rpc"] %></div></div>
+      <% if n["up"] %>
+        <div class="cv-m"><span>#<%= number_with_delimiter(n["head"]) %><%= " (−#{n['lag']})" if n["lag"].to_i.positive? %></span><span><%= n["peers"] %> peers</span><span><%= n["latency_ms"] %> ms</span><span><%= n["proposed"] %> proposed</span></div>
+      <% else %>
+        <div class="cv-m down"><span>DOWN</span><span class="muted"><%= n["error"] %></span></div>
+      <% end %>
+    </div>
+  <% end %>
+  <p class="hint mt">QBFT tolerates f = <%= health ? health["fault_tolerance"] : 1 %> faulty validator: with 3 of 4 up blocks keep finalizing; with 2 the chain halts (safety over liveness) and the app queues writes until quorum returns.</p>
+</div>

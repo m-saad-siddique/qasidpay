@@ -1,0 +1,13 @@
+<%# Accessible alternative to hold-to-confirm (opened by hold_controller for taps and keyboard). %>
+<dialog class="sheet" data-hold-target="dialog" aria-labelledby="confirm-title">
+  <div class="sheet-body center">
+    <span class="av lg icon"><%= icon(local_assigns.fetch(:icon_name, "send"), cls: "lg") %></span>
+    <h2 id="confirm-title" class="mt">Confirm this payment</h2>
+    <p class="big-amount" data-hold-target="summary"></p>
+    <p class="muted small"><%= local_assigns.fetch(:note, "Large payment — check the amount and the recipient.") %></p>
+  </div>
+  <div class="sheet-actions">
+    <button type="button" class="btn lg" data-action="hold#cancel">Cancel</button>
+    <button type="button" class="btn primary lg" data-action="hold#confirm">Confirm</button>
+  </div>
+</dialog>

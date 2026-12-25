@@ -1,0 +1,43 @@
+time="2026-12-21T06:57:39Z" level=warning msg="Insufficient VUs, reached 800 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=pay
+
+
+  █ THRESHOLDS 
+
+    payments_failed
+    ✗ 'count<1' count=27
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1015   11.242601/s
+    checks_succeeded...: 97.33% 988 out of 1015
+    checks_failed......: 2.66%  27 out of 1015
+
+    ✗ paid
+      ↳  97% — ✓ 988 / ✗ 27
+
+    CUSTOM
+    payments_failed................: 27     0.299064/s
+    payments_paid..................: 988    10.943537/s
+
+    HTTP
+    http_req_duration..............: avg=20.15s med=21.05s p(95)=33.4s  p(99)=38.13s max=40.62s
+      { expected_response:true }...: avg=20.12s med=20.99s p(95)=33.38s p(99)=38.19s max=40.62s
+    http_req_failed................: 1.18%  27 out of 2279
+    http_reqs......................: 2279   25.243239/s
+
+    EXECUTION
+    dropped_iterations.............: 4726   52.347322/s
+    iteration_duration.............: avg=38.86s med=39.01s p(95)=58.46s p(99)=1m1s   max=1m3s  
+    iterations.....................: 1018   11.27583/s
+    vus............................: 261    min=25         max=800
+    vus_max........................: 800    min=200        max=800
+
+    NETWORK
+    data_received..................: 3.9 MB 43 kB/s
+    data_sent......................: 1.0 MB 11 kB/s
+
+
+
+time="2026-12-21T06:58:26Z" level=error msg="thresholds on metrics 'payments_failed' have been crossed"
+

@@ -1,0 +1,1016 @@
+{
+ "/api/v1/mobile/config": {
+  "api_version": "2026-12-19",
+  "server_time": 1797826220,
+  "signing": {
+   "version": "QP-SIG-1",
+   "alg": "ES256",
+   "window_s": 60
+  },
+  "step_up_threshold_minor": 1000000,
+  "access_ttl_s": 300,
+  "attestation": {
+   "mode": "sandbox",
+   "android": {
+    "package": "app.qasidpay.sandbox",
+    "cloud_project_number": "0",
+    "play_integrity": false
+   },
+   "ios": {
+    "app_id": "QASIDTEAM1.app.qasidpay.sandbox"
+   }
+  },
+  "kyc": {
+   "liveness_challenges": [
+    "blink",
+    "turn_left",
+    "turn_right",
+    "smile"
+   ]
+  },
+  "push": {
+   "providers": [
+    "sandbox",
+    "fcm",
+    "apns"
+   ],
+   "fcm": false,
+   "apns": false
+  }
+ },
+ "/api/v1/mobile/home": {
+  "user": {
+   "id": "usr_2",
+   "first_name": "Ayesha",
+   "full_name": "Ayesha Khan",
+   "handle": "ayesha2",
+   "kyc_tier": 2,
+   "email": "ayesha@qasidpay.test"
+  },
+  "mode": "live",
+  "balances": [
+   {
+    "currency": "PKR",
+    "available_minor": 2344100,
+    "primary": true
+   }
+  ],
+  "activity": [
+   {
+    "id": "115836",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal",
+    "subtitle": "Transfer",
+    "amount_minor": -1250000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797670125
+   },
+   {
+    "id": "115684",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal",
+    "subtitle": "Transfer",
+    "amount_minor": -1250000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797636911
+   },
+   {
+    "id": "115642",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -125000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608190
+   },
+   {
+    "id": "115638",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal",
+    "subtitle": "Transfer",
+    "amount_minor": -50000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608147
+   },
+   {
+    "id": "115621",
+    "kind": "card_hold",
+    "title": "Card hold · Daraz.pk",
+    "subtitle": "Card",
+    "amount_minor": -129900,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608099
+   },
+   {
+    "id": "115620",
+    "kind": "card_capture",
+    "title": "Card payment · Pearl Continental Lahore",
+    "subtitle": "Card",
+    "amount_minor": 25000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608099
+   },
+   {
+    "id": "115616",
+    "kind": "card_hold",
+    "title": "Card hold · Pearl Continental Lahore",
+    "subtitle": "Card",
+    "amount_minor": -345000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608098
+   },
+   {
+    "id": "57",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal: Books 📚",
+    "subtitle": "Transfer",
+    "amount_minor": -120000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797591080
+   },
+   {
+    "id": "32",
+    "kind": "refund",
+    "title": "Refund from Chai Corner",
+    "subtitle": "Refund",
+    "amount_minor": 15000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590978
+   },
+   {
+    "id": "28",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -45000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590978
+   }
+  ],
+  "people": [
+   {
+    "handle": "bilal3",
+    "name": "Bilal Ahmed",
+    "initials": "BA"
+   }
+  ],
+  "unread_notifications": 58,
+  "cards": [
+   {
+    "id": "card_1",
+    "last4": "6839",
+    "status": "active",
+    "kind": "standard",
+    "label": "Everyday"
+   }
+  ],
+  "limits": {
+   "per_txn_minor": 50000000,
+   "daily_minor": 100000000,
+   "sent_today_minor": 0
+  },
+  "step_up_threshold_minor": 1000000,
+  "device": {
+   "id": "mdev_K11snbU4ndIWdcBPGdXq",
+   "risk_level": "low",
+   "cooling_off_until": null
+  }
+ },
+ "/api/v1/mobile/activity": {
+  "object": "list",
+  "data": [
+   {
+    "id": "115836",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal",
+    "subtitle": "Transfer",
+    "amount_minor": -1250000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797670125
+   },
+   {
+    "id": "115684",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal",
+    "subtitle": "Transfer",
+    "amount_minor": -1250000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797636911
+   },
+   {
+    "id": "115642",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -125000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608190
+   },
+   {
+    "id": "115638",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal",
+    "subtitle": "Transfer",
+    "amount_minor": -50000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608147
+   },
+   {
+    "id": "115621",
+    "kind": "card_hold",
+    "title": "Card hold · Daraz.pk",
+    "subtitle": "Card",
+    "amount_minor": -129900,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608099
+   },
+   {
+    "id": "115620",
+    "kind": "card_capture",
+    "title": "Card payment · Pearl Continental Lahore",
+    "subtitle": "Card",
+    "amount_minor": 25000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608099
+   },
+   {
+    "id": "115616",
+    "kind": "card_hold",
+    "title": "Card hold · Pearl Continental Lahore",
+    "subtitle": "Card",
+    "amount_minor": -345000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797608098
+   },
+   {
+    "id": "57",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal: Books 📚",
+    "subtitle": "Transfer",
+    "amount_minor": -120000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797591080
+   },
+   {
+    "id": "32",
+    "kind": "refund",
+    "title": "Refund from Chai Corner",
+    "subtitle": "Refund",
+    "amount_minor": 15000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590978
+   },
+   {
+    "id": "28",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -45000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590978
+   },
+   {
+    "id": "25",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -99000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590978
+   },
+   {
+    "id": "19",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -64000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590978
+   },
+   {
+    "id": "13",
+    "kind": "payment",
+    "title": "Payment to Chai Corner",
+    "subtitle": "Payment",
+    "amount_minor": -38000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590977
+   },
+   {
+    "id": "12",
+    "kind": "transfer",
+    "title": "Bilal → Ayesha: Rickshaw",
+    "subtitle": "Transfer",
+    "amount_minor": 70000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590977
+   },
+   {
+    "id": "9",
+    "kind": "transfer",
+    "title": "Ayesha → Bilal: Dinner 🍕",
+    "subtitle": "Transfer",
+    "amount_minor": -250000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590977
+   },
+   {
+    "id": "2",
+    "kind": "topup",
+    "title": "Top-up from PK36 •••• 6702",
+    "subtitle": "Bank",
+    "amount_minor": 6000000,
+    "currency": "PKR",
+    "status": "completed",
+    "created": 1797590977
+   }
+  ],
+  "has_more": false
+ },
+ "/api/v1/mobile/cards": {
+  "object": "list",
+  "data": [
+   {
+    "id": "card_1",
+    "last4": "6839",
+    "status": "active",
+    "kind": "standard",
+    "label": "Everyday",
+    "exp_month": 12,
+    "exp_year": 2030,
+    "daily_limit_minor": 10000000,
+    "online_enabled": true,
+    "atm_enabled": true,
+    "contactless_enabled": true,
+    "spent_today_minor": 0
+   }
+  ]
+ },
+ "/api/v1/mobile/notifications": {
+  "object": "list",
+  "unread": 58,
+  "data": [
+   {
+    "id": 78977,
+    "kind": "security",
+    "title": "New device signed in: e2e-softphone (Android)",
+    "body": "If this wasn't you, revoke it in Security and change your password.",
+    "read": false,
+    "created": 1797826220
+   },
+   {
+    "id": 78975,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797826053
+   },
+   {
+    "id": 78974,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797826053
+   },
+   {
+    "id": 78973,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797826053
+   },
+   {
+    "id": 78972,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797825741
+   },
+   {
+    "id": 78971,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797825740
+   },
+   {
+    "id": 78970,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797825740
+   },
+   {
+    "id": 78948,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797825080
+   },
+   {
+    "id": 78947,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797825080
+   },
+   {
+    "id": 78946,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797825079
+   },
+   {
+    "id": 78405,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797823571
+   },
+   {
+    "id": 78404,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797823570
+   },
+   {
+    "id": 78403,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797823569
+   },
+   {
+    "id": 78391,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797823473
+   },
+   {
+    "id": 78390,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797823471
+   },
+   {
+    "id": 78389,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797823467
+   },
+   {
+    "id": 78106,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797814050
+   },
+   {
+    "id": 78105,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797814050
+   },
+   {
+    "id": 78104,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797814049
+   },
+   {
+    "id": 78103,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797814049
+   },
+   {
+    "id": 78102,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797814049
+   },
+   {
+    "id": 78061,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797814022
+   },
+   {
+    "id": 78060,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797814022
+   },
+   {
+    "id": 78059,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797814021
+   },
+   {
+    "id": 78058,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797814021
+   },
+   {
+    "id": 78057,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797814020
+   },
+   {
+    "id": 78051,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797813991
+   },
+   {
+    "id": 78050,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797813991
+   },
+   {
+    "id": 78049,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797813991
+   },
+   {
+    "id": 78048,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797813990
+   },
+   {
+    "id": 78047,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797813989
+   },
+   {
+    "id": 77965,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797813964
+   },
+   {
+    "id": 77962,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797813964
+   },
+   {
+    "id": 77960,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797813963
+   },
+   {
+    "id": 77958,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797813963
+   },
+   {
+    "id": 77954,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797813963
+   },
+   {
+    "id": 77394,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797813466
+   },
+   {
+    "id": 76662,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797805701
+   },
+   {
+    "id": 76661,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797805701
+   },
+   {
+    "id": 76660,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797805701
+   },
+   {
+    "id": 76659,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797805701
+   },
+   {
+    "id": 76658,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797805700
+   },
+   {
+    "id": 76657,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797805671
+   },
+   {
+    "id": 76656,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797805671
+   },
+   {
+    "id": 76655,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797805671
+   },
+   {
+    "id": 76654,
+    "kind": "payment",
+    "title": "Paid Rs 150.01 to Chai Corner",
+    "body": "resilience 1",
+    "read": false,
+    "created": 1797805671
+   },
+   {
+    "id": 76653,
+    "kind": "payment",
+    "title": "Paid Rs 150.00 to Chai Corner",
+    "body": "resilience 0",
+    "read": false,
+    "created": 1797805670
+   },
+   {
+    "id": 76652,
+    "kind": "payment",
+    "title": "Paid Rs 150.04 to Chai Corner",
+    "body": "resilience 4",
+    "read": false,
+    "created": 1797805648
+   },
+   {
+    "id": 76651,
+    "kind": "payment",
+    "title": "Paid Rs 150.03 to Chai Corner",
+    "body": "resilience 3",
+    "read": false,
+    "created": 1797805648
+   },
+   {
+    "id": 76650,
+    "kind": "payment",
+    "title": "Paid Rs 150.02 to Chai Corner",
+    "body": "resilience 2",
+    "read": false,
+    "created": 1797805647
+   }
+  ]
+ },
+ "/api/v1/mobile/statements": {
+  "month": "2026-12",
+  "opening_minor": 0,
+  "money_in_minor": 6110000,
+  "money_out_minor": 3765900,
+  "closing_minor": 2344100,
+  "count": 16,
+  "currency": "PKR",
+  "rows": [
+   {
+    "id": "2",
+    "date": "2026-12-18",
+    "description": "Top-up from PK36 •••• 6702",
+    "amount_minor": 6000000,
+    "balance_minor": 6000000
+   },
+   {
+    "id": "9",
+    "date": "2026-12-18",
+    "description": "Ayesha → Bilal: Dinner 🍕",
+    "amount_minor": -250000,
+    "balance_minor": 5750000
+   },
+   {
+    "id": "12",
+    "date": "2026-12-18",
+    "description": "Bilal → Ayesha: Rickshaw",
+    "amount_minor": 70000,
+    "balance_minor": 5820000
+   },
+   {
+    "id": "13",
+    "date": "2026-12-18",
+    "description": "Payment to Chai Corner",
+    "amount_minor": -38000,
+    "balance_minor": 5782000
+   },
+   {
+    "id": "19",
+    "date": "2026-12-18",
+    "description": "Payment to Chai Corner",
+    "amount_minor": -64000,
+    "balance_minor": 5718000
+   },
+   {
+    "id": "25",
+    "date": "2026-12-18",
+    "description": "Payment to Chai Corner",
+    "amount_minor": -99000,
+    "balance_minor": 5619000
+   },
+   {
+    "id": "28",
+    "date": "2026-12-18",
+    "description": "Payment to Chai Corner",
+    "amount_minor": -45000,
+    "balance_minor": 5574000
+   },
+   {
+    "id": "32",
+    "date": "2026-12-18",
+    "description": "Refund from Chai Corner",
+    "amount_minor": 15000,
+    "balance_minor": 5589000
+   },
+   {
+    "id": "57",
+    "date": "2026-12-18",
+    "description": "Ayesha → Bilal: Books 📚",
+    "amount_minor": -120000,
+    "balance_minor": 5469000
+   },
+   {
+    "id": "115616",
+    "date": "2026-12-18",
+    "description": "Card hold · Pearl Continental Lahore",
+    "amount_minor": -345000,
+    "balance_minor": 5124000
+   },
+   {
+    "id": "115620",
+    "date": "2026-12-18",
+    "description": "Card payment · Pearl Continental Lahore",
+    "amount_minor": 25000,
+    "balance_minor": 5149000
+   },
+   {
+    "id": "115621",
+    "date": "2026-12-18",
+    "description": "Card hold · Daraz.pk",
+    "amount_minor": -129900,
+    "balance_minor": 5019100
+   },
+   {
+    "id": "115638",
+    "date": "2026-12-18",
+    "description": "Ayesha → Bilal",
+    "amount_minor": -50000,
+    "balance_minor": 4969100
+   },
+   {
+    "id": "115642",
+    "date": "2026-12-18",
+    "description": "Payment to Chai Corner",
+    "amount_minor": -125000,
+    "balance_minor": 4844100
+   },
+   {
+    "id": "115684",
+    "date": "2026-12-19",
+    "description": "Ayesha → Bilal",
+    "amount_minor": -1250000,
+    "balance_minor": 3594100
+   },
+   {
+    "id": "115836",
+    "date": "2026-12-19",
+    "description": "Ayesha → Bilal",
+    "amount_minor": -1250000,
+    "balance_minor": 2344100
+   }
+  ],
+  "truncated": false,
+  "pdf_path": "/api/v1/mobile/statements/pdf?month=2026-12"
+ },
+ "/api/v1/mobile/devices": {
+  "object": "list",
+  "data": [
+   {
+    "id": "mdev_K11snbU4ndIWdcBPGdXq",
+    "label": "e2e-softphone (Android)",
+    "platform": "android",
+    "model": "e2e-softphone",
+    "status": "active",
+    "security_level": "unknown",
+    "attestation_verdict": "device",
+    "risk_level": "low",
+    "cooling_off_until": null,
+    "created": 1797826220,
+    "last_seen": 1797826220,
+    "current": true
+   }
+  ]
+ },
+ "/api/v1/mobile/requests": {
+  "incoming": [
+   {
+    "token": "D4F4ICBuZ3xcEbJkobHf-Rq7",
+    "amount_minor": 125000,
+    "note": "Movie tickets 🎬",
+    "status": "open",
+    "requester": {
+     "handle": "bilal3",
+     "name": "Bilal Ahmed",
+     "initials": "BA"
+    },
+    "payer": {
+     "handle": "ayesha2",
+     "name": "Ayesha Khan",
+     "initials": "AK"
+    },
+    "expires": 1798212899,
+    "created": 1797608099
+   }
+  ],
+  "outgoing": [
+   {
+    "token": "vnQQO_zsQqFkeTmjtZwe1M6G",
+    "amount_minor": 250000,
+    "note": "Concert tickets 🎶",
+    "status": "open",
+    "requester": {
+     "handle": "ayesha2",
+     "name": "Ayesha Khan",
+     "initials": "AK"
+    },
+    "payer": null,
+    "expires": 1798212957,
+    "created": 1797608157
+   },
+   {
+    "token": "Pz62oFh0MO1nhsTyHsWvbDsT",
+    "amount_minor": 80000,
+    "note": "Chai & samosa",
+    "status": "open",
+    "requester": {
+     "handle": "ayesha2",
+     "name": "Ayesha Khan",
+     "initials": "AK"
+    },
+    "payer": null,
+    "expires": 1798212899,
+    "created": 1797608099
+   }
+  ]
+ },
+ "/api/v1/mobile/receive": {
+  "payload": "https://localhost:8443/to/ayesha2",
+  "handle": "ayesha2",
+  "name": "Ayesha Khan",
+  "amount_minor": null
+ },
+ "/api/v1/mobile/kyc": {
+  "tier": 2,
+  "application": null,
+  "liveness": null
+ },
+ "/api/v1/mobile/push/inbox": {
+  "object": "list",
+  "data": []
+ },
+ "/api/v1/mobile/people/lookup": {
+  "handle": "bilal3",
+  "name": "Bilal Ahmed",
+  "initials": "BA"
+ },
+ "/api/v1/mobile/cards/reveal": {
+  "pan": "4242420000004242",
+  "exp_month": 12,
+  "exp_year": 2030,
+  "cvv": "•••",
+  "cvv_expires_at": 0,
+  "masked_for_preview": true
+ },
+ "/api/v1/mobile/token/refresh": {
+  "access_token": "qpat_preview",
+  "access_expires_in": 300,
+  "refresh_token": "qprt_preview",
+  "refresh_expires_in": 2592000
+ },
+ "_meta": {
+  "recorded_at": "2026-12-21T04:10:22.044Z",
+  "base": "https://localhost:8443",
+  "user": "ayesha@qasidpay.test",
+  "device": "mdev_K11snbU4ndIWdcBPGdXq"
+ }
+}

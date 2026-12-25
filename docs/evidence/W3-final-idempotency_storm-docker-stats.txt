@@ -1,0 +1,14 @@
+qasidpay-web-1 1.73% 715MiB / 13.63GiB
+qasidpay-jobs-1 1.58% 684.1MiB / 13.63GiB
+qasidpay-chain-relayer-1 2.75% 239MiB / 512MiB
+qasidpay-banksim-1 0.01% 130.2MiB / 13.63GiB
+qasidpay-db-1 35.42% 1.026GiB / 3GiB
+qasidpay-pgbouncer-1 1.53% 4.238MiB / 128MiB
+qasidpay-chain-node-4-1 0.46% 863.4MiB / 896MiB
+qasidpay-chain-node-3-1 0.48% 885.3MiB / 896MiB
+qasidpay-chain-node-2-1 0.49% 801.6MiB / 896MiB
+qasidpay-chain-node-1-1 1.14% 798.9MiB / 896MiB
+qasidpay-caddy-1 0.00% 23.19MiB / 13.63GiB
+qasidpay-chain-dev-1 0.40% 492.2MiB / 512MiB
+13c0e70afcf8_qasidpay-vault-1 1.19% 57.75MiB / 256MiB
+qasidpay-redis-1 1.70% 11.46MiB / 13.63GiB

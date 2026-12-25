@@ -1,0 +1,44 @@
+# W12 backend ci (2026-12-21 10:29 PKT) - bin/dlock docker compose --profile tools run --rm ci (bin/ci-docker)
+Brakeman -w2: 0 warnings (the step passed; it exits the build on any warning)
+Full suite: 405 runs, 5729 assertions, 4 failures, 0 errors
+W12 tests (37 in test/integration/w12_*.rb + test/services/w12/*.rb): all pass - none of the 4 failures is in a W12 file.
+The 4 failures are in other workstreams' in-progress files (W8 red team / W6 egress), recorded as found:
+W6FixesTest#test_the_sandbox_bank_is_a_sandbox-only_webhook_target:_live_http_is_still_refused [test/services/w6_fixes_test.rb:56]:
+Expected /https/ to match "Url banksim is an internal name (private network)".
+W8LayersAuditTest#test_MAC_cost_on_the_hot_path_is_microseconds_(key_cached,_no_vault_round_trip_per_entry) [test/services/w8/layers_audit_test.rb:102]:
+Expected 396.3258339999811 to be < 200.
+W8AppsecWebTest#test_rl-02:_X-Forwarded-For_from_a_non-proxy_peer_on_the_private_network_is_ignored [test/integration/w8_appsec_web_test.rb:18]:
+Expected: ["172.20.0.9", "172.20.0.9"]
+  Actual: ["203.0.113.7", "172.20.0.9"]
+W8BotsRedisStoreTest#test_counters_bumped_in_Redis_are_read_back_(raw_read) [test/services/w8/bots_redis_store_test.rb:29]:
+Expected: 3
+  Actual: 0
+
+Earlier run ci4 (same day) had 40 extra errors from LedgerAudit 'id is ambiguous' (another agent's edit, fixed at 09:29 by its owner); ci5 is after the fix.
+
+## tail of the run
+Expected: ["172.20.0.9", "172.20.0.9"]
+  Actual: ["203.0.113.7", "172.20.0.9"]
+bin/rails test test/integration/w8_appsec_web_test.rb:17
+....WARNING:  there is no transaction in progress
+....................................................................................
+[sanctions] held-out=47 precision=0.960 recall=1.000 fp=1 fn=0
+  miss: Golden Gulf Exchange want clear got block (0.903)
+[sanctions] review-threshold sweep over both sets (precision / recall):
+  review >= 0.70  precision=0.920 recall=1.000 fp=7 fn=0
+  review >= 0.75  precision=0.988 recall=1.000 fp=1 fn=0
+  review >= 0.80  precision=0.988 recall=1.000 fp=1 fn=0
+  review >= 0.85  precision=0.987 recall=0.938 fp=1 fn=5
+  review >= 0.90  precision=0.987 recall=0.938 fp=1 fn=5
+......
+[sanctions] labelled=95 tp=57 fp=0 fn=0 tn=38 precision=1.000 recall=1.000 exact-band-mismatches=0
+.............................................................................................F
+Failure:
+W8BotsRedisStoreTest#test_counters_bumped_in_Redis_are_read_back_(raw_read) [test/services/w8/bots_redis_store_test.rb:29]:
+Expected: 3
+  Actual: 0
+bin/rails test test/services/w8/bots_redis_store_test.rb:27
+...............................................
+Finished in 365.673762s, 1.1075 runs/s, 15.6670 assertions/s.
+405 runs, 5729 assertions, 4 failures, 0 errors, 0 skips
+exit=1

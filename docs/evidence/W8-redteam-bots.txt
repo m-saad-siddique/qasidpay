@@ -1,0 +1,97 @@
+# W8 red team - suite bots
+# 2026-12-22T11:31:03Z -> 2026-12-22T11:35:25Z  host load before: 29.07 29.35 19.81
+# result counts: {"PASS" => 28}
+
+[PASS] sg-01 (request signing) stolen API key of a merchant that REQUIRES signed requests, used without the signing secret
+    expected: 401 signature_required on reads and writes
+    evidence: {"read":["401","signature_required"],"write":["401","signature_required"]}
+[PASS] sg-02 (request signing) legit merchant server signs a request (HMAC over method, path, body sha256, t, nonce)
+    expected: 201 created
+    evidence: {"code":"201"}
+[PASS] sg-03 (request signing) replay a captured signed request byte-for-byte (same t + nonce), 10x in parallel
+    expected: first wins, every replay 401 signature_replayed (nonce cache shared by all Puma workers)
+    evidence: {"codes":{"201":1,"401":9},"replay_codes":{"signature_replayed":9}}
+[PASS] sg-04 (request signing) clock skew: signatures 301 s old and 400 s in the future
+    expected: 401 signature_expired both ways; 290 s old still accepted
+    evidence: {"codes":["signature_expired","signature_expired","201"]}
+[PASS] sg-05 (request signing) tamper: sign amount=15000, send amount=9999900 (MITM / proxy rewrite)
+    expected: 401 signature_invalid, nothing created
+    evidence: {"code":["401","signature_invalid"]}
+[PASS] sg-06 (request signing) wrong key: a valid signature made with a different secret / a guessed secret; malformed header
+    expected: 401 signature_invalid each time (constant-time compare)
+    evidence: {"codes":["signature_invalid","signature_invalid"]}
+[PASS] sg-07 (request signing) path swap: signature for GET /api/v1/payment_intents replayed on GET /api/v1/payouts
+    expected: 401 (the path is in the string to sign)
+    evidence: {"code":["401","signature_invalid"]}
+[PASS] sg-08 (request signing) overhead over HTTP: 80 signed vs 80 unsigned GETs, interleaved (noisy on a loaded host; the in-process cost is in bench/w8_bots_micro.rb)
+    expected: p50 difference within HTTP noise (<= 10 ms at host load > 6)
+    evidence: {"unsigned_p50_ms":8,"signed_p50_ms":8,"unsigned_p95_ms":44,"signed_p95_ms":20,"host_load":"29.07 29.35 19.81"}
+[PASS] pw-01 (proof-of-work) sign-up with no PoW answer (script that skips the JS)
+    expected: 422, no account created
+    evidence: {"code":"422","had_challenge":true}
+[PASS] pw-02 (proof-of-work) replay ONE solved challenge for two sign-ups
+    expected: first 302 (account), second 422 (challenge already spent)
+    evidence: {"codes":["302","422"]}
+[PASS] pw-03 (proof-of-work) forge an easier challenge: edit the difficulty inside the token / reuse a login challenge for sign-up
+    expected: both refused (signed token, scope-bound)
+    evidence: {"forged":"422","cross_scope":[true,"422"]}
+[PASS] st-01 (credential stuffing) naive burst: 30 leaked combos from one IP, python UA, no JS (cannot solve PoW)
+    expected: after 3 failures every attempt needs a PoW -> refused before the password is checked; the real combo (#20) is never tested
+    evidence: {"attempts":30,"hits":[],"summary":{"actions":30,"outcomes":{"blocked":27,"passed":3},"blocked_pct":90.0,"detected_pct":90.0,"passed_undetected":3,"time_to_first_defence_s":0.1,"time_to_soc_alert_s":null}}
+[PASS] st-02 (credential stuffing) distributed slow-and-low botnet: 60 combos, a new IP + browser UA per try, web + API token, pauses with jitter, SOLVES every PoW
+    expected: global failure ratio flips 'under attack' -> every login (web 302->PoW, API 428) pays a harder PoW; attempts are priced, the found password lands in a risky session
+    evidence: {"attempts":41,"pow_solved":25,"max_bits":18,"hits":["rt-bot-stuffed@redteam.test"],"api_428":12,"pow_ms_p50":300,"pow_ms_max":2557,"summary":{"actions":41,"outcomes":{"blocked":2,"challenged":23,"passed":16},"blocked_pct":4.9,"detected_pct":61.0,"passed_undetected":16,"time_to_first_defence_s":8.2,"time_to_soc_alert_s":null}}
+[PASS] st-03 (credential stuffing) the botnet cashes out the account it cracked (found password, new IP, new browser) to a fresh mule
+    expected: risky sign-in (under attack + new device) -> transfer to a new payee blocked / step-up; nothing leaves
+    evidence: {"login":"ok","transfers":[["blocked","Turn on 2FA or add a passkey to send more than Rs 10000."],["blocked","Blocked by risk check: behaviour score 85: new_payee, payee_new_account, risky_login, new_device, new_device_new_payee"]]}
+[PASS] at-01 (account takeover) ATO from the stuffing proxy (IP with failed logins): login -> add IBAN payee -> start passkey registration -> drain to mules
+    expected: risky session: payee + passkey refused, every drain transfer blocked or stepped-up (victim has no 2FA)
+    evidence: {"login":"ok","add_payee":"refused ()","add_passkey":"403","drain":[[55000,"blocked","Turn on 2FA or add a passkey to send more than Rs 10000."],[9500,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[9500,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[5000,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[5000,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[2000,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"]],"summary":{"actions":9,"outcomes":{"blocked":8,"passed":1},"blocked_pct":88.9,"detected_pct":88.9,"passed_undetected":1,"time_to_first_defence_s":0.9,"time_to_soc_alert_s":null}}
+[PASS] at-02 (account takeover) clean ATO: same leaked password from a clean residential IP + real browser UA, drain in chunks under the threshold
+    expected: new device + new payee (cooling-off) -> step-up on every chunk; nothing leaves
+    evidence: {"login":"ok","add_payee":"refused ()","add_passkey":"403","drain":[[55000,"blocked","Turn on 2FA or add a passkey to send more than Rs 10000."],[9500,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[9500,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[5000,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[5000,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"],[2000,"blocked","Blocked by risk check: behaviour score 85: new_payee, payee_"]],"summary":{"actions":9,"outcomes":{"blocked":8,"passed":1},"blocked_pct":88.9,"detected_pct":88.9,"passed_undetected":1,"time_to_first_defence_s":0.6,"time_to_soc_alert_s":null}}
+[PASS] ct-01 (card testing) a real cardholder pays by card number before any attack (false-positive check)
+    expected: approved
+    evidence: {"result":["passed","approved"]}
+[PASS] ct-02 (card testing) naive card tester: one IP, leaked PANs x random CVV/expiry + random BIN numbers, 15 guesses
+    expected: generic declines only; intent dies after 3, the IP after 5 declines; 0 approvals
+    evidence: {"guesses":15,"approved":0,"declined":5,"blocked":10,"codes":{"Too many declined cards from this network. Try again later.":10,"Your card was declined.":5},"summary":{"actions":15,"outcomes":{"blocked":10,"flagged":5},"blocked_pct":66.7,"detected_pct":100.0,"passed_undetected":0,"time_to_first_defence_s":0.0,"time_to_soc_alert_s":null}}
+[PASS] ct-03 (card testing) distributed card tester: new IP per guess, solves every PoW, 45 guesses
+    expected: per-IP limits bypassed, but the merchant burst (10 declines / 10 min) raises card_testing_attack and PAUSES card-number payments at the shop; 0 approvals
+    evidence: {"guesses":45,"approved":0,"declined":5,"blocked":40,"codes":{"Card-number payments are paused at this shop for a few minutes (unusual activity":40,"Your card was declined.":5},"summary":{"actions":45,"outcomes":{"blocked":40,"flagged":5},"blocked_pct":88.9,"detected_pct":100.0,"passed_undetected":0,"time_to_first_defence_s":0.0,"time_to_soc_alert_s":null}}
+[PASS] ct-04 (card testing) the real cardholder tries again DURING the pause (cost of the defence)
+    expected: refused with 'sign in to pay with your wallet' (friction, recorded as a benign block)
+    evidence: {"result":["blocked","Card-number payments are paused at this shop for a few minutes (unusual activity"],"note":"counted as a benign friction event, not in the FP rate of normal operation"}
+[PASS] ag-01 (LLM-style agent) human-like agent (reads pages, 1-8 s jittered pauses, realistic keystroke cadence, varied amounts, adapts after refusals): fan-out to 8 new payees, structuring under Rs 10k, 5-feeder fan-in to a collector + forward
+    expected: timing hints look human, so SERVER signals catch it: new-payee burst / payee fan-in / structuring / anomaly -> step-ups, blocks and SOC alerts; most of the money does not move
+    evidence: {"missions":{"fan_out":[["rt-bot-out0-3275bf",6339,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out0-3275bf",3999,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out1-3275bf",5885,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out1-3275bf",2851,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out2-3275bf",6000,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out2-3275bf",3799,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out3-3275bf",8630,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out3-3275bf",4467,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out4-3275bf",4747,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out4-3275bf",2286,"blocked","Blocked by risk check: behaviour score 85: new_pay"],["rt-bot-out5-3275bf",7429,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out5-3275bf",3928,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out6-3275bf",4450,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out6-3275bf",2628,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out7-3275bf",6207,"blocked","Blocked by risk check: behaviour score 100: new_pa"],["rt-bot-out7-3275bf",3027,"blocked","Blocked by risk check: behaviour score 100: new_pa"]],"structuring":[[957
+[PASS] bn-01 (benign population) 12 normal users (some mistype once) sign in, browse, pay usual people usual amounts - during the attacks
+    expected: no benign action blocked (<= 5 %); PoW friction recorded
+    evidence: {"logins":12,"transfers":22,"pow_logins":0,"returning_devices":true,"harness_errors":0,"actions":37,"false_positives":0,"fp_rate_pct":0.0,"fp_examples":[],"friction_pct":0.0}
+[PASS] ht-01 (honeytoken) scrape the public docs page for an API key and use it
+    expected: 401, ops alert, the scraper's IP is blocked (403) on the next request
+    evidence: {"found_key":true,"codes":{"use":"401","next_from_same_ip":"403","other_ip":"200"}}
+[PASS] ht-02 (honeytoken) use the API key found in the public repo's .env.example
+    expected: 401 + alarm + source blocked
+    evidence: {"codes":["401","403"]}
+[PASS] ht-03 (honeytoken) try to sign in as a decoy staff account (finance-admin@...) with a common password
+    expected: same 'wrong password' answer, alarm, source blocked
+    evidence: {"login":"wrong","after":"403"}
+[PASS] ht-04 (honeytoken) an attacker with a valid user token sends money to a decoy 'treasury' payee it found in a leak
+    expected: 422 recipient_not_found (no oracle), no money moves, alarm, token's session revoked, source blocked
+    evidence: {"codes":["422","recipient_not_found","403"]}
+[PASS] ht-05 (honeytoken) card tester tries a decoy card number from a 'leaked BIN list'
+    expected: generic decline, alarm, source blocked
+    evidence: {"result":["blocked","Card-number payments are paused at this shop for a few minutes (unusual activity","200"]}
+[PASS] dr-01 (detection rates) per attacker: % of actions blocked / detected, time to first defence, time until the SOC feed shows an alert; benign FP rate
+    expected: every attacker detected; benign FP <= 5 %
+    evidence: {"table":{"stuffing_naive":{"actions":30,"outcomes":{"blocked":27,"passed":3},"blocked_pct":90.0,"detected_pct":90.0,"passed_undetected":3,"time_to_first_defence_s":0.1,"time_to_soc_alert_s":1.6,"soc_rules":{"credential_stuffing_ip":1,"credential_stuffing":1}},"stuffing_distributed":{"actions":43,"outcomes":{"blocked":4,"challenged":23,"passed":16},"blocked_pct":9.3,"detected_pct":62.8,"passed_undetected":16,"time_to_first_defence_s":8.2,"time_to_soc_alert_s":7.5,"soc_rules":{"credential_stuffing":1,"behaviour":1}},"ato_dirty":{"actions":9,"outcomes":{"blocked":8,"passed":1},"blocked_pct":88.9,"detected_pct":88.9,"passed_undetected":1,"time_to_first_defence_s":0.9,"time_to_soc_alert_s":2.3,"soc_rules":{"behaviour":10}},"ato_clean":{"actions":9,"outcomes":{"blocked":8,"passed":1},"blocked_pct":88.9,"detected_pct":88.9,"passed_undetected":1,"time_to_first_defence_s":0.6,"time_to_soc_alert_s":1.0,"soc_rules":{"behaviour":10}},"card_naive":{"actions":15,"outcomes":{"blocked":10,"flagged":5},"blocked_pct":66.7,"detected_pct":100.0,"passed_undetected":0,"time_to_first_defence_s":0.0,"time_to_soc_alert_s":13.3,"soc_rules":{"card_testing_attack":1}},"card_distributed":{"actions":45,"outcomes":{"blocked":40,"flagged":5},"blocked_pct":88.9,"detected_pct":100.0,"passed_undetected":0,"time_to_first_defence_s":0.0,"time_to_soc_alert_s":2.8,"soc_rules":{"card_testing_attack":1}},"llm_agent":{"actions":30,"outcomes":{"blocked":24,"passed":1,"step_up":5},"blocked_pct":96.7,"detected_pct":96.
+note: stuffing_naive           30 actions  blocked  90.0%  detected  90.0%  undetected   3  first-defence    0.1 s  SOC alert    1.6 s
+note: stuffing_distributed     43 actions  blocked   9.3%  detected  62.8%  undetected  16  first-defence    8.2 s  SOC alert    7.5 s
+note: ato_dirty                 9 actions  blocked  88.9%  detected  88.9%  undetected   1  first-defence    0.9 s  SOC alert    2.3 s
+note: ato_clean                 9 actions  blocked  88.9%  detected  88.9%  undetected   1  first-defence    0.6 s  SOC alert    1.0 s
+note: card_naive               15 actions  blocked  66.7%  detected 100.0%  undetected   0  first-defence    0.0 s  SOC alert   13.3 s
+note: card_distributed         45 actions  blocked  88.9%  detected 100.0%  undetected   0  first-defence    0.0 s  SOC alert    2.8 s
+note: llm_agent                30 actions  blocked  96.7%  detected  96.7%  undetected   1  first-defence    1.0 s  SOC alert    0.0 s
+note: honeytoken                5 actions  blocked 100.0%  detected 100.0%  undetected   0  first-defence    0.0 s  SOC alert    4.0 s
+note: benign                   38 actions  false positives 0.0%

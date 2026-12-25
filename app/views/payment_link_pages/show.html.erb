@@ -1,0 +1,21 @@
+<% content_for :bare, true %>
+<% content_for :title, "Pay #{@link.merchant.name}" %>
+<div class="checkout"><section class="card" aria-label="Payment link">
+  <%= render "shared/merchant_head", merchant: @link.merchant, sub: @link.description, test: @link.mode == "test" %>
+  <% if @link.usable? %>
+    <%= form_with url: payment_link_page_path(@link.public_id), data: (@link.open_amount? ? { controller: "amount", amount_verb_value: "Continue with" } : {}) do |f| %>
+      <% if @link.open_amount? %>
+        <%= render "shared/amount_field", chips: [500, 1000, 2500] %>
+        <%= render "shared/pow", pow: pow_fields %>
+        <%= f.submit "Continue to pay", class: "btn primary block xl mt", data: { amount_target: "button" } %>
+      <% else %>
+        <div class="center"><div class="small muted">Amount</div><div class="big-amount"><%= rs(@link.amount_minor) %></div></div>
+        <%= render "shared/pow", pow: pow_fields %>
+        <%= f.submit "Continue to pay #{rs(@link.amount_minor)}", class: "btn primary block xl mt" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= empty_state("link", "This link is #{@link.state}", "Ask #{@link.merchant.name} for a new one.") %>
+  <% end %>
+</section>
+<p class="secured"><%= icon("lock", cls: "sm") %> Secured by QasidPay</p></div>

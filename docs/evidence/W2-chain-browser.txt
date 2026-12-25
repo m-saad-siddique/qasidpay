@@ -1,0 +1,11 @@
+samples {"pay":"[redacted]","block":11895,"stx":"0x1bac55323e4fc6ed29b2d5065b05f1e1a10f69e87c185052baf9f2cd5e6a1ea8","pi":"pi_j5hXoLd83uGo7zm6BmYE","atx":"0xe5fbc788b0a668de6d39b8fa20fd1f2897f2d115b9d2cf556f06395766768566"}
+1-public-explorer: /chain -> /chain "QasidChain explorer"
+2-block: /chain/blocks/11895 -> /chain/blocks/11895 "Block #11895 · QasidChain"
+3-settlement-tx: /chain/tx/0x1bac55323e4fc6ed29b2d5065b05f1e1a10f69e87c185052baf9f2cd5e6a1ea8 -> /chain/tx/0x1bac55323e4fc6ed29b2d5065b05f1e1a10f69e87c185052baf9f2cd5e6a1ea8 "Tx 0x1bac5532…6a1ea8 · QasidChain"
+4-anchor-verified: verify result = cx-verify ok mt ✓ Ledger block matches the chain
+RECOMPUTED FROM 2 ENTRIES
+9fde02baf702f13bb79a56bb81fa0daef4f53e65f1b5d23227ff147627b2b
+5-checkout-receipt: /pay/pi_mAfJ4NzPeyjNBxzHtKSm?secret=[redacted] -> /pay/pi_mAfJ4NzPeyjNBxzHtKSm "Pay Chai Corner"
+ops login -> /pay/pi_mAfJ4NzPeyjNBxzHtKSm
+6-ops-explorer-live: /ops/chain -> /ops/chain "QasidChain · Ops"
+console errors: none

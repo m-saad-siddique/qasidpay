@@ -1,0 +1,32 @@
+<% content_for :heading, @mine ? "Your request" : "Payment request" %>
+<div class="pay-card">
+  <section class="card pad-l qr-card">
+    <div class="pay-hero"><%= avatar(@req.requester.full_name, size: "xl") %><div class="who"><%= @req.requester.full_name %></div><div class="handle">@<%= @req.requester.handle %> requests</div></div>
+    <div class="big-amount mt-s"><%= rs(@req.amount_minor) %></div>
+    <% if @req.note.present? %><p class="muted"><%= @req.note %></p><% end %>
+    <%= status_badge(@req.status) %>
+    <% if @mine %>
+      <% url = payment_request_url(@req.token) %>
+      <div data-controller="clipboard" data-clipboard-text-value="<%= url %>"><%= qr_svg(url) %>
+        <div class="btn-row center-row"><button type="button" class="btn" data-action="clipboard#copy"><%= icon("copy") %><span class="lbl">Copy link</span></button><button type="button" class="btn primary" data-action="clipboard#share"><%= icon("share") %><span class="lbl">Share</span></button></div></div>
+      <p class="hint">Expires <%= l(@req.expires_at, format: :short) %><%= " · sent to @#{@req.payer.handle}" if @req.payer %></p>
+    <% elsif @req.payable? %>
+      <% step_up = params[:step_up] == "1" %>
+      <%# W8: paying a request is a transfer: passkey/TOTP above the threshold or when the behaviour score asks (step_up=1) %>
+      <%= form_with url: pay_payment_request_path(@req.token), class: "block mt", data: { controller: "webauthn behaviour", action: "submit->webauthn#stepUp",
+            webauthn_options_url_value: options_step_up_path, webauthn_enabled_value: current_user.passkeys?, webauthn_verify_url_value: step_up_path,
+            webauthn_purpose_value: "transfer", webauthn_threshold_value: step_up ? 0 : User::STEP_UP_THRESHOLD, webauthn_target_value: @req.requester.handle } do |f| %>
+        <%= hidden_field_tag :idempotency_key, @idempotency_key, id: nil %>
+        <%= hidden_field_tag :amount, format("%.2f", @req.amount_minor / 100.0), id: nil %>
+        <%= hidden_field_tag :bh, "", id: nil, data: { behaviour_target: "field" } %>
+        <%= hidden_field_tag :step_up, "1", id: nil if step_up %>
+        <% if current_user.totp_enabled && (step_up || @req.amount_minor > User::STEP_UP_THRESHOLD) %>
+          <div class="field"><%= f.label :totp_code, "2FA code#{' (or approve with your passkey)' if current_user.passkeys?}", class: "small" %><%= f.text_field :totp_code, class: "otp", inputmode: "numeric", maxlength: 6, autocomplete: "one-time-code" %></div>
+        <% end %>
+        <%= f.submit "Pay #{rs(@req.amount_minor)}", class: "btn primary block xl", data: { turbo_submits_with: "Paying…" } %>
+        <% if current_user.passkeys? %><p class="hint center" aria-live="polite"><span data-webauthn-target="status"></span></p><% end %>
+      <% end %>
+      <%= button_to "Decline", decline_payment_request_path(@req.token), class: "btn ghost block mt-s", form: { class: "block" } %>
+    <% end %>
+  </section>
+</div>

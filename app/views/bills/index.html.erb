@@ -1,0 +1,39 @@
+<%= page_header("Bills & top-ups", "Electricity, gas, internet and mobile — look the bill up, then pay from your wallet.", back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <div class="stack">
+    <section class="card pad-l" aria-labelledby="b1-h">
+      <ol class="steps"><li class="<%= @bill ? 'done' : 'on' %>">Find your bill</li><li class="<%= 'on' if @bill %>">Pay</li></ol>
+      <h2 id="b1-h" class="sr-only">Find your bill</h2>
+      <% if @billers.empty? %><%= empty_state("bolt", "Biller network unreachable", "Try again in a minute.") %><% else %>
+      <%= form_with url: inquiry_bills_path, class: "stack-form" do |f| %>
+        <label>Biller <%= f.select :biller, grouped_options_for_select(@billers.transform_keys(&:humanize).transform_values { |bs| bs.map { [_1["name"], _1["code"]] } }, params[:biller]) %></label>
+        <label>Consumer / reference / mobile number <%= f.text_field :consumer, placeholder: "0123456789012 or 03001234567", maxlength: 24, required: true, inputmode: "numeric" %></label>
+        <%= f.submit "Look up bill", class: "btn #{@bill ? '' : 'primary'}" %>
+      <% end %><% end %>
+      <p class="hint">Sandbox: a consumer number ending in 000 has no bill.</p>
+    </section>
+    <% if @bill %>
+    <section class="card pad-l" aria-labelledby="b2-h"><h2 id="b2-h">Pay <%= @bill.dig("biller", "name") %></h2>
+      <table class="kv">
+        <tr><td>Consumer</td><td class="mono"><%= @bill["consumer"] %></td></tr>
+        <% if @bill["customer_name"] %><tr><td>Name on bill</td><td><%= @bill["customer_name"] %></td></tr><% end %>
+        <% if @bill["amount"] %><tr><td>Amount due (<%= @bill["billing_month"] %>)</td><td class="num strong"><%= rs(@bill["amount"]) %></td></tr><tr><td>Due date</td><td><%= @bill["due_date"] %></td></tr><% end %>
+      </table>
+      <%= form_with url: bills_path, class: "stack-form mt" do |f| %>
+        <%= f.hidden_field :biller, value: @bill.dig("biller", "code") %><%= f.hidden_field :consumer, value: @bill["consumer"] %>
+        <%= f.hidden_field :customer_name, value: @bill["customer_name"] %><%= f.hidden_field :idempotency_key, value: @idempotency_key %>
+        <div class="form-grid">
+          <label>Amount (Rs) <%= f.text_field :amount, value: (format("%.2f", @bill["amount"] / 100.0) if @bill["amount"]), inputmode: "decimal", placeholder: "Top-up amount", required: true %></label>
+          <% if current_user.totp_enabled %><label>2FA (large bills) <%= f.text_field :totp_code, maxlength: 6, inputmode: "numeric", autocomplete: "one-time-code" %></label><% end %>
+        </div>
+        <%= f.submit @bill["amount"] ? "Pay #{rs(@bill['amount'])}" : "Pay", class: "btn primary block xl", data: { turbo_submits_with: "Paying…" } %>
+      <% end %></section>
+    <% end %>
+  </div>
+  <section class="card" aria-labelledby="rb-h"><h2 id="rb-h">Recent bills</h2>
+    <% if @payments.empty? %><%= empty_state("receipt", "No bills paid yet") %><% else %>
+    <div class="list"><% @payments.each do |b| %>
+      <div class="li"><%= icon_avatar("bolt") %><div class="li-main"><span class="t"><%= b.biller_name %></span><span class="s mono"><%= b.consumer_number %><%= " · receipt #{b.bank_transfer.external_ref}" if b.bank_transfer&.external_ref %></span></div>
+        <div class="li-end"><span class="amt"><%= rs(b.amount_minor) %></span><%= status_badge(b.bank_transfer&.status || b.status) %></div></div>
+    <% end %></div><% end %></section>
+</div>

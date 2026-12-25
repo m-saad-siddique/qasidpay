@@ -1,0 +1,40 @@
+<%= page_header(authenticated? && current_user.merchant ? "Developers" : "Developer docs", "Accept wallet payments with three calls. Use sk_test_ keys against the sandbox book.") %>
+<%= developer_tabs if authenticated? && current_user.merchant %>
+<div class="grid g2">
+  <div class="card"><h2>1 · Create a payment intent</h2><pre class="code">curl https://localhost:8443/api/v1/payment_intents \
+  -H "Authorization: Bearer sk_test_…" \
+  -H "Idempotency-Key: order-1042" \
+  -d amount=150000 -d description="Order #1042"</pre><p class="hint">Amounts are integers in paisa. Retrying with the same Idempotency-Key returns the same intent (header <code>Idempotent-Replayed: true</code>).</p></div>
+  <div class="card"><h2>2 · Send the customer to checkout</h2><pre class="code">https://localhost:8443/pay/{id}?secret={client_secret}</pre><p class="hint">Or confirm from the QasidPay app: <code>POST /api/v1/payment_intents/{id}/confirm</code> with the user's token and client_secret.</p></div>
+  <div class="card"><h2>3 · Receive the webhook</h2><pre class="code">POST your-url
+QasidPay-Signature: t=1766000000,v1=5f2c…
+{"id":"evt_…","type":"payment_intent.succeeded","data":{…}}</pre><p class="hint">Verify the HMAC, reject stale timestamps, dedupe on <code>id</code> — deliveries are at-least-once.</p></div>
+  <div class="card"><h2>4 · Sign your requests (recommended)</h2><pre class="code">curl https://localhost:8443/api/v1/payment_intents \
+  -H "Authorization: Bearer <%= docs_example_api_key %>" \
+  -H "QasidPay-Signature: t=1766000000,n=3f9a1c0e7b2d4a6f,v1=9c41…" \
+  -H "Idempotency-Key: order-1043" -d amount=150000</pre>
+    <p class="hint">string to sign = <code>QP1-HMAC-SHA256\n{t}\n{nonce}\n{METHOD}\n{path}\n{sorted query}\n{hex sha256(body)}</code>, HMAC-SHA256 with the key's signing secret (shown once when you enable signing). Timestamps outside ±300 s and reused nonces are refused. Turn on <b>Require signed requests</b> and a leaked bearer key alone is useless.</p></div>
+  <div class="card"><h2>Sandbox magic</h2><table>
+    <tr><td>amount ends in <b>13</b></td><td>declined · do_not_honor</td></tr>
+    <tr><td>amount ends in <b>99</b></td><td>risk_blocked</td></tr>
+    <tr><td>bank amount ends in <b>51</b></td><td>bank transfer fails</td></tr>
+    <tr><td>&gt; 50 req/s per key</td><td>429 + Retry-After</td></tr>
+    <tr><td>card amount ends in <b>05</b> / <b>30</b></td><td>fraud decline / forces 3-D Secure</td></tr>
+    <tr><td>dispute evidence <b>winning_evidence</b> / <b>losing_evidence</b></td><td>network decides won / lost</td></tr>
+    <tr><td>IBAN or Raast ID ending <b>0000</b></td><td>account not found</td></tr>
+    <tr><td>consumer number ending <b>000</b></td><td>no bill found</td></tr>
+    <tr><td>CNIC ending <b>9999</b> / name with "mismatch"</td><td>NADRA not found / low match</td></tr></table></div>
+  <div class="card"><h2>Conventions</h2><table>
+    <tr><td><code>QasidPay-Version: <%= Api::V1::BaseController::LATEST_VERSION %></code></td><td>pin a dated API version (echoed back)</td></tr>
+    <tr><td><code>?limit=&amp;starting_after=&amp;ending_before=</code></td><td>cursor pagination, <code>has_more</code></td></tr>
+    <tr><td><code>?expand[]=payment_intent</code></td><td>inline a related object</td></tr>
+    <tr><td><code>Idempotency-Key</code></td><td>required on every money-moving POST</td></tr></table>
+    <p class="hint">Machine-readable spec: <%= link_to "OpenAPI 3.1 (openapi.json)", api_v1_openapi_path %> — import it into Postman or generate a client.</p></div>
+</div>
+<div class="card mt"><h2>All endpoints</h2>
+  <div class="table-wrap"><table>
+    <% ApiSpec::OPS.each do |verb, path, summary, idem| %>
+      <tr><td><span class="badge <%= verb.to_s == "get" ? "ok" : "info" %>"><%= verb.upcase %></span></td><td><code>/api/v1<%= path %></code></td><td><%= summary %><%= " · Idempotency-Key" if idem %></td></tr>
+    <% end %>
+  </table></div>
+</div>

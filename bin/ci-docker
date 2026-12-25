@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs inside the "ci" container: security scans + the test suite.
+set -euo pipefail
+echo "== brakeman (static security analysis; any warning fails the build)"
+bundle exec brakeman -q --no-pager -w2 --no-summary || { echo "brakeman: warnings found"; exit 1; }
+echo "== bundler-audit (offline here: the ci container has no internet; bin/security-scan updates the advisory DB)"
+if [ -d "${HOME:-/tmp}/.local/share/ruby-advisory-db" ]; then bundle exec bundler-audit check; else echo "skipped: no advisory DB in this container"; fi
+echo "== tests"
+bin/rails db:create db:schema:load 2>/dev/null || bin/rails db:create db:migrate
+bin/rails test

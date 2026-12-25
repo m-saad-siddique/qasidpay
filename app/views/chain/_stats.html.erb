@@ -1,0 +1,15 @@
+<div id="chain-stats" class="grid g4 mt cx-kpis">
+  <div class="card kpi"><div class="k">Settlement finality</div>
+    <div class="v num"><%= ms_label(stats[:finality_p95]) %></div>
+    <div class="d muted">p95 · p50 <%= ms_label(stats[:finality_p50]) %> · payment → on-chain receipt · last hour (n=<%= stats[:finality_n] %>)</div></div>
+  <div class="card kpi"><div class="k">Anchoring lag</div>
+    <div class="v num"><%= ms_label(stats[:anchor_p95]) %></div>
+    <div class="d muted">p95 · p50 <%= ms_label(stats[:anchor_p50]) %> · ledger block sealed → anchored · last hour</div></div>
+  <div class="card kpi"><div class="k">Ledger blocks anchored</div>
+    <div class="v num"><%= number_with_delimiter(stats[:anchors]) %></div>
+    <div class="d <%= stats[:anchors_open].zero? ? 'pos' : 'muted' %>"><%= stats[:anchors_open].zero? ? "✓ all caught up" : "#{stats[:anchors_open]} in flight" %></div></div>
+  <div class="card kpi"><div class="k">Settlement receipts</div>
+    <div class="v num"><%= number_with_delimiter(stats[:legs]) %></div>
+    <div class="d <%= stats[:legs_failed].positive? ? 'neg' : (stats[:legs_open].zero? ? 'pos' : 'muted') %>">
+      <%= stats[:legs_failed].positive? ? "✗ #{stats[:legs_failed]} reverted" : (stats[:legs_open].zero? ? "✓ nothing queued" : "#{stats[:legs_open]} queued / in flight") %></div></div>
+</div>

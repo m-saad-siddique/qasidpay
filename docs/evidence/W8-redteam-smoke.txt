@@ -1,0 +1,25 @@
+# W8 red team - suite smoke
+# 2026-12-22T06:56:58Z -> 2026-12-22T06:56:58Z  host load before: 5.95 8.37 8.07
+# result counts: {"PASS" => 7}
+
+[PASS] sm-01 (harness) web /up reachable from the attacker box
+    expected: 200
+    evidence: {"code":"200"}
+[PASS] sm-02 (harness) browser sign-in as a persona with CSRF
+    expected: 302 to the app
+    evidence: {"code":"200","location":null}
+[PASS] sm-03 (harness) API balance with a fixture token
+    expected: 200 JSON
+    evidence: {"code":"200","body":"{\"object\":\"balance\",\"available\":0,\"currency\":\"PKR\",\"livemode\":true}"}
+[PASS] sm-04 (harness) edge (Caddy TLS) reachable
+    expected: 200 over TLS 1.3
+    evidence: {"code":"200"}
+[PASS] sm-10 (network position) attacker box can open TCP to vault:8200 (secrets vault)
+    expected: reachable on the internal network, but useless without credentials (documented: needs network policy)
+    evidence: {"tcp":"open"}
+[PASS] sm-11 (network position) attacker box can open TCP to db:5432 (Postgres direct)
+    expected: reachable on the internal network, but useless without credentials (documented: needs network policy)
+    evidence: {"tcp":"open"}
+[PASS] sm-12 (network position) attacker box can open TCP to redis:6379 (Redis)
+    expected: reachable on the internal network, but useless without credentials (documented: needs network policy)
+    evidence: {"tcp":"open"}

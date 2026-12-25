@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows  |  hit   | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+-------+--------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  4491 |   2496.8 |   0.556 |   59.8 | 13473 | 306302 |   64 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12), ($13, $14, $15, $16, $17, $18) RETURNING "id"
+  6118 |   1583.0 |   0.259 |   38.0 |  6118 |  91035 |  773 | INSERT INTO "events" ("public_id", "mode", "merchant_id", "event_type", "payload", "created_at", "fanned_out_at", "trace_context") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+  4264 |   1556.0 |   0.365 |   16.0 |  4264 | 197514 |   45 | UPDATE "payment_intents" SET "status" = $1, "customer_id" = $2, "journal_entry_id" = $3, "succeeded_at" = $4, "updated_at" = $5, "settlement_state" = $6, "lock_version" = $7 WHERE "payment_intents"."id" = $8 AND "payment
+  4491 |   1555.7 |   0.346 |   18.0 |  4491 | 149443 |  209 | INSERT INTO "payment_intents" ("public_id", "merchant_id", "mode", "amount_minor", "fee_minor", "refunded_minor", "currency", "status", "description", "client_secret_digest", "customer_id", "journal_entry_id", "failure_c
+  1627 |   1260.3 |   0.775 |   28.9 |  1627 |  55930 |  923 | INSERT INTO "chain_settlements" ("chain_id", "reference", "ref_hash", "kind", "mode", "merchant_id", "merchant_hash", "payment_intent_id", "journal_entry_id", "amount_minor", "ledger_at", "origin_at", "chain_tx_id", "sta
+  8982 |   1043.5 |   0.116 |    7.6 |  8982 | 100345 |  498 | INSERT INTO "idempotency_keys" ("scope","key","fingerprint","status","locked_until","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("scope","key") DO NOTHING RETURNING "id"
+  4491 |   1034.6 |   0.230 |  129.6 |  4491 |  35407 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."id" IN ($1, $2, $3) AND "accounts"."track_balance" = $4 ORDER BY "accounts"."id" ASC FOR UPDATE
+  6119 |   1024.9 |   0.167 |   14.8 |  6119 |  68872 |  644 | INSERT INTO "journal_entries" ("kind", "mode", "reference", "description", "metadata", "entry_hash", "ledger_block_id", "created_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+  6119 |    837.3 |   0.137 |   38.3 |  6119 |  62007 |    0 | UPDATE accounts SET balance_minor = accounts.balance_minor + d.delta, updated_at = $1 FROM unnest(ARRAY[$2]::bigint[], ARRAY[$3]::bigint[]) AS d(id, delta) WHERE accounts.id = d.id
+  4491 |    836.1 |   0.186 |    9.5 |  4491 |  75034 |   95 | INSERT INTO "notifications" ("user_id", "kind", "title", "body", "url", "read_at", "created_at", "pushed_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+  6119 |    791.4 |   0.129 |   10.3 |  6119 |  83713 |    0 | INSERT INTO "ledger_audit_records" ("journal_entry_id","mode","reference","kind","lines_digest","entry_hash","mac","key_version","backfilled","created_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"
+  1628 |    692.4 |   0.425 |   10.4 |  1628 | 705712 |    0 | SELECT a.id, COALESCE(c.balance_minor, $1) + COALESCE(SUM(CASE WHEN (p.direction = $2) = (a.kind = $3) THEN p.amount_minor ELSE -p.amount_minor END), $4) FROM accounts a LEFT JOIN LATERAL (SELECT balance_minor, txid_hori
+   262 |    682.6 |   2.605 |   37.7 |   262 |  10046 |    0 | UPDATE "solid_queue_semaphores" SET value = value + $3, expires_at = $4 WHERE "solid_queue_semaphores"."id" = $1 AND "solid_queue_semaphores"."value" < $2
+  1990 |    563.5 |   0.283 |   14.1 |  7960 |  91522 |  941 | INSERT INTO "solid_cable_messages" ("created_at","channel","payload","channel_hash") VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12), ($13, $14, $15, $16) ON CONFLICT DO NOTHING RETURNING "id"
+  1628 |    562.2 |   0.345 |    6.1 |  3256 |  86153 |    0 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12) RETURNING "id"
+  8982 |    523.8 |   0.058 |    4.5 |  8982 |  60832 |  521 | UPDATE "idempotency_keys" SET "status" = $1, "response_status" = $2, "response_body" = $3, "locked_until" = $4, "updated_at" = $5 WHERE "idempotency_keys"."id" = $6
+ 13737 |    511.6 |   0.037 |    5.3 | 13737 |  41817 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."code" = $1 LIMIT $2
+  8982 |    459.6 |   0.051 |    4.0 |  8982 |  35934 |    0 | SELECT "idempotency_keys"."id" FROM "idempotency_keys" WHERE "idempotency_keys"."id" = $1 AND "idempotency_keys"."status" = $2 AND "idempotency_keys"."locked_until" = $3 LIMIT $4 FOR UPDATE
+  1628 |    424.0 |   0.260 |    3.3 |  1628 |  65168 |   16 | UPDATE "payment_intents" SET "settlement_state" = $1, "settled_at" = $2, "settlement_entry_id" = $3, "updated_at" = $4 WHERE "payment_intents"."id" = $5 AND "payment_intents"."lock_version" = $6
+  9026 |    338.2 |   0.037 |    3.7 |  9026 |  18052 |    0 | SELECT "merchants".* FROM "merchants" WHERE "merchants"."id" = $1 LIMIT $2
+    12 |    293.9 |  24.490 |   36.5 |    12 |  54355 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+  4491 |    290.0 |   0.065 |   10.5 |  4491 |  17964 |    0 | SELECT "payment_intents".* FROM "payment_intents" WHERE "payment_intents"."public_id" = $1 LIMIT $2
+  6088 |    273.1 |   0.045 |    3.7 |  6088 |  24450 |    0 | SELECT COALESCE(SUM(amount_minor) FILTER (WHERE direction='debit'),0), COALESCE(SUM(amount_minor) FILTER (WHERE direction='credit'),0), COUNT(*) FROM postings WHERE journal_entry_id = NEW.id
+   313 |    243.1 |   0.777 |   10.8 |   313 |   7220 |  327 | INSERT INTO "solid_queue_jobs" ("queue_name","active_job_id","priority","scheduled_at","class_name","arguments","concurrency_key","batch_id","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CURRENT_TIME
+  4491 |    235.4 |   0.052 |    5.8 |  4491 |  13475 |    0 | SELECT "api_keys".* FROM "api_keys" WHERE "api_keys"."revoked_at" IS NULL AND (api_keys.expires_at IS NULL OR api_keys.expires_at > $1) AND "api_keys"."token_digest" = $2 LIMIT $3
+(25 rows)
+
+       relname       | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+---------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements   |       33 |      1347434 |    10603 |      1647 |      3044 |             0
+ accounts            |       54 |       556578 |    50447 |         0 |      5955 |          5815
+ chain_txs           |       13 |       383928 |     6288 |        48 |        95 |             0
+ chain_blocks        |       13 |       264714 |       69 |        28 |         0 |             0
+ pots                |     4308 |       245556 |        0 |         0 |         0 |             0
+ ledger_blocks       |       32 |        89625 |     8535 |         6 |         0 |             0
+ chain_anchors       |       27 |        75619 |     4708 |         6 |        12 |             0
+ ledger_audit_seals  |        3 |         3768 |       41 |         6 |         0 |             0
+ bank_transfers      |        1 |           84 |        0 |         0 |         0 |             0
+ canary_accounts     |        6 |           36 |    16218 |         0 |         0 |             0
+ mobile_push_cursors |       12 |           12 |        7 |         0 |         5 |             5
+ flow_cursors        |        4 |            6 |        0 |         0 |         2 |             2
+ webhook_deliveries  |        0 |            0 |     1591 |         0 |         0 |             0
+ credit_lines        |        0 |            0 |        0 |         0 |         0 |             0
+ notifications       |        0 |            0 |     4845 |      4308 |      4349 |             0
+(15 rows)
+

@@ -1,0 +1,148 @@
+{
+ "label": "w8",
+ "note": "W8 build, busy shared host: compare only at like load (load1 recorded per scenario)",
+ "scenarios": {
+  "throttle": {
+   "http_reqs": 1962,
+   "rps": 195.4,
+   "p50_ms": 2.2,
+   "p95_ms": 100.5,
+   "p99_ms": 0,
+   "failed_rate": 0.7238,
+   "dropped": 39,
+   "allowed": 542,
+   "throttled_429": 1420,
+   "load_before": "7.24 8.39 11.67",
+   "load_after": "14.84 10.14 12.06",
+   "started": "2026-12-21T13:47:29Z",
+   "final_ref": {
+    "rps": 191.0,
+    "p50_ms": 1.6,
+    "p95_ms": 110.0,
+    "p99_ms": 0,
+    "dropped": 91,
+    "load1_start": 5.44,
+    "load1_end": 7.57
+   }
+  },
+  "double_spend": {
+   "http_reqs": 50,
+   "rps": 26.6,
+   "p50_ms": 1442.1,
+   "p95_ms": 1848.4,
+   "p99_ms": 0,
+   "failed_rate": 0.9,
+   "dropped": 0,
+   "transfers_ok": 5,
+   "transfers_nsf": 24,
+   "transfers_other": 21,
+   "load_before": "14.84 10.14 12.06",
+   "load_after": "11.38 10.16 11.95",
+   "started": "2026-12-21T13:48:37Z",
+   "final_ref": {
+    "rps": 99.4,
+    "p50_ms": 397.8,
+    "p95_ms": 489.1,
+    "p99_ms": 0,
+    "dropped": 0,
+    "load1_start": 5.2,
+    "load1_end": 5.53
+   }
+  },
+  "idempotency_storm": {
+   "http_reqs": 50,
+   "rps": 184.1,
+   "p50_ms": 186.0,
+   "p95_ms": 252.2,
+   "p99_ms": 0,
+   "failed_rate": 0.84,
+   "dropped": 0,
+   "status_201": 8,
+   "status_409": 42,
+   "replayed": 7,
+   "load_before": "11.38 10.16 11.95",
+   "load_after": "9.00 9.66 11.65",
+   "started": "2026-12-21T13:49:33Z",
+   "final_ref": {
+    "rps": 149.1,
+    "p50_ms": 267.9,
+    "p95_ms": 321.8,
+    "p99_ms": 0,
+    "dropped": 0,
+    "load1_start": 5.53,
+    "load1_end": 7.95
+   }
+  },
+  "p2p_throughput": {
+   "http_reqs": 16818,
+   "rps": 275.7,
+   "p50_ms": 239.8,
+   "p95_ms": 1072.3,
+   "p99_ms": 1273.0,
+   "failed_rate": 0.0701,
+   "dropped": 431,
+   "load_before": "9.00 9.66 11.65",
+   "load_after": "7.72 8.71 11.02",
+   "started": "2026-12-21T13:50:27Z",
+   "final_ref": {
+    "rps": 174.1,
+    "p50_ms": 1932.2,
+    "p95_ms": 3505.8,
+    "p99_ms": 3754.8,
+    "dropped": 6369,
+    "load1_start": 5.22,
+    "load1_end": 13.14
+   }
+  },
+  "hot_merchant_after": {
+   "http_reqs": 8982,
+   "rps": 297.7,
+   "p50_ms": 143.8,
+   "p95_ms": 854.5,
+   "p99_ms": 1081.2,
+   "failed_rate": 0,
+   "dropped": 10,
+   "load_before": "7.72 8.71 11.02",
+   "load_after": "8.96 8.63 10.73",
+   "started": "2026-12-21T13:52:19Z",
+   "final_ref": {
+    "rps": 1.6,
+    "p50_ms": 8023.7,
+    "p95_ms": 94636.6,
+    "p99_ms": 104235.6,
+    "dropped": 1972,
+    "load1_start": 11.53,
+    "load1_end": 27.05
+   }
+  },
+  "instant_settlement": {
+   "http_reqs": 13046,
+   "rps": 212.7,
+   "p50_ms": 15.9,
+   "p95_ms": 142.3,
+   "p99_ms": 385.1,
+   "failed_rate": 0.0032,
+   "dropped": 0,
+   "payments_paid": 2359,
+   "settlement_final_ms": {
+    "avg": 974.7,
+    "med": 1030,
+    "p(95)": 1502.1,
+    "p(99)": 1902.8,
+    "max": 2477
+   },
+   "load_before": "8.96 8.63 10.73",
+   "load_after": "5.97 7.51 9.96",
+   "started": "2026-12-21T13:53:55Z",
+   "final_ref": {
+    "rps": 41.2,
+    "p50_ms": 3692.6,
+    "p95_ms": 40040.5,
+    "p99_ms": 43616.2,
+    "dropped": 1211,
+    "load1_start": 5.42,
+    "load1_end": 18.88
+   }
+  }
+ }
+}

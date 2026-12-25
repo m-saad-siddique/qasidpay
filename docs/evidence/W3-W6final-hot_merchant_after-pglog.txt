@@ -1,0 +1,16 @@
+db-1  | 2026-12-20 10:31:46.693 UTC [131781] LOG:  process 131781 still waiting for ShareLock on transaction 4837437 after 200.066 ms
+db-1  | 2026-12-20 10:31:46.819 UTC [131781] LOG:  duration: 280.252 ms  plan:
+db-1  | 2026-12-20 10:31:47.019 UTC [131662] LOG:  process 131662 still waiting for ShareLock on transaction 4837521 after 200.458 ms
+db-1  | 2026-12-20 10:31:47.129 UTC [131662] LOG:  duration: 264.995 ms  plan:
+db-1  | 2026-12-20 10:32:33.818 UTC [131656] LOG:  duration: 337.141 ms  plan:
+db-1  | 2026-12-20 10:32:36.985 UTC [129659] LOG:  process 129659 still waiting for ShareLock on transaction 4850889 after 201.875 ms
+db-1  | 2026-12-20 10:32:37.133 UTC [129659] LOG:  duration: 390.364 ms  plan:
+db-1  | 2026-12-20 10:32:37.246 UTC [128461] LOG:  duration: 595.454 ms  plan:
+db-1  | 2026-12-20 10:32:38.236 UTC [131373] LOG:  duration: 258.732 ms  plan:
+db-1  | 2026-12-20 10:32:40.698 UTC [131372] LOG:  process 131372 still waiting for ShareLock on transaction 4853265 after 201.865 ms
+db-1  | 2026-12-20 10:32:41.115 UTC [131780] LOG:  process 131780 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 201.056 ms
+db-1  | 2026-12-20 10:32:41.151 UTC [125143] LOG:  process 125143 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 204.556 ms
+db-1  | 2026-12-20 10:32:41.194 UTC [131783] LOG:  process 131783 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 208.597 ms
+db-1  | 2026-12-20 10:32:41.199 UTC [131781] LOG:  process 131781 still waiting for AccessExclusiveLock on object 0 of class 1262 of database 0 after 200.044 ms
+db-1  | 2026-12-20 10:32:42.424 UTC [124981] LOG:  process 124981 still waiting for ShareLock on transaction 4854483 after 200.038 ms
+db-1  | 2026-12-20 10:32:42.486 UTC [124981] LOG:  duration: 304.177 ms  plan:

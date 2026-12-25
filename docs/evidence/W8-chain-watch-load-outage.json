@@ -1,0 +1,24 @@
+{
+  "name": "load-outage",
+  "started_at": "2026-12-21T06:56:50Z",
+  "finished_at": "2026-12-21T06:59:27Z",
+  "samples": 196,
+  "heights": [
+    36009,
+    36059
+  ],
+  "heights_observed": 51,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {
+    "4": 104,
+    "2": 1
+  },
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

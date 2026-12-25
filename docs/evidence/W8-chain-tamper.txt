@@ -1,0 +1,17 @@
+[05:31:49] == W8 chain drill: tamper   host load  27.71 31.07 38.52 
+[05:31:57] start: heads 34670 34670 34670 34671  peers 3 3 3 3
+[05:32:16] before: heads 34673 34674 34674 34674; validator-4 data: 205M
+28 sst files
+[05:32:32] 1. validator 4 stopped; tampering: flipped bytes in 000206.sst, truncated 000148.sst, deleted 000205.sst
+[05:33:32]   after restart: container running restarts=0 health=starting; head -; peers -
+[05:33:34]   validator-4 log: 
+[05:34:06]   honest majority meanwhile: head 34691 -> 34696 (+5 blocks in 10s)
+[05:34:53]   3 payments during the tamper -> {"payments":3,"ledger_settled":3,"receipts":{"confirmed":3},"finality_ms":{"min":13966,"p50":14903,"max":15755},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":85262,"db_receipts_confirmed":85262}
+[05:34:53] 2. recovery: stop, wipe validator 4's data dir, full sync from peers
+[05:43:51]   validator 4 re-synced to 34824 (target 34709) in 535s; hash at 34667 = 0x63dc069c8e7bbf08cc555fd20ff4e1ec2eb0e6cc9ecc754bcd77b2320e8315ae (honest 0x63dc069c8e7bbf08cc555fd20ff4e1ec2eb0e6cc9ecc754bcd77b2320e8315ae)
+[05:44:02]   peers 3 3 3 3 heads 34826 34826 34826 34827
+[05:44:10] reorg watch: PASS: one hash per height on every node (no fork, no reorg) heights [34668, 34827] observed 160 conflicts 0
+[05:44:14]   oracle: {"ok":true,"chain_id":7337,"checks":{"anchors_test":{"status":"ok","problems":[],"stats":{"checked":1472,"chain_height":1472,"min_age_s":30}},"anchors_live":{"status":"ok","problems":[],"stats":{"checked":28,"chain_height":28,"min_age_s":30}}},"duplicate_settlement_refs":0,"duplicate_anchor_heights":0,"duplicate_nonces":0,"open_txs_older_than_2min":0,"failed_legs":0,"validators_up":4,"validators_in_set":4,"heads":[34830,34830,34830,34830],"peers":[3,3,3,3],"relayer_leader":true,"receipts_db_confirmed":85262,"contract_record_count":85262}
+[05:44:14] done
+[05:44:14] restore: reconnecting networks, starting validators + relayer
+[05:44:26] restore: 4 validators healthy, peers 3 3 3 3, heads 34832 34832 34833 34833

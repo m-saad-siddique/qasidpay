@@ -1,0 +1,35 @@
+<%= page_header("Scheduled payments", "Standing orders run once per date, exactly once — even if the job runs twice.", back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="sch-h"><h2 id="sch-h">Your schedules</h2>
+    <% if @orders.empty? %><%= empty_state("calendar", "No scheduled payments", "Rent, fees, savings — set it once.") %><% else %>
+    <div class="list">
+      <% @orders.each do |o| %>
+        <div class="li"><%= icon_avatar("calendar") %>
+          <div class="li-main"><span class="t"><%= o.payee_label %></span><span class="s"><%= o.frequency.humanize %> · next <%= o.next_run_on %><%= " · until #{o.end_on}" if o.end_on %> · <%= pluralize(o.runs_count, "run") %></span>
+            <% if o.last_error %><span class="s neg-text">Last error: <%= o.last_error %></span><% end %></div>
+          <div class="li-end"><span class="amt"><%= rs(o.amount_minor) %></span><%= status_badge(o.status) %>
+            <% if o.status == "active" %><%= button_to "Cancel", cancel_scheduled_transfer_path(o.public_id), class: "btn sm ghost" %><% end %></div></div>
+      <% end %>
+    </div><% end %>
+  </section>
+  <section class="card" aria-labelledby="ns-h"><h2 id="ns-h">New schedule</h2>
+    <% su = params[:step_up] == "1" %>
+    <%= form_with url: scheduled_transfers_path, class: "stack-form", data: { controller: "webauthn behaviour", action: "submit->webauthn#stepUp",
+          webauthn_options_url_value: options_step_up_path, webauthn_enabled_value: current_user.passkeys?, webauthn_verify_url_value: step_up_path,
+          webauthn_purpose_value: "standing_order", webauthn_threshold_value: su ? 0 : User::STEP_UP_THRESHOLD, webauthn_target_field_value: "beneficiary recipient" } do |f| %>
+      <%= hidden_field_tag :bh, "", id: nil, data: { behaviour_target: "field" } %><%# W8: behaviour hint %>
+      <%= hidden_field_tag :step_up, "1", id: nil if su %>
+      <label>To a saved bank payee <%= f.select :beneficiary, [["— none —", ""]] + @beneficiaries.map { [_1.nickname, _1.public_id] } %></label>
+      <label>or a QasidPay user <%= f.text_field :recipient, placeholder: "@handle" %></label>
+      <div class="form-grid">
+        <label>Amount <%= f.text_field :amount, inputmode: "decimal", placeholder: "25,000", required: true %></label>
+        <label>How often <%= f.select :frequency, ScheduledTransfer::FREQUENCIES.map { [_1.humanize, _1] }, selected: "monthly" %></label>
+        <label>First payment <%= f.date_field :start_on, value: Date.current + 1 %></label>
+        <label>Last payment (optional) <%= f.date_field :end_on %></label>
+      </div>
+      <label>Note <%= f.text_field :note, maxlength: 140, placeholder: "Rent" %></label>
+      <% if current_user.totp_enabled %><label>2FA code (above Rs <%= number_with_delimiter(User::STEP_UP_THRESHOLD / 100) %>, or if asked) <%= f.text_field :totp_code, class: "otp", inputmode: "numeric", maxlength: 6, autocomplete: "one-time-code" %></label><% end %>
+      <% if current_user.passkeys? %><p class="hint" aria-live="polite">Large schedules need your passkey. <span data-webauthn-target="status"></span></p><% end %>
+      <%= f.submit "Schedule it", class: "btn primary" %>
+    <% end %></section>
+</div>

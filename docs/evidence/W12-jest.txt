@@ -1,0 +1,43 @@
+# W12 mobile JS unit tests (2026-12-21T04:07:06Z) - npx jest --verbose
+PASS __tests__/money_qr.test.ts
+  money: integer minor units only
+    ✓ format (58 ms)
+    ✓ parse without floats (0.1 + 0.2 style bugs impossible) (5 ms)
+    ✓ keypad keeps at most 2 decimals and 12 digits (2 ms)
+  QR classification (display only; the server decides)
+    ✓ own links (5 ms)
+    ✓ foreign hosts, http, lookalikes and junk are unknown (4 ms)
+
+PASS __tests__/client.test.ts
+  ✓ signed request carries all QP headers and a canonical-string signature (17 ms)
+  ✓ presence_required -> one retry with the biometric key, same body and Idempotency-Key, new nonce (4 ms)
+  ✓ presence cancelled by the user surfaces as an error, nothing is retried (84 ms)
+  ✓ timestamp_skew -> adopts QP-Server-Time and retries once (2 ms)
+  ✓ token_expired -> refresh handler runs once (single flight) for parallel requests (6 ms)
+  ✓ refresh is signed without a bearer token (ath "-") (2 ms)
+  ✓ refresh_token_reused / device_revoked wipe the in-memory session and notify (3 ms)
+  ✓ 304 Not Modified keeps what the screen has (3 ms)
+  ✓ uuid v4 from random bytes (6 ms)
+
+PASS __tests__/crypto.test.ts
+  sha256
+    ✓ NIST vectors (196 ms)
+    ✓ padding boundaries 55/56/63/64 bytes (1 ms)
+    ✓ utf8 encodes BMP + astral characters like the server (8 ms)
+  QP-SIG-1 canonical string
+    ✓ matches the server byte for byte (golden vector from Mobile::Signature.canonical) (3 ms)
+    ✓ presence variant only changes the first line (5 ms)
+    ✓ no access token -> ath "-" (refresh) (1 ms)
+    ✓ any change to amount, payee or path changes the signed string (1 ms)
+    ✓ rejects bad nonce / timestamp / path (49 ms)
+    ✓ enrollment proof payload matches the server (3 ms)
+    ✓ headers (1 ms)
+
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        2.644 s, estimated 4 s
+Ran all test suites.
+
+# npx tsc --noEmit (app) and npx tsc -p e2e/tsconfig.json
+tsc: 0 errors

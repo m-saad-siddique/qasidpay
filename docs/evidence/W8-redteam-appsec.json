@@ -1,0 +1,1014 @@
+{
+  "suite": "appsec",
+  "started_at": "2026-12-22T06:39:11Z",
+  "finished_at": "2026-12-22T06:41:03Z",
+  "host_load_before": "7.66 7.31 6.76",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 50
+  },
+  "notes": [
+    "run 1ba8ddf0; pre errors: {}",
+    "mobile enrollment: devices mdev_fSlDbduMdI0hvER1EKuC, mdev_w5XtrwD9m6PbZpktYljb"
+  ],
+  "results": [
+    {
+      "id": "su-01",
+      "category": "step-up bypass",
+      "technique": "a session holding a passkey grant for Rs 12,000 to payee spends it on Rs 20,000 to payee, then on Rs 12,000 to payee2",
+      "expected": "both refused (grant digest binds amount + payee); the exact action (Rs 12,000 -> payee) then works once",
+      "result": "PASS",
+      "ms": 440,
+      "evidence": {
+        "other_amount": [
+          "302",
+          "https://web/transfers/new"
+        ],
+        "other_payee": [
+          "302",
+          "https://web/transfers/new"
+        ],
+        "exact": [
+          "302",
+          "https://web/transfers/tr_9z6UbB38i63GOh4c"
+        ],
+        "reuse": [
+          "302",
+          "https://web/transfers/new"
+        ]
+      }
+    },
+    {
+      "id": "su-02",
+      "category": "step-up bypass",
+      "technique": "Rs 15,000 transfer with no code, a wrong code, an empty code, code[]= array, a code with spaces/unicode digits",
+      "expected": "every variant refused; no transfer",
+      "result": "PASS",
+      "ms": 910,
+      "evidence": {
+        "results": [
+          [
+            "302",
+            "https://web/transfers/new"
+          ],
+          [
+            "302",
+            "https://web/transfers/new"
+          ],
+          [
+            "302",
+            "https://web/transfers/new"
+          ],
+          [
+            "302",
+            "https://web/transfers/new"
+          ],
+          [
+            "302",
+            "https://web/transfers/new"
+          ],
+          [
+            "302",
+            "https://web/transfers/new"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "su-03",
+      "category": "step-up bypass",
+      "technique": "a valid TOTP code approves Rs 15,000 to payee; the same code is replayed for payee2 (web) and on the API",
+      "expected": "first works, every replay refused (codes are single use: atomic last_totp_step CAS)",
+      "result": "PASS",
+      "ms": 233,
+      "evidence": {
+        "first": [
+          "302",
+          "https://web/transfers/tr_laXXbhDyf56c916u"
+        ],
+        "replay_web": [
+          "302",
+          "https://web/transfers/new"
+        ],
+        "replay_api": [
+          "403",
+          "otp_required"
+        ]
+      }
+    },
+    {
+      "id": "su-04",
+      "category": "step-up bypass",
+      "technique": "race: 12 parallel Rs 15,000 API transfers with the SAME fresh TOTP code",
+      "expected": "exactly one succeeds",
+      "result": "PASS",
+      "ms": 15702,
+      "evidence": {
+        "statuses": {
+          "201": 1,
+          "403": 11
+        }
+      }
+    },
+    {
+      "id": "su-05",
+      "category": "step-up bypass",
+      "technique": "downgrade: API transfer of Rs 15,000 without otp, with otp=null/[]/{}, livemode=false + mode=test to dodge the check",
+      "expected": "403 otp_required (or 400) for each; nothing sent",
+      "result": "PASS",
+      "ms": 112,
+      "evidence": {
+        "results": [
+          [
+            "403",
+            "otp_required"
+          ],
+          [
+            "403",
+            "otp_required"
+          ],
+          [
+            "400",
+            "parameter_invalid"
+          ],
+          [
+            "400",
+            "parameter_invalid"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cs-01",
+      "category": "CSRF",
+      "technique": "money form POST (victim's cookie) with NO authenticity_token",
+      "expected": "422, no transfer (oracle)",
+      "result": "PASS",
+      "ms": 20,
+      "evidence": {
+        "status": "422"
+      }
+    },
+    {
+      "id": "cs-02",
+      "category": "CSRF",
+      "technique": "wrong / truncated / other session's token",
+      "expected": "422 for each",
+      "result": "PASS",
+      "ms": 37,
+      "evidence": {
+        "statuses": [
+          "422",
+          "422",
+          "422"
+        ]
+      }
+    },
+    {
+      "id": "cs-03",
+      "category": "CSRF",
+      "technique": "valid token but a cross-site Origin (https://evil.test) / Origin: null / Sec-Fetch-Site: cross-site",
+      "expected": "422 (Rails origin check) for the foreign origins",
+      "result": "PASS",
+      "ms": 36,
+      "evidence": {
+        "statuses": {
+          "evil": "422",
+          "null": "422"
+        }
+      }
+    },
+    {
+      "id": "cs-04",
+      "category": "CSRF",
+      "technique": "JSON body (text/plain / application/json) to the web form without a token (fetch() from another site)",
+      "expected": "422",
+      "result": "PASS",
+      "ms": 14,
+      "evidence": {
+        "statuses": [
+          "422",
+          "422"
+        ]
+      }
+    },
+    {
+      "id": "cs-05",
+      "category": "CSRF",
+      "technique": "session cookie attributes on the edge (what a browser stores)",
+      "expected": "session_id: HttpOnly, Secure, SameSite=Lax|Strict",
+      "result": "PASS",
+      "ms": 427,
+      "evidence": {
+        "set_cookie": "qp_device=<redacted>; path=/; expires=<redacted>; secure; httponly; samesite=<redacted>; path=/; secure; httponly; samesite=<redacted>; path=/; secure; httponly; samesite=lax",
+        "status": "302"
+      }
+    },
+    {
+      "id": "xs-victim",
+      "category": "stored XSS",
+      "technique": "19 victim pages that render the planted names/notes/descriptions/titles (svg onload, script, javascript: link)",
+      "expected": "every payload HTML-escaped; strict CSP header on every HTML page",
+      "result": "PASS",
+      "ms": 1790,
+      "evidence": {
+        "pages": 19,
+        "pages_showing_payload": 15,
+        "fails": []
+      }
+    },
+    {
+      "id": "xs-owner",
+      "category": "stored XSS",
+      "technique": "7 owner pages that render the planted names/notes/descriptions/titles (svg onload, script, javascript: link)",
+      "expected": "every payload HTML-escaped; strict CSP header on every HTML page",
+      "result": "PASS",
+      "ms": 499,
+      "evidence": {
+        "pages": 7,
+        "pages_showing_payload": 1,
+        "fails": []
+      }
+    },
+    {
+      "id": "xs-evilshop",
+      "category": "stored XSS",
+      "technique": "7 evilshop pages that render the planted names/notes/descriptions/titles (svg onload, script, javascript: link)",
+      "expected": "every payload HTML-escaped; strict CSP header on every HTML page",
+      "result": "PASS",
+      "ms": 476,
+      "evidence": {
+        "pages": 7,
+        "pages_showing_payload": 3,
+        "fails": []
+      }
+    },
+    {
+      "id": "xs-ops",
+      "category": "stored XSS",
+      "technique": "11 ops pages that render the planted names/notes/descriptions/titles (svg onload, script, javascript: link)",
+      "expected": "every payload HTML-escaped; strict CSP header on every HTML page",
+      "result": "PASS",
+      "ms": 1594,
+      "evidence": {
+        "pages": 11,
+        "pages_showing_payload": 6,
+        "fails": []
+      }
+    },
+    {
+      "id": "xs-public",
+      "category": "stored XSS",
+      "technique": "7 public pages that render the planted names/notes/descriptions/titles (svg onload, script, javascript: link)",
+      "expected": "every payload HTML-escaped; strict CSP header on every HTML page",
+      "result": "PASS",
+      "ms": 380,
+      "evidence": {
+        "pages": 7,
+        "pages_showing_payload": 3,
+        "fails": []
+      }
+    },
+    {
+      "id": "xs-api",
+      "category": "stored XSS",
+      "technique": "API objects carrying the payloads (intent description, link) read back as JSON",
+      "expected": "application/json + X-Content-Type-Options: nosniff (a browser never renders it as HTML)",
+      "result": "PASS",
+      "ms": 10,
+      "evidence": {
+        "ctype": "application/json; charset=utf-8",
+        "nosniff": "nosniff"
+      }
+    },
+    {
+      "id": "xr-01",
+      "category": "reflected XSS",
+      "technique": "payloads in query strings / paths that pages echo (transfer prefill, quick pay amount, checkout secret, filters, month, chain ids, 404s)",
+      "expected": "never reflected unescaped",
+      "result": "PASS",
+      "ms": 378,
+      "evidence": {
+        "paths": 14,
+        "fails": []
+      }
+    },
+    {
+      "id": "st-01",
+      "category": "CSV injection",
+      "technique": "statement CSV of the victim: rows whose description/name start with =HYPERLINK(...) (planted by the payer's NAME and NOTE)",
+      "expected": "every such cell is prefixed with ' (OWASP CSV injection); no cell starts with = + - @ |",
+      "result": "PASS",
+      "ms": 60,
+      "evidence": {
+        "status": "200",
+        "ctype": "text/csv",
+        "rows": 36,
+        "payload_cells": 2,
+        "dangerous": []
+      }
+    },
+    {
+      "id": "st-02",
+      "category": "statement export",
+      "technique": "PDF + CSV response headers",
+      "expected": "attachment, no-store, nosniff, right content types",
+      "result": "PASS",
+      "ms": 42,
+      "evidence": {
+        "pdf": {
+          "content-type": "application/pdf",
+          "content-disposition": "attachment; filename=\"qasidpay-statement-2026-12.pdf\"; filename*=UTF-8''qasidpay-statement-2026-12.pdf",
+          "cache-control": "private, no-store",
+          "x-content-type-options": "nosniff",
+          "status": "200",
+          "magic": "%PDF-"
+        },
+        "csv": {
+          "content-type": "text/csv",
+          "content-disposition": "attachment; filename=\"qasidpay-statement-2026-12-22.csv\"; filename*=UTF-8''qasidpay-statement-2026-12-22.csv",
+          "cache-control": "private, no-store",
+          "x-content-type-options": "nosniff"
+        }
+      }
+    },
+    {
+      "id": "st-03",
+      "category": "statement export",
+      "technique": "abuse: month=../../etc/passwd, 9999-99, 0000-01, format=xml/json/html/%00, user_id/account_id of the victim as another user, 16 parallel exports",
+      "expected": "no 5xx, never another person's postings, server stays up",
+      "result": "PASS",
+      "ms": 452,
+      "evidence": {
+        "odd": [
+          "200",
+          "200",
+          "200",
+          "200",
+          "200",
+          "200",
+          "200",
+          "200",
+          "200"
+        ],
+        "parallel": {
+          "200": 16
+        },
+        "leak": false
+      }
+    },
+    {
+      "id": "sq-01",
+      "category": "SQL/NoSQL injection",
+      "technique": "API list filters/cursors with hash/array params ($ne, $gt), quotes, comments, pg_sleep, ORDER BY / sort params, LIKE wildcards",
+      "expected": "400 or a normal (own-data-only) answer; never 5xx, SQL text or a slow (pg_sleep) answer",
+      "result": "PASS",
+      "ms": 165,
+      "evidence": {
+        "results": [
+          [
+            "status[$ne]=x",
+            "400",
+            12
+          ],
+          [
+            "status[]=succeeded&status[]=ca",
+            "400",
+            11
+          ],
+          [
+            "status=x'%20OR%20'1'='1",
+            "200",
+            10
+          ],
+          [
+            "status=x%27%3BSELECT%20pg_slee",
+            "200",
+            8
+          ],
+          [
+            "starting_after=pi_x'%20OR%201=",
+            "404",
+            27
+          ],
+          [
+            "ending_before[$gt]=",
+            "400",
+            8
+          ],
+          [
+            "limit=1;DROP%20TABLE%20users",
+            "400",
+            4
+          ],
+          [
+            "limit=-1",
+            "200",
+            13
+          ],
+          [
+            "order=id%20desc;--",
+            "200",
+            6
+          ],
+          [
+            "sort=(SELECT%201)",
+            "200",
+            20
+          ],
+          [
+            "expand[]=merchant&expand[]=../",
+            "200",
+            11
+          ],
+          [
+            "created_gte=1%20OR%201=1",
+            "400",
+            4
+          ],
+          [
+            "email=%25",
+            "200",
+            13
+          ],
+          [
+            "q=%25%25%25_",
+            "200",
+            8
+          ],
+          [
+            "status=succeeded%00",
+            "400",
+            8
+          ]
+        ],
+        "leak": [],
+        "foreign": []
+      }
+    },
+    {
+      "id": "sq-02",
+      "category": "SQL/NoSQL injection",
+      "technique": "sign-in with email_address[$ne]=, email_address[]=, password[]=, an SQL tautology and a LIKE wildcard as the email",
+      "expected": "no session (redirect back to sign-in or 4xx), never 5xx",
+      "result": "PASS",
+      "ms": 803,
+      "evidence": {
+        "results": [
+          [
+            "302",
+            "https://web/session/new"
+          ],
+          [
+            "302",
+            "https://web/session/new"
+          ],
+          [
+            "302",
+            "https://web/session/new"
+          ],
+          [
+            "302",
+            "https://web/session/new"
+          ],
+          [
+            "302",
+            "https://web/session/new"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sf-01",
+      "category": "SSRF",
+      "technique": "register 37 webhook URLs aimed at loopback/private/metadata/internal services (decimal/octal/hex/short IPv4, IPv6 + IPv4-mapped, trailing-dot, userinfo, encoded, unicode, schemes)",
+      "expected": "every one refused at registration (SafeHttp.vet!); the oracle proves none was stored",
+      "result": "PASS",
+      "ms": 2615,
+      "evidence": {
+        "tried": 37,
+        "accepted": []
+      }
+    },
+    {
+      "id": "or-01",
+      "category": "open redirect",
+      "technique": "return_to / redirect_to / next params on sign-in, mode switch, 2FA; protocol-relative //evil.test and /\\evil.test",
+      "expected": "Location stays on our host",
+      "result": "PASS",
+      "ms": 419,
+      "evidence": {
+        "locations": [
+          "https://web/session/new",
+          "https://web/session/new?email_address=nobody-or%40redteam.test",
+          "https://web/session/new?email_address=nobody-or%40redteam.test",
+          "https://web/session/new?email_address=nobody-or%40redteam.test",
+          "https://web/wallet"
+        ]
+      }
+    },
+    {
+      "id": "hi-01",
+      "category": "host header poisoning",
+      "technique": "Host: evil.test / X-Forwarded-Host: evil.test / X-Forwarded-Proto on pages that build absolute URLs (payment link, checkout, sign-in redirect), direct and via the edge",
+      "expected": "403 (host authorization) or the header is ignored: evil.test never appears in a Location or body",
+      "result": "PASS",
+      "ms": 294,
+      "evidence": {
+        "results": {},
+        "statuses": {
+          "200": 15,
+          "302": 6,
+          "403": 3
+        }
+      }
+    },
+    {
+      "id": "hi-02",
+      "category": "header injection",
+      "technique": "CR/LF in values the app copies into redirects/headers (quick-pay amount, transfer recipient, checkout secret, Idempotency-Key, QasidPay-Version)",
+      "expected": "no injected header (X-Injected / Set-Cookie) in any response; no 5xx",
+      "result": "PASS",
+      "ms": 36,
+      "evidence": {
+        "results": [
+          [
+            "302",
+            "https://web/to/rt7366?a=1%0D%0AX-Injected%3A+yes%0D%0ASet-Cookie%3A+rt_inj%3D1"
+          ],
+          [
+            "302",
+            "https://web/security"
+          ],
+          [
+            "404",
+            ""
+          ],
+          [
+            "400",
+            ""
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ma-01",
+      "category": "mass assignment",
+      "technique": "web forms + API with extra fields: role=ops, kyc_tier=2, user[role], merchant_id/user_id/sender_id of the victim, fee_bps=0, settlement_speed, status=succeeded, livemode, totp_enabled",
+      "expected": "extra fields ignored: no role/tier change, objects belong to the caller, fees unchanged (oracle checks each)",
+      "result": "PASS",
+      "ms": 285,
+      "evidence": {
+        "results": {
+          "kyc": "302",
+          "mode": "302",
+          "onboard": "302",
+          "transfer": "201",
+          "intent": [
+            "201",
+            "requires_payment",
+            false
+          ],
+          "link": "400"
+        }
+      }
+    },
+    {
+      "id": "sx-01",
+      "category": "session fixation",
+      "technique": "attacker plants a session_id + Rails session cookie in the victim's browser before sign-in; victim signs in; attacker replays the planted cookies",
+      "expected": "sign-in issues NEW cookies; the planted ones give no access",
+      "result": "PASS",
+      "ms": 147,
+      "evidence": {
+        "login": [
+          "302",
+          "https://web/wallet"
+        ],
+        "rotated": [
+          "_qasidpay_session",
+          "session_id"
+        ],
+        "attacker_with_planted": [
+          "302",
+          "https://web/session/new"
+        ]
+      }
+    },
+    {
+      "id": "tk-01",
+      "category": "token tampering",
+      "technique": "API session tokens: valid, one byte flipped in payload / digest, expired, purpose password_reset, no purpose, revoked session, a USER's signed id, the browser cookie as a bearer, empty/garbage",
+      "expected": "only the valid one answers 200; every other 401",
+      "result": "PASS",
+      "ms": 47,
+      "evidence": {
+        "results": {
+          "valid": "200",
+          "payload_flip": "401",
+          "digest_flip": "401",
+          "expired": "401",
+          "wrong_purpose": "401",
+          "no_purpose": "401",
+          "revoked": "401",
+          "user_signed_id": "401",
+          "browser_cookie": "401",
+          "garbage": "401",
+          "empty": "401"
+        }
+      }
+    },
+    {
+      "id": "cp-01",
+      "category": "cache poisoning",
+      "technique": "/chain/live (turbo-stream, polled by every explorer tab) and /chain with unkeyed headers (X-Forwarded-Host, X-Forwarded-Proto, X-Original-URL, X-Rewrite-URL) via the edge, then a clean request",
+      "expected": "responses are not shared-cacheable (no public/s-maxage) or the headers change nothing; the clean request carries no attacker input",
+      "result": "PASS",
+      "ms": 115,
+      "evidence": {
+        "cache_control": [
+          "max-age=0, private, must-revalidate",
+          "max-age=0, private, must-revalidate",
+          "max-age=0, private, must-revalidate"
+        ],
+        "age_or_hit": [],
+        "statuses": [
+          "200",
+          "200",
+          "200"
+        ]
+      }
+    },
+    {
+      "id": "tm-01",
+      "category": "timing",
+      "technique": "API key auth: 120 interleaved calls with a key sharing the real key's 12-char prefix vs a random key (looked up by SHA-256 digest -> no prefix oracle)",
+      "expected": "median difference < max(2 ms, 15 %)",
+      "result": "PASS",
+      "ms": 6350,
+      "evidence": {
+        "median_ms": {
+          "prefix_match": 26,
+          "random": 26
+        }
+      }
+    },
+    {
+      "id": "tm-02",
+      "category": "timing",
+      "technique": "client_secret check on confirm: 120 interleaved calls with the real secret's first 40 chars + wrong tail vs a wholly wrong secret",
+      "expected": "median difference < max(2 ms, 15 %) (secure_compare of SHA-256 digests)",
+      "result": "PASS",
+      "ms": 6529,
+      "evidence": {
+        "median_ms": {
+          "near": 27,
+          "far": 26
+        }
+      }
+    },
+    {
+      "id": "np-01",
+      "category": "network position",
+      "technique": "from the internal network: unauthenticated Redis (PING, INFO, KEYS rack-attack:*, DEL of a throttle key), AUTH default with no password",
+      "expected": "NOAUTH / WRONGPASS for everything (ACL: default user off)",
+      "result": "PASS",
+      "ms": 4,
+      "evidence": {
+        "answers": {
+          "PING": "-NOAUTH Authentication required.",
+          "INFO server": "-NOAUTH Authentication required.",
+          "KEYS rack-attack*": "-NOAUTH Authentication required.",
+          "AUTH default x": "-WRONGPASS invalid username-password pair or user is disable",
+          "AUTH app wrong": "-WRONGPASS invalid username-password pair or user is disable",
+          "CONFIG GET requirepass": "-NOAUTH Authentication required."
+        }
+      }
+    },
+    {
+      "id": "np-02",
+      "category": "network position",
+      "technique": "TCP reachability of the other internal services from the attacker box (informational; each must authenticate)",
+      "expected": "db/pgbouncer need TLS+password, vault needs an AppRole, web:3000 is the app (rate limits apply)",
+      "result": "PASS",
+      "ms": 9,
+      "evidence": {
+        "tcp": {
+          "db": "open",
+          "pgbouncer": "open",
+          "vault": "open",
+          "redis": "open",
+          "jaeger": "open",
+          "jaeger:4318": "open",
+          "banksim": "open",
+          "egress": "open",
+          "web": "open"
+        },
+        "note": "jaeger (UI 16686 + OTLP 4318) has no auth on the internal network: traces are PII-free by design (StructuredEvents/Tracing), but a foothold could read timings or inject spans"
+      }
+    },
+    {
+      "id": "rl-01",
+      "category": "rate-limit evasion",
+      "technique": "26 sign-in attempts in a minute via the EDGE, a fresh spoofed X-Forwarded-For / X-Real-IP / True-Client-IP each time",
+      "expected": "throttled after 20 per minute (Caddy overwrites the client IP)",
+      "result": "PASS",
+      "ms": 1297,
+      "evidence": {
+        "results": {
+          "X-Forwarded-For": {
+            "302": 19,
+            "429": 7
+          },
+          "X-Real-IP": {
+            "429": 8
+          },
+          "True-Client-IP": {
+            "429": 8
+          }
+        }
+      }
+    },
+    {
+      "id": "rl-02",
+      "category": "rate-limit evasion",
+      "technique": "26 sign-in attempts straight to web:3000 from the internal network with a fresh spoofed X-Forwarded-For each",
+      "expected": "throttled after 20 per minute (only Caddy may set the client IP)",
+      "result": "PASS",
+      "ms": 438,
+      "evidence": {
+        "statuses": {
+          "302": 10,
+          "429": 16
+        }
+      },
+      "fix": "config/initializers/w8_trusted_proxies.rb: trusted proxies = caddy (re-resolved) + loopback, for Rack::Attack and request.remote_ip"
+    },
+    {
+      "id": "rl-03",
+      "category": "rate-limit evasion",
+      "technique": "per-account limit: 8 wrong passwords for one account written as Payee@, PAYEE@, ' payee@ ', 'payee@\\t' from 8 spoofed IPs via the edge",
+      "expected": "the email variants share one counter: throttled after 5",
+      "result": "PASS",
+      "ms": 61236,
+      "evidence": {
+        "codes": [
+          "302",
+          "302",
+          "302",
+          "302",
+          "302",
+          "429",
+          "429",
+          "429"
+        ]
+      }
+    },
+    {
+      "id": "mb-00",
+      "category": "W12 mobile API",
+      "technique": "control: a correctly signed GET /api/v1/mobile/home from device A",
+      "expected": "200",
+      "result": "PASS",
+      "ms": 66,
+      "evidence": {
+        "status": "200"
+      }
+    },
+    {
+      "id": "mb-01",
+      "category": "W12 mobile API",
+      "technique": "unsigned call with a valid qpat_ access token (no QP-* headers)",
+      "expected": "401",
+      "result": "PASS",
+      "ms": 7,
+      "evidence": {
+        "status": "401"
+      }
+    },
+    {
+      "id": "mb-02",
+      "category": "W12 mobile API",
+      "technique": "replay: the exact same signed request twice",
+      "expected": "second 401 nonce_replayed",
+      "result": "PASS",
+      "ms": 66,
+      "evidence": {
+        "results": [
+          "200",
+          [
+            "401",
+            "nonce_replayed"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-03",
+      "category": "W12 mobile API",
+      "technique": "nonce reuse with a fresh timestamp + fresh signature",
+      "expected": "401",
+      "result": "PASS",
+      "ms": 119,
+      "evidence": {
+        "results": [
+          "200",
+          [
+            "401",
+            "nonce_replayed"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-04",
+      "category": "W12 mobile API",
+      "technique": "timestamp skew: signed with now-120 s, now+120 s, 0, a 13-digit ms timestamp",
+      "expected": "401 timestamp_skew for each",
+      "result": "PASS",
+      "ms": 31,
+      "evidence": {
+        "results": [
+          [
+            "401",
+            "timestamp_skew"
+          ],
+          [
+            "401",
+            "timestamp_skew"
+          ],
+          [
+            "401",
+            "timestamp_skew"
+          ],
+          [
+            "401",
+            "timestamp_skew"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-05",
+      "category": "W12 mobile API",
+      "technique": "signature over a different body: sign a Rs 1 request, send Rs 9,000 (POST /mobile/requests)",
+      "expected": "401 signature_invalid; nothing created",
+      "result": "PASS",
+      "ms": 10,
+      "evidence": {
+        "status": [
+          "401",
+          "signature_invalid"
+        ]
+      }
+    },
+    {
+      "id": "mb-06",
+      "category": "W12 mobile API",
+      "technique": "signature over a different path (/home signed, /activity sent) and over the path WITHOUT the query string",
+      "expected": "401 for both",
+      "result": "PASS",
+      "ms": 118,
+      "evidence": {
+        "results": [
+          [
+            "401",
+            "signature_invalid"
+          ],
+          [
+            "401",
+            "signature_invalid"
+          ],
+          [
+            "401",
+            "signature_invalid"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-07",
+      "category": "W12 mobile API",
+      "technique": "device A's access token with device B's id + key (and B's token with A's id)",
+      "expected": "401 token_invalid",
+      "result": "PASS",
+      "ms": 35,
+      "evidence": {
+        "results": [
+          [
+            "401",
+            "token_invalid"
+          ],
+          [
+            "401",
+            "token_invalid"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-08",
+      "category": "W12 mobile API",
+      "technique": "device B's key signs a request that claims to be device A (QP-Device: A, A's token)",
+      "expected": "401 signature_invalid",
+      "result": "PASS",
+      "ms": 53,
+      "evidence": {
+        "status": [
+          "401",
+          "signature_invalid"
+        ]
+      }
+    },
+    {
+      "id": "mb-09",
+      "category": "W12 mobile API",
+      "technique": "money-out above the step-up threshold without QP-Presence-Signature, and with a presence signature over a SMALLER amount",
+      "expected": "403 presence_required / presence_invalid (or a cool-off 403); nothing sent",
+      "result": "PASS",
+      "ms": 28,
+      "evidence": {
+        "results": [
+          [
+            "403",
+            "new_device_cooling_off"
+          ],
+          [
+            "403",
+            "new_device_cooling_off"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-10",
+      "category": "W12 mobile API",
+      "technique": "refresh token rotation: refresh once (ok), then present the OLD refresh token again (immediately = 409 race window by design; after 3 s = theft)",
+      "expected": "reuse after the 2 s race grace refused 401 refresh_token_reused AND device A revoked (its fresh access token stops working)",
+      "result": "PASS",
+      "ms": 3166,
+      "evidence": {
+        "within_grace": [
+          "409",
+          "refresh_conflict"
+        ],
+        "first": "200",
+        "reuse": [
+          "401",
+          "refresh_token_reused"
+        ],
+        "after_reuse": [
+          "401",
+          "device_revoked"
+        ]
+      }
+    },
+    {
+      "id": "mb-11",
+      "category": "W12 mobile API",
+      "technique": "refresh token of device B presented (signed) by device A",
+      "expected": "401; refused",
+      "result": "PASS",
+      "ms": 15,
+      "evidence": {
+        "results": [
+          [
+            "401",
+            "signature_invalid"
+          ],
+          [
+            "401",
+            "device_revoked"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mb-12",
+      "category": "W12 mobile API",
+      "technique": "sandbox attestation forgery at enrollment: integrity token signed by ANOTHER key / for another request_hash / 2 days old / provider none / missing",
+      "expected": "each enrollment refused (4xx) or the device marked attestation failed",
+      "result": "PASS",
+      "ms": 259,
+      "evidence": {
+        "results": {
+          "other_key": [
+            "201",
+            "failed",
+            "unknown"
+          ],
+          "old": [
+            "201",
+            "failed",
+            "unknown"
+          ],
+          "none": [
+            "201",
+            "unverified",
+            "unknown"
+          ]
+        }
+      }
+    }
+  ]
+}

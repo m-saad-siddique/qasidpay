@@ -1,0 +1,96 @@
+{
+ "what": "W8 bots: cost of the synchronous bot defences on the transfer path",
+ "method": "bench/w8_bots_micro.rb inside web (in-process, N=400, sandbox book, real tables, Redis with ACL user): per-check ms; send_money_ab = TransfersService.send_money! with defences ON (BehaviourRisk context + honeytoken check) vs OFF, interleaved so both arms see the same host load (known payees, Rs 1). HTTP view: suite sg-08 (80 signed vs 80 unsigned GETs, interleaved). k6 A/B not run: toggling BOT_DEFENCES needs a web restart on a shared, loaded stack; the interleaved in-process A/B is the cleaner measurement.",
+ "host_load_during_micro": "5.84 10.24 17.08",
+ "micro": {
+  "behaviour_score_ms": 1.564,
+  "behaviour_reads_legacy_ms": 3.4,
+  "behaviour_score_queries": 1,
+  "honey_payee_check_ms": 0.119,
+  "signature_verify_ms": 0.48,
+  "signature_store": "redis",
+  "pow_verify_ms": 0.219,
+  "ledger_post_with_canary_trigger_ms": 6.865,
+  "send_money_ab": {
+   "on": {
+    "n": 100,
+    "p50_ms": 16.43,
+    "p95_ms": 135.21,
+    "mean_ms": 31.68
+   },
+   "off": {
+    "n": 100,
+    "p50_ms": 15.75,
+    "p95_ms": 86.85,
+    "mean_ms": 27.31
+   },
+   "delta_p50_ms": 0.68,
+   "rejected": {
+    "risk_velocity": 200
+   }
+  },
+  "n": 400,
+  "load": "5.84 10.24 17.08"
+ },
+ "behaviour_score_vs_legacy": {
+  "legacy_reads_ms": 3.4,
+  "now_ms": 1.564,
+  "queries_now_known_payee": 1,
+  "change": "known payee: 1 SQL (3 index probes) instead of 5 sub-queries + FlowStat + wallet; new-payee checks only for new payees; FlowStat only >= Rs 2,000; wallet only >= Rs 1,000"
+ },
+ "http_signing_sg08": {
+  "unsigned_p50_ms": 65,
+  "signed_p50_ms": 69,
+  "unsigned_p95_ms": 278,
+  "signed_p95_ms": 319,
+  "host_load": "26.72 26.04 22.89"
+ },
+ "notes": [
+  "send_money_ab.rejected risk_velocity = the W4 10-transfers/min velocity rule on the 20 bench senders (both arms equally); only completed transfers are timed",
+  "host load was 6-30 (1-min) during the measurements: absolute ms are noisy, the interleaved deltas are the result"
+ ],
+ "micro_run2": {
+  "behaviour_score_ms": 1.304,
+  "behaviour_reads_legacy_ms": 2.701,
+  "behaviour_score_queries": 1,
+  "honey_payee_check_ms": 0.062,
+  "signature_verify_ms": 0.307,
+  "signature_store": "redis",
+  "pow_verify_ms": 0.193,
+  "ledger_post_with_canary_trigger_ms": 7.311,
+  "send_money_ab": {
+   "on": {
+    "n": 100,
+    "p50_ms": 18.51,
+    "p95_ms": 84.54,
+    "mean_ms": 28.73
+   },
+   "off": {
+    "n": 100,
+    "p50_ms": 14.83,
+    "p95_ms": 82.59,
+    "mean_ms": 26.15
+   },
+   "delta_p50_ms": 3.68,
+   "rejected": {
+    "risk_velocity": 200
+   }
+  },
+  "n": 400,
+  "load": "4.80 6.04 9.99"
+ },
+ "summary": {
+  "send_money_delta_p50_ms": [
+   0.68,
+   3.68
+  ],
+  "behaviour_score_ms": [
+   1.564,
+   1.304
+  ],
+  "legacy_reads_ms": [
+   3.4,
+   2.701
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+<%= page_header("Marketplace", "Onboard sellers as connected accounts. Route a charge to a seller (destination charge + your application fee) or transfer from your balance.") %>
+<div class="grid g-main">
+  <div class="stack">
+    <section class="card" aria-labelledby="a-h"><h2 id="a-h">Sellers</h2>
+      <% if @accounts.empty? %><%= empty_state("connect", "No sellers yet") %><% else %>
+      <div class="list"><% @accounts.each do |a| %>
+        <div class="li"><%= avatar(a.name, square: true) %>
+          <div class="li-main"><span class="t"><%= a.name %></span><span class="s mono"><%= a.public_id %></span>
+            <%= form_with url: transfer_biz_connected_account_path(a.public_id), class: "mt-s" do |f| %><%= f.hidden_field :idempotency_key, value: SecureRandom.uuid %>
+              <div class="input-group"><%= f.label :amount, "Transfer to #{a.name}", class: "sr-only", for: "ca-#{a.public_id}" %><%= f.text_field :amount, placeholder: "Rs", inputmode: "decimal", id: "ca-#{a.public_id}", required: true %><%= f.submit "Transfer", class: "btn" %></div><% end %></div>
+          <span class="amt"><%= rs(a.available_account(current_mode).current_balance_minor) %></span></div>
+      <% end %></div><% end %></section>
+    <section class="card" aria-labelledby="t-h"><h2 id="t-h">Recent transfers</h2>
+      <% if @transfers.empty? %><p class="muted small m0">None yet.</p><% else %>
+      <div class="list"><% @transfers.each do |t| %><div class="li"><%= avatar(t.destination.name, size: "sm", square: true) %><div class="li-main"><span class="t"><%= t.destination.name %></span><span class="s"><%= t.payment_intent_id ? "destination charge" : "manual" %></span></div><span class="amt"><%= rs(t.amount_minor - t.reversed_minor) %></span></div><% end %></div><% end %></section>
+  </div>
+  <section class="card" aria-labelledby="ns-h"><h2 id="ns-h">Add a seller</h2>
+    <%= form_with url: biz_connected_accounts_path, class: "stack-form" do |f| %>
+      <label>Business name <%= f.text_field :name, maxlength: 80, required: true %></label>
+      <label>Email <%= f.email_field :email %></label>
+      <label>Settlement IBAN <%= f.text_field :settlement_iban, maxlength: 34, class: "mono" %></label>
+      <%= f.submit "Create account", class: "btn primary" %>
+    <% end %>
+    <p class="hint">API: <code>POST /api/v1/payment_intents</code> with <code>transfer_data[destination]</code> and <code>application_fee_amount</code>.</p></section>
+</div>

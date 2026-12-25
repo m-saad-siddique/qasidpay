@@ -1,0 +1,16 @@
+<% content_for :title, "Sign in · QasidPay" %>
+<h1>Welcome back</h1>
+<p class="muted">Sign in to your wallet.</p>
+<div class="mt" data-controller="webauthn" data-webauthn-options-url-value="<%= options_passkey_session_path %>" data-webauthn-verify-url-value="<%= passkey_session_path %>">
+  <button type="button" class="btn primary block lg passkey-btn" data-action="webauthn#login"><%= icon("passkey") %>Sign in with a passkey</button>
+  <p class="hint center" data-webauthn-target="status" aria-live="polite">Fingerprint, face or device PIN. Phishing-proof.</p>
+</div>
+<div class="or">or use your password</div>
+<%= form_with url: session_path do |f| %>
+  <div class="field"><%= f.label :email_address, "Email" %><%= f.email_field :email_address, required: true, autocomplete: "username webauthn", value: params[:email_address], placeholder: "you@example.com" %></div>
+  <div class="field"><%= f.label :password %><%= f.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %></div>
+  <%= render "shared/pow", pow: pow_fields %>
+  <%= f.submit "Sign in", class: "btn block lg", data: { turbo_submits_with: "Signing in…" } %>
+<% end %>
+<p class="small muted mt">New here? <%= link_to "Open a free wallet", new_registration_path %></p>
+<div class="demo-hint"><b>Sandbox demo:</b> <code>ayesha@qasidpay.test</code>, <code>hamza@qasidpay.test</code> (merchant), <code>ops@qasidpay.test</code> · password <code>sandbox-pass-2026</code></div>

@@ -1,0 +1,960 @@
+{
+ "suite": "load_chaos",
+ "started_at": "2026-12-22T06:06:51Z",
+ "finished_at": "2026-12-22T06:38:58Z",
+ "host_load_before": "5.23 8.71 9.01",
+ "base": "http://web:3000 (k6 in the internal network)",
+ "counts": {
+  "PASS": 19
+ },
+ "notes": [
+  "the first round (soak-run1, spike, chaos, burst) ran at host load 15-40; the re-runs on the fixed build (soak3, spike2, chaos2, overload1) ran at 1-min load ~3-6",
+  "test-book payouts are refused (MoneyOutFreeze #1, needs two ops users): no payouts in the mix"
+ ],
+ "results": [
+  {
+   "id": "ld-01",
+   "category": "soak",
+   "technique": "30 min steady mixed money traffic (P2P + instant-merchant payments + refunds + reads), clients retry with the same key",
+   "expected": "no 5xx, < 1 % network errors, p95 drift < 2x, web memory growth < 50 %, every acked 2xx exactly once in the ledger, verifier green",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "run": {
+     "requests": 35061,
+     "duration_s": 1799.7,
+     "rps": 19.5,
+     "status": {
+      "200": 14877,
+      "201": 20021,
+      "402": 163
+     },
+     "latency_ms_all": {
+      "n": 35061,
+      "p50": 18,
+      "p95": 57,
+      "p99": 217,
+      "max": 3548
+     },
+     "error_rate_5xx_or_network": 0.0,
+     "rate_429": 0.0,
+     "retried_attempts": 0,
+     "drift": {
+      "p95_first_windows_median": 46,
+      "p95_last_windows_median": 90,
+      "ratio": 1.96
+     },
+     "host_load1": {
+      "min": 2.37,
+      "max": 12.01,
+      "avg": 5.5
+     },
+     "db_deadlocks_during_run": 0
+    },
+    "web_mem_growth": 0.95,
+    "resources": {
+     "chain-relayer": {
+      "mem_mb_first": 230.3,
+      "mem_mb_max": 239.5,
+      "mem_mb_last": 235.6,
+      "cpu_pct_avg": 14.9,
+      "cpu_pct_max": 50.47
+     },
+     "db": {
+      "mem_mb_first": 1344.5,
+      "mem_mb_max": 1350.7,
+      "mem_mb_last": 1137.7,
+      "cpu_pct_avg": 25.5,
+      "cpu_pct_max": 127.0
+     },
+     "jobs": {
+      "mem_mb_first": 806.7,
+      "mem_mb_max": 832.9,
+      "mem_mb_last": 831.9,
+      "cpu_pct_avg": 11.6,
+      "cpu_pct_max": 158.55
+     },
+     "pgbouncer": {
+      "mem_mb_first": 19.2,
+      "mem_mb_max": 21.9,
+      "mem_mb_last": 18.8,
+      "cpu_pct_avg": 5.7,
+      "cpu_pct_max": 21.44
+     },
+     "web": {
+      "mem_mb_first": 1411.1,
+      "mem_mb_max": 1411.1,
+      "mem_mb_last": 1347.6,
+      "cpu_pct_avg": 26.9,
+      "cpu_pct_max": 108.79
+     }
+    },
+    "oracle": {
+     "client_acked": {
+      "payment": 7897,
+      "transfer": 10907,
+      "refund": 1054
+     },
+     "lost": 0,
+     "orphans_or_double_posts": {
+      "transfers": 0,
+      "refunds": 0,
+      "payments_paid": 0
+     },
+     "unacknowledged_commits": {
+      "transfers": 0,
+      "payments": 0,
+      "refunds": 0,
+      "note": "server committed + stored the answer, client never saw it (timeout/kill); a retry with the key returns it - not lost, not doubled"
+     },
+     "ghosts": {
+      "transfers_without_entry": 0,
+      "paid_without_entry": 0,
+      "refunds_without_entry": 0,
+      "entries_not_exactly_one": 0
+     },
+     "checks": {
+      "no_lost": true,
+      "amounts_match": true,
+      "no_double_post": true,
+      "no_ghosts": true,
+      "sums_match": true,
+      "settlement_exact": true,
+      "chain_exact": true,
+      "backlog_drained": true
+     },
+     "drain": {
+      "due": 0,
+      "open_legs": 0,
+      "waited_s": 0
+     }
+    },
+    "invariants_ok": true
+   }
+  },
+  {
+   "id": "ld-02",
+   "category": "spike",
+   "technique": "15 -> 120 iterations/s (8x) in 5 s, held 60 s, back to 15/s",
+   "expected": "no 5xx, no lost or doubled money, p95 back near the pre-spike level after the spike",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "run": {
+     "requests": 14311,
+     "duration_s": 279.8,
+     "rps": 51.1,
+     "status": {
+      "200": 6098,
+      "201": 8146,
+      "402": 66,
+      "422": 1
+     },
+     "latency_ms_all": {
+      "n": 14311,
+      "p50": 17,
+      "p95": 60,
+      "p99": 129,
+      "max": 744
+     },
+     "error_rate_5xx_or_network": 0.0,
+     "rate_429": 0.0,
+     "retried_attempts": 0,
+     "drift": null,
+     "host_load1": {
+      "min": 2.31,
+      "max": 7.32,
+      "avg": 5.1
+     },
+     "db_deadlocks_during_run": 0
+    },
+    "pre_spike_p95_ms": 42,
+    "recovered_s_after_spike": 20,
+    "oracle": {
+     "client_acked": {
+      "transfer": 4460,
+      "payment": 3221,
+      "refund": 399
+     },
+     "lost": 0,
+     "orphans_or_double_posts": {
+      "transfers": 0,
+      "refunds": 0,
+      "payments_paid": 0
+     },
+     "unacknowledged_commits": {
+      "transfers": 0,
+      "payments": 0,
+      "refunds": 0,
+      "note": "server committed + stored the answer, client never saw it (timeout/kill); a retry with the key returns it - not lost, not doubled"
+     },
+     "ghosts": {
+      "transfers_without_entry": 0,
+      "paid_without_entry": 0,
+      "refunds_without_entry": 0,
+      "entries_not_exactly_one": 0
+     },
+     "checks": {
+      "no_lost": true,
+      "amounts_match": true,
+      "no_double_post": true,
+      "no_ghosts": true,
+      "sums_match": true,
+      "settlement_exact": true,
+      "chain_exact": true,
+      "backlog_drained": true
+     },
+     "drain": {
+      "due": 0,
+      "open_legs": 0,
+      "waited_s": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ld-03",
+   "category": "chaos under load",
+   "technique": "web restart (graceful) while k6 drives money traffic",
+   "expected": "service comes back by itself or by restart, clients recover by retrying the same key, no 500s, no money lost/doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "action": "web restart (graceful)",
+    "at_s": 59.3,
+    "client_errors_5xx_or_network": 92,
+    "errors_by_status": {
+     "0": 92
+    },
+    "first_error_after_ms": 247,
+    "recovered_after_ms": 3730,
+    "money_2xx_in_segment": 540,
+    "p95_in_segment_ms": 131,
+    "requests_in_segment": 1132
+   }
+  },
+  {
+   "id": "ld-04",
+   "category": "chaos under load",
+   "technique": "web SIGKILL while k6 drives money traffic",
+   "expected": "service comes back by itself or by restart, clients recover by retrying the same key, no 500s, no money lost/doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "action": "web SIGKILL",
+    "at_s": 125.5,
+    "client_errors_5xx_or_network": 105,
+    "errors_by_status": {
+     "0": 105
+    },
+    "first_error_after_ms": 237,
+    "recovered_after_ms": 4133,
+    "money_2xx_in_segment": 556,
+    "p95_in_segment_ms": 164,
+    "requests_in_segment": 1119
+   }
+  },
+  {
+   "id": "ld-05",
+   "category": "chaos under load",
+   "technique": "jobs SIGKILL (20 s down) while k6 drives money traffic",
+   "expected": "service comes back by itself or by restart, clients recover by retrying the same key, no 500s, no money lost/doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "action": "jobs SIGKILL (20 s down)",
+    "at_s": 192.0,
+    "client_errors_5xx_or_network": 0,
+    "errors_by_status": {},
+    "first_error_after_ms": null,
+    "recovered_after_ms": 0,
+    "money_2xx_in_segment": 681,
+    "p95_in_segment_ms": 68,
+    "requests_in_segment": 1308
+   }
+  },
+  {
+   "id": "ld-06",
+   "category": "chaos under load",
+   "technique": "chain-relayer SIGKILL (30 s down) while k6 drives money traffic",
+   "expected": "service comes back by itself or by restart, clients recover by retrying the same key, no 500s, no money lost/doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "action": "chain-relayer SIGKILL (30 s down)",
+    "at_s": 276.6,
+    "client_errors_5xx_or_network": 0,
+    "errors_by_status": {},
+    "first_error_after_ms": null,
+    "recovered_after_ms": 0,
+    "money_2xx_in_segment": 828,
+    "p95_in_segment_ms": 44,
+    "requests_in_segment": 1569
+   }
+  },
+  {
+   "id": "ld-07",
+   "category": "chaos under load",
+   "technique": "pgbouncer SIGKILL while k6 drives money traffic",
+   "expected": "service comes back by itself or by restart, clients recover by retrying the same key, no 500s, no money lost/doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "action": "pgbouncer SIGKILL",
+    "at_s": 375.4,
+    "client_errors_5xx_or_network": 14,
+    "errors_by_status": {
+     "503": 14
+    },
+    "first_error_after_ms": 443,
+    "recovered_after_ms": 1444,
+    "money_2xx_in_segment": 538,
+    "p95_in_segment_ms": 85,
+    "requests_in_segment": 1046
+   }
+  },
+  {
+   "id": "ld-08",
+   "category": "chaos under load",
+   "technique": "validator 4 SIGKILL (45 s down) while k6 drives money traffic",
+   "expected": "service comes back by itself or by restart, clients recover by retrying the same key, no 500s, no money lost/doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "action": "validator 4 SIGKILL (45 s down)",
+    "at_s": 439.9,
+    "client_errors_5xx_or_network": 0,
+    "errors_by_status": {},
+    "first_error_after_ms": null,
+    "recovered_after_ms": 0,
+    "money_2xx_in_segment": 473,
+    "p95_in_segment_ms": 42,
+    "requests_in_segment": 889
+   }
+  },
+  {
+   "id": "ld-09",
+   "category": "chaos under load",
+   "technique": "exact money oracle after 6 kills (web x2, jobs, relayer, pgbouncer, validator)",
+   "expected": "every client-acknowledged 2xx exactly once; no double post on retry; no ghost rows; settlement + chain backlog drained; 0 duplicate receipts; LedgerVerifier test+live green",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "oracle": {
+     "client_acked": {
+      "transfer": 4293,
+      "payment": 3222,
+      "refund": 406
+     },
+     "lost": 0,
+     "orphans_or_double_posts": {
+      "transfers": 0,
+      "refunds": 0,
+      "payments_paid": 0
+     },
+     "unacknowledged_commits": {
+      "transfers": 0,
+      "payments": 0,
+      "refunds": 0,
+      "note": "server committed + stored the answer, client never saw it (timeout/kill); a retry with the key returns it - not lost, not doubled"
+     },
+     "ghosts": {
+      "transfers_without_entry": 0,
+      "paid_without_entry": 0,
+      "refunds_without_entry": 0,
+      "entries_not_exactly_one": 0
+     },
+     "checks": {
+      "no_lost": true,
+      "amounts_match": true,
+      "no_double_post": true,
+      "no_ghosts": true,
+      "sums_match": true,
+      "settlement_exact": true,
+      "chain_exact": true,
+      "backlog_drained": true
+     },
+     "drain": {
+      "due": 0,
+      "open_legs": 0,
+      "waited_s": 0
+     }
+    },
+    "chain": {
+     "receipts": 3628,
+     "by_status": {
+      "confirmed": 3628
+     },
+     "missing": 0,
+     "duplicate_receipts": 0,
+     "global_duplicate_refs": 0,
+     "finality_ms": {
+      "n": 3628,
+      "p50": 685,
+      "p95": 2748,
+      "p99": 28004,
+      "max": 38230
+     }
+    },
+    "invariants": {
+     "duplicate_references": 0,
+     "negative_wallets": 0,
+     "unbalanced_entries": 0,
+     "ok": true
+    },
+    "verifier_test": true,
+    "verifier_live": true
+   }
+  },
+  {
+   "id": "ld-10",
+   "category": "parallel",
+   "technique": "500 VUs at once on mixed money + read endpoints (1,500 iterations)",
+   "expected": "no 500, no deadlock, every acked 2xx exactly once",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "run": {
+     "requests": 1960,
+     "duration_s": 49.8,
+     "rps": 39.4,
+     "status": {
+      "200": 884,
+      "201": 1064,
+      "402": 6,
+      "429": 6
+     },
+     "latency_ms_all": {
+      "n": 1960,
+      "p50": 8414,
+      "p95": 12039,
+      "p99": 14175,
+      "max": 20553
+     },
+     "error_rate_5xx_or_network": 0.0,
+     "rate_429": 0.00306,
+     "retried_attempts": 6,
+     "drift": {
+      "p95_first_windows_median": 9653,
+      "p95_last_windows_median": 14144,
+      "ratio": 1.47
+     },
+     "host_load1": {
+      "min": 46.54,
+      "max": 58.84,
+      "avg": 52.0
+     },
+     "db_deadlocks_during_run": 0
+    },
+    "oracle": {
+     "client_acked": {
+      "transfer": 595,
+      "payment": 448,
+      "refund": 15
+     },
+     "lost": 0,
+     "orphans_or_double_posts": {
+      "transfers": 0,
+      "refunds": 0,
+      "payments_paid": 0
+     },
+     "unacknowledged_commits": {
+      "transfers": 0,
+      "payments": 0,
+      "refunds": 0,
+      "note": "server committed + stored the answer, client never saw it (timeout/kill); a retry with the key returns it - not lost, not doubled"
+     },
+     "ghosts": {
+      "transfers_without_entry": 0,
+      "paid_without_entry": 0,
+      "refunds_without_entry": 0,
+      "entries_not_exactly_one": 0
+     },
+     "checks": {
+      "no_lost": true,
+      "amounts_match": true,
+      "no_double_post": true,
+      "no_ghosts": true,
+      "sums_match": true,
+      "settlement_exact": true,
+      "chain_exact": true,
+      "backlog_drained": true
+     },
+     "drain": {
+      "due": 0,
+      "open_legs": 0,
+      "waited_s": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ld-11",
+   "category": "benchmark suite",
+   "technique": "W3 k6 suite on the W8 build: correctness gates",
+   "expected": "double spend: exactly 5 ok from Rs 500, the other 45 refused (NSF, or 403 step-up by the W8 burst rule); idempotency storm: exactly 1 new 201 (others 409 or replays); throttle ~50/s",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "throttle": {
+     "rps": 195.4,
+     "p50_ms": 2.2,
+     "p95_ms": 100.5,
+     "p99_ms": 0,
+     "dropped": 39,
+     "failed_rate": 0.7238,
+     "transfers_ok": null,
+     "transfers_nsf": null,
+     "transfers_other": null,
+     "status_201": null,
+     "replayed": null,
+     "status_409": null,
+     "allowed": 542,
+     "load_before": "7.24 8.39 11.67",
+     "load_after": "14.84 10.14 12.06"
+    },
+    "double_spend": {
+     "rps": 26.6,
+     "p50_ms": 1442.1,
+     "p95_ms": 1848.4,
+     "p99_ms": 0,
+     "dropped": 0,
+     "failed_rate": 0.9,
+     "transfers_ok": 5,
+     "transfers_nsf": 24,
+     "transfers_other": 21,
+     "status_201": null,
+     "replayed": null,
+     "status_409": null,
+     "allowed": null,
+     "load_before": "14.84 10.14 12.06",
+     "load_after": "11.38 10.16 11.95"
+    },
+    "idempotency_storm": {
+     "rps": 184.1,
+     "p50_ms": 186.0,
+     "p95_ms": 252.2,
+     "p99_ms": 0,
+     "dropped": 0,
+     "failed_rate": 0.84,
+     "transfers_ok": null,
+     "transfers_nsf": null,
+     "transfers_other": null,
+     "status_201": 8,
+     "replayed": 7,
+     "status_409": 42,
+     "allowed": null,
+     "load_before": "11.38 10.16 11.95",
+     "load_after": "9.00 9.66 11.65"
+    },
+    "p2p_throughput": {
+     "rps": 275.7,
+     "p50_ms": 239.8,
+     "p95_ms": 1072.3,
+     "p99_ms": 1273.0,
+     "dropped": 431,
+     "failed_rate": 0.0701,
+     "transfers_ok": null,
+     "transfers_nsf": null,
+     "transfers_other": null,
+     "status_201": null,
+     "replayed": null,
+     "status_409": null,
+     "allowed": null,
+     "load_before": "9.00 9.66 11.65",
+     "load_after": "7.72 8.71 11.02"
+    },
+    "hot_merchant_after": {
+     "rps": 297.7,
+     "p50_ms": 143.8,
+     "p95_ms": 854.5,
+     "p99_ms": 1081.2,
+     "dropped": 10,
+     "failed_rate": 0,
+     "transfers_ok": null,
+     "transfers_nsf": null,
+     "transfers_other": null,
+     "status_201": null,
+     "replayed": null,
+     "status_409": null,
+     "allowed": null,
+     "load_before": "7.72 8.71 11.02",
+     "load_after": "8.96 8.63 10.73"
+    },
+    "instant_settlement": {
+     "rps": 212.7,
+     "p50_ms": 15.9,
+     "p95_ms": 142.3,
+     "p99_ms": 385.1,
+     "dropped": 0,
+     "failed_rate": 0.0032,
+     "transfers_ok": null,
+     "transfers_nsf": null,
+     "transfers_other": null,
+     "status_201": null,
+     "replayed": null,
+     "status_409": null,
+     "allowed": null,
+     "load_before": "8.96 8.63 10.73",
+     "load_after": "5.97 7.51 9.96"
+    }
+   }
+  },
+  {
+   "id": "ld-12",
+   "category": "db transport",
+   "technique": "DB mTLS cost per round trip (interleaved A/B, same load) + plaintext path from web",
+   "expected": "TLS adds < 0.2 ms per round trip; a plaintext connection from web to Postgres is refused",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "tls_cost_ms_per_roundtrip": 0.025,
+    "plaintext_refused": true,
+    "paths": {
+     "app_pgbouncer_tls": {
+      "s1": {
+       "n": 4500,
+       "p50_ms": 0.357,
+       "p95_ms": 1.644,
+       "avg_ms": 0.59
+      },
+      "pk": {
+       "n": 4500,
+       "p50_ms": 0.472,
+       "p95_ms": 1.904,
+       "avg_ms": 0.748
+      }
+     },
+     "direct_tls": {
+      "s1": {
+       "n": 4500,
+       "p50_ms": 0.167,
+       "p95_ms": 0.573,
+       "avg_ms": 0.253
+      },
+      "pk": {
+       "n": 4500,
+       "p50_ms": 0.238,
+       "p95_ms": 0.744,
+       "avg_ms": 0.347
+      }
+     }
+    },
+    "pgbench": {
+     "s1_plain": {
+      "runs": [
+       0.066,
+       0.086,
+       0.078
+      ],
+      "mean": 0.077
+     },
+     "pk_plain": {
+      "runs": [
+       0.121,
+       0.123,
+       0.125
+      ],
+      "mean": 0.123
+     },
+     "s1_tls": {
+      "runs": [
+       0.094,
+       0.122,
+       0.09
+      ],
+      "mean": 0.102
+     },
+     "pk_tls": {
+      "runs": [
+       0.129,
+       0.17,
+       0.129
+      ],
+      "mean": 0.143
+     }
+    }
+   }
+  },
+  {
+   "id": "ld-13",
+   "category": "idempotency",
+   "technique": "retry with the same key after the 30 s lease expired while the first request is still running (soak run 1: one key -> 2 transfers, tr_16xjmyNTAixTHL6r + tr_YDrVWfvQjOEBVGOJ)",
+   "expected": "exactly one execution per key: owner holds the key row lock (FOR UPDATE) + lease fencing token; takeover only via SKIP LOCKED (dead owner)",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "ci_runs": [
+     [
+      "33",
+      "0",
+      "0"
+     ],
+     [
+      "3",
+      "2",
+      "0"
+     ],
+     [
+      "39",
+      "0",
+      "0"
+     ],
+     [
+      "2",
+      "1",
+      "0"
+     ]
+    ],
+    "evidence": "docs/evidence/W8-load-idempotency-ci.txt",
+    "fix": "app/services/idempotency.rb",
+    "test": "test/services/w8/load_idempotency_test.rb (fails on the pre-fix file: 2 of 3)"
+   }
+  },
+  {
+   "id": "ld-14",
+   "category": "auth/session",
+   "technique": "API bearer token in continuous use for 30 min (soak run 1: every customer call 401 from minute 15)",
+   "expected": "an API token in use slides its 15-min idle window (touch_seen!, <= 1 UPDATE/min); unused tokens still expire, 12 h absolute limit holds",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "ci_runs": [
+     [
+      "33",
+      "0",
+      "0"
+     ],
+     [
+      "3",
+      "2",
+      "0"
+     ],
+     [
+      "39",
+      "0",
+      "0"
+     ],
+     [
+      "2",
+      "1",
+      "0"
+     ]
+    ],
+    "evidence": "docs/evidence/W8-load-idempotency-ci.txt",
+    "fix": "app/controllers/api/v1/base_controller.rb#authenticate_user!",
+    "test": "test/integration/w8_load_api_session_test.rb"
+   }
+  },
+  {
+   "id": "ld-15",
+   "category": "ledger audit",
+   "technique": "web restarted under money traffic (chaos run: 17 transfers committed without a signed audit record across 3 boots -> verifier audit_chain red)",
+   "expected": "no thread sees 'schema not migrated' while the first boot-time check is still running; every entry gets its audit record",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "ci_runs": [
+     [
+      "33",
+      "0",
+      "0"
+     ],
+     [
+      "3",
+      "2",
+      "0"
+     ],
+     [
+      "39",
+      "0",
+      "0"
+     ],
+     [
+      "2",
+      "1",
+      "0"
+     ]
+    ],
+    "evidence": "docs/evidence/W8-load-idempotency-ci.txt",
+    "fix": "app/services/layers_schema.rb (+ bounded MAC-key retry in app/services/ledger_audit.rb)",
+    "test": "test/services/w8/load_layers_schema_test.rb (fails on the pre-fix file), test/services/w8/load_audit_key_test.rb",
+    "repair": {
+     "test": {
+      "missing_before": 17,
+      "ids": [
+       832438,
+       833092,
+       833095,
+       833097,
+       833099,
+       833101,
+       834115,
+       834116,
+       834117,
+       834119,
+       834120,
+       834126,
+       834127,
+       834128,
+       834129,
+       834130,
+       834138
+      ],
+      "backfilled": 17
+     },
+     "live": {
+      "skipped": "no audited entries"
+     }
+    }
+   }
+  },
+  {
+   "id": "ld-16",
+   "category": "availability",
+   "technique": "PgBouncer SIGKILLed under load (chaos run: 107 x HTTP 500 over ~5 s)",
+   "expected": "database unreachable -> 503 + Retry-After: 1 in the API error shape, no internals",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "ci_runs": [
+     [
+      "33",
+      "0",
+      "0"
+     ],
+     [
+      "3",
+      "2",
+      "0"
+     ],
+     [
+      "39",
+      "0",
+      "0"
+     ],
+     [
+      "2",
+      "1",
+      "0"
+     ]
+    ],
+    "evidence": "docs/evidence/W8-load-idempotency-ci.txt",
+    "fix": "config/initializers/w8_api_errors.rb",
+    "test": "test/integration/w8_load_api_errors_test.rb"
+   }
+  },
+  {
+   "id": "ld-17",
+   "category": "overload / load shedding",
+   "technique": "15 -> 700 iterations/s (47x, far past capacity) in 5 s, held 60 s, back to 15/s; clients retry 503/429 with the same key",
+   "expected": "W8::LoadShedder answers the excess at once with 503 + Retry-After (nothing runs), latency recovers right after the spike, no 500, no money lost or doubled",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "run": {
+     "requests": 43820,
+     "duration_s": 279.8,
+     "rps": 156.6,
+     "status": {
+      "0": 121,
+      "200": 4982,
+      "201": 8871,
+      "402": 64,
+      "409": 24,
+      "429": 7,
+      "503": 29751
+     },
+     "latency_ms_all": {
+      "n": 43820,
+      "p50": 1208,
+      "p95": 5507,
+      "p99": 11007,
+      "max": 15285
+     },
+     "error_rate_5xx_or_network": 0.6817,
+     "rate_429": 0.00016,
+     "retried_attempts": 25424,
+     "drift": null,
+     "host_load1": {
+      "min": 4.32,
+      "max": 20.22,
+      "avg": 11.2
+     },
+     "db_deadlocks_during_run": 0
+    },
+    "shed_503": 29751,
+    "pre_spike_p95_ms": 2894,
+    "recovered_s_after_spike": 80,
+    "oracle": {
+     "client_acked": {
+      "payment": 3227,
+      "transfer": 4867,
+      "refund": 233
+     },
+     "lost": 0,
+     "orphans_or_double_posts": {
+      "transfers": 0,
+      "refunds": 0,
+      "payments_paid": 0
+     },
+     "unacknowledged_commits": {
+      "transfers": 0,
+      "payments": 0,
+      "refunds": 11,
+      "note": "server committed + stored the answer, client never saw it (timeout/kill); a retry with the key returns it - not lost, not doubled"
+     },
+     "ghosts": {
+      "transfers_without_entry": 0,
+      "paid_without_entry": 0,
+      "refunds_without_entry": 0,
+      "entries_not_exactly_one": 0
+     },
+     "checks": {
+      "no_lost": true,
+      "amounts_match": true,
+      "no_double_post": true,
+      "no_ghosts": true,
+      "sums_match": true,
+      "settlement_exact": true,
+      "chain_exact": true,
+      "backlog_drained": true
+     },
+     "drain": {
+      "due": 0,
+      "open_legs": 0,
+      "waited_s": 0
+     }
+    },
+    "fix": "config/initializers/w8_load_shedding.rb + deploy/Caddyfile (X-Request-Start)",
+    "test": "test/integration/w8_load_shedding_test.rb"
+   }
+  },
+  {
+   "id": "ld-18",
+   "category": "self-healing",
+   "technique": "a crashed web / pgbouncer process (SIGKILL inside the container, like an OOM kill) - before: `docker kill` in the drill, which Docker records as a manual stop, so nothing restarted web",
+   "expected": "init (tini) as PID 1 + restart: unless-stopped on web, jobs, chain-relayer, pgbouncer: the container exits and Docker restarts it with no operator",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "fix": "compose.yaml (init: true), redteam/load/chaos.sh (crash inside the container)",
+    "test": "test/integration/w8_load_shedding_test.rb (compose init + restart)",
+    "drill": "docs/evidence/W8-load-chaos2.txt (web auto-restarted by its restart policy, pgbouncer auto-restarted by its restart policy)"
+   }
+  },
+  {
+   "id": "ld-19",
+   "category": "scheduler",
+   "technique": "the Docker VM paused for 7 h (host asleep): Solid Queue replayed every missed tick (560 runs/min per 5-second task, ready backlog 460, jobs + db at 4-5 cores with no traffic)",
+   "expected": "missed ticks are skipped (cron behaviour); recurring jobs are idempotent sweepers",
+   "result": "PASS",
+   "ms": 0,
+   "evidence": {
+    "fix": "config/initializers/w8_recurring_no_catchup.rb",
+    "test": "test/services/w8/load_recurring_test.rb",
+    "after": "12 runs/min per 5-second task"
+   }
+  }
+ ]
+}

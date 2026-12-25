@@ -1,0 +1,5 @@
+<div id="chain-finality" class="card">
+  <div class="row between"><h2>Finality, last 60 payments</h2><span class="small muted">p95 <%= ms_label(stats[:finality_p95]) %></span></div>
+  <%= finality_chart(stats[:recent_finality]) %>
+  <p class="hint">Customer pays → ledger settles the merchant at once → receipt written to QasidChain and final in the next block.</p>
+</div>

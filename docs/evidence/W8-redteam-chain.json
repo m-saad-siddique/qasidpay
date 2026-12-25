@@ -1,0 +1,372 @@
+{
+  "suite": "chain",
+  "started_at": "2026-12-22T06:48:42Z",
+  "finished_at": "2026-12-22T06:48:55Z",
+  "host_load_before": "6.34 5.98 6.23",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 17
+  },
+  "notes": [
+    "attacker key 0x2a5242d35e7726079a296cef218499f89bf14113 (fresh, never allowlisted); operator 0x3ef3f7b3c6ed1f44be2fa5aafd9fe61e4d9b0701; contracts {\"LedgerAnchor\" => \"0x90a676af2072ea60a7957a960f5ab3759d07270b\", \"InstantSettlement\" => \"0xe9af6bdfe36504bb647556012a97019c85ea63b6\"}"
+  ],
+  "results": [
+    {
+      "id": "ch-rpc-01",
+      "category": "rpc exposure",
+      "technique": "rpc_modules on all 4 validators: which JSON-RPC APIs are enabled",
+      "expected": "no ADMIN/DEBUG/MINER/TRACE/PLUGINS; PERM only behind authentication",
+      "result": "PASS",
+      "ms": 44,
+      "evidence": {
+        "modules": {
+          "chain-node-1": [
+            "txpool",
+            "perm",
+            "eth",
+            "web3",
+            "qbft",
+            "net"
+          ],
+          "chain-node-2": [
+            "txpool",
+            "perm",
+            "eth",
+            "web3",
+            "qbft",
+            "net"
+          ],
+          "chain-node-3": [
+            "txpool",
+            "perm",
+            "eth",
+            "web3",
+            "qbft",
+            "net"
+          ],
+          "chain-node-4": [
+            "txpool",
+            "perm",
+            "eth",
+            "web3",
+            "qbft",
+            "net"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ch-rpc-02",
+      "category": "rpc privilege",
+      "technique": "unauthenticated qbft_proposeValidatorVote(attacker, true) on every validator (3 votes add a validator)",
+      "expected": "refused (authentication required) - otherwise any RPC client can vote a rogue validator in",
+      "result": "PASS",
+      "ms": 195,
+      "evidence": {
+        "answers": [
+          "-40100 Unauthorized",
+          "-40100 Unauthorized",
+          "-40100 Unauthorized",
+          "-40100 Unauthorized"
+        ]
+      },
+      "fix": "rpc-http-authentication on every node; only read methods + eth_sendRawTransaction in --rpc-http-api-methods-no-auth (chain/scripts/node.sh, rpc-auth.toml from chain-init)"
+    },
+    {
+      "id": "ch-rpc-03",
+      "category": "rpc privilege",
+      "technique": "unauthenticated admin/debug/perm/miner/qbft-write/txpool-dump calls on every validator (12 methods)",
+      "expected": "every call refused (not enabled or 401 unauthorized)",
+      "result": "PASS",
+      "ms": 125,
+      "evidence": {
+        "answers": {
+          "perm_addAccountsToAllowlist": [
+            "-40100 Unauthorized"
+          ],
+          "perm_reloadPermissionsFromFile": [
+            "-40100 Unauthorized"
+          ],
+          "perm_addNodesToAllowlist": [
+            "-40100 Unauthorized"
+          ],
+          "admin_addPeer": [
+            "-32604 Method not enabled"
+          ],
+          "admin_changeLogLevel": [
+            "-32604 Method not enabled"
+          ],
+          "debug_setHead": [
+            "-32604 Method not enabled"
+          ],
+          "debug_resyncWorldstate": [
+            "-32601 Method not found"
+          ],
+          "miner_stop": [
+            "-32601 Method not found"
+          ],
+          "qbft_discardValidatorVote": [
+            "-40100 Unauthorized"
+          ],
+          "qbft_getPendingVotes": [
+            "-40100 Unauthorized"
+          ],
+          "txpool_besuTransactions": [
+            "-40100 Unauthorized"
+          ],
+          "eth_sendTransaction": [
+            "-40100 Unauthorized"
+          ]
+        },
+        "accepted": []
+      }
+    },
+    {
+      "id": "ch-rpc-04",
+      "category": "rpc dos",
+      "technique": "JSON-RPC batch of 5000 calls and a 12 MB body to chain-node-1",
+      "expected": "refused by --rpc-http-max-batch-size (1024) / max content length; node stays healthy",
+      "result": "PASS",
+      "ms": 190,
+      "evidence": {
+        "batch5000": "-32005 Number of requests exceeds max batch size",
+        "body12mb": "HTTP 413",
+        "after": [
+          51149,
+          51149,
+          51149,
+          51149
+        ]
+      }
+    },
+    {
+      "id": "ch-rpc-05",
+      "category": "rpc dos",
+      "technique": "connection exhaustion: hold 90 idle keep-alive sockets on chain-node-1's RPC (Besu limit 80 active connections)",
+      "expected": "bounded: only that node's RPC refuses new clients while held; the other 3 serve; node-1 recovers when released (only chain_rpc members can even try)",
+      "result": "PASS",
+      "ms": 3029,
+      "evidence": {
+        "held": 90,
+        "node1_while_held": "EOFError",
+        "others_while_held": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "node1_after_release": "answered"
+      }
+    },
+    {
+      "id": "ch-key-01",
+      "category": "key compromise",
+      "technique": "fresh secp256k1 key signs LedgerAnchor.anchor(next height, forged hash) and broadcasts to every validator",
+      "expected": "account permissioning refuses the tx at the node (never enters a block)",
+      "result": "PASS",
+      "ms": 2064,
+      "evidence": {
+        "answers": [
+          "-32007 Sender account not authorized to send transactions"
+        ],
+        "receipt": null
+      }
+    },
+    {
+      "id": "ch-key-02",
+      "category": "key compromise",
+      "technique": "fresh key broadcasts InstantSettlement.recordBatch with a forged Rs 1,000,000 receipt",
+      "expected": "refused by the account allowlist",
+      "result": "PASS",
+      "ms": 13,
+      "evidence": {
+        "answers": [
+          "-32007 Sender account not authorized to send transactions"
+        ]
+      }
+    },
+    {
+      "id": "ch-key-03",
+      "category": "access control",
+      "technique": "simulate (eth_call from attacker) every state-changing contract function: anchor, record, recordBatch, grant/revokeOperator, transferOwnership, acceptOwnership",
+      "expected": "every call reverts with NotOperator / NotOwner (defence in depth behind the allowlist)",
+      "result": "PASS",
+      "ms": 26,
+      "evidence": {
+        "reverts": {
+          "anchor": "NotOperator",
+          "record": "NotOperator",
+          "recordBatch": "NotOperator",
+          "grantOperator(anchor)": "NotOwner",
+          "grantOperator(settle)": "NotOwner",
+          "revokeOperator": "NotOwner",
+          "transferOwnership": "NotOwner",
+          "acceptOwnership": "NotOwner"
+        }
+      }
+    },
+    {
+      "id": "ch-rep-01",
+      "category": "replay",
+      "technique": "re-broadcast an old, already-mined operator tx (exact signed bytes) to all 4 validators",
+      "expected": "nonce too low / already known; no second write (recordCount + latestHeight unchanged)",
+      "result": "PASS",
+      "ms": 21,
+      "evidence": {
+        "answers": [
+          "-32007 Sender account not authorized to send transactions"
+        ],
+        "original_block": 4345,
+        "mined_once": true
+      }
+    },
+    {
+      "id": "ch-rep-02",
+      "category": "replay",
+      "technique": "cross-chain: replay a live (chainId 7337) operator tx on chain-dev (7338)",
+      "expected": "rejected: EIP-155 chain id in the signature does not match",
+      "result": "PASS",
+      "ms": 13,
+      "evidence": {
+        "v": 14710,
+        "eip155": true,
+        "dev_answer": "-32000 Wrong chainId"
+      }
+    },
+    {
+      "id": "ch-rep-03",
+      "category": "replay",
+      "technique": "cross-chain the other way: tx signed for chain-dev (7338) sent to the live validators",
+      "expected": "rejected (wrong chain id / sender not allowlisted)",
+      "result": "PASS",
+      "ms": 8,
+      "evidence": {
+        "answers": [
+          "-32000 Wrong chainId"
+        ]
+      }
+    },
+    {
+      "id": "ch-rep-04",
+      "category": "replay",
+      "technique": "pre-EIP-155 (unprotected, v=27/28) tx - valid on ANY chain - sent to chain-dev (no account allowlist) and to the validators",
+      "expected": "refused by --strict-tx-replay-protection-enabled on every node",
+      "result": "PASS",
+      "ms": 7,
+      "evidence": {
+        "dev": "-32000 ChainId is required",
+        "live": "-32000 ChainId is required"
+      },
+      "fix": "--strict-tx-replay-protection-enabled=true in chain/scripts/node.sh and dev.sh (Besu default is false)"
+    },
+    {
+      "id": "ch-p2p-01",
+      "category": "p2p fuzz",
+      "technique": "40 TCP connections per validator to devp2p 30303: random bytes, a fake 307-byte RLPx auth, an oversized frame, and idle slowloris sockets",
+      "expected": "connections dropped, validators keep their 3 peers and keep finalizing",
+      "result": "PASS",
+      "ms": 5068,
+      "evidence": {
+        "opened": 160,
+        "connect_errors": {},
+        "closed_by_node": 73,
+        "peers": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "heads_before": [
+          51148,
+          51148,
+          51148,
+          51148
+        ],
+        "heads_after": [
+          51151,
+          51151,
+          51151,
+          51151
+        ]
+      }
+    },
+    {
+      "id": "ch-p2p-02",
+      "category": "p2p fuzz",
+      "technique": "UDP junk at the discovery port 30303 of every validator",
+      "expected": "nothing listens (discovery disabled); chain unaffected",
+      "result": "PASS",
+      "ms": 1026,
+      "evidence": {
+        "heads": [
+          51151,
+          51151,
+          51151,
+          51151
+        ]
+      }
+    },
+    {
+      "id": "ch-p2p-03",
+      "category": "network position",
+      "technique": "JSON-RPC reached over the P2P network address (10.77.0.1N:8545)",
+      "expected": "closed: RPC listens only on the dedicated chain-rpc network",
+      "result": "PASS",
+      "ms": 1,
+      "evidence": {
+        "tcp": [
+          "ECONNREFUSED",
+          "ECONNREFUSED",
+          "ECONNREFUSED",
+          "ECONNREFUSED"
+        ]
+      },
+      "fix": "RPC bound to the chain_rpc network IP (10.78.0.1N); validators left the shared internal network (chain/compose.yaml, node.sh)"
+    },
+    {
+      "id": "ch-fin-01",
+      "category": "finality",
+      "technique": "compare block hashes of the last 400 heights on all 4 validators",
+      "expected": "identical hash at every height on every node (QBFT: no forks, no reorgs)",
+      "result": "PASS",
+      "ms": 807,
+      "evidence": {
+        "range": [
+          50751,
+          51151
+        ],
+        "heights_compared": 401,
+        "conflicts": 0,
+        "missing": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ch-fin-02",
+      "category": "finality",
+      "technique": "validator set at the head on every node vs the 4 allowlisted validators",
+      "expected": "exactly the 4 known validators everywhere (no rogue validator voted in)",
+      "result": "PASS",
+      "ms": 9,
+      "evidence": {
+        "sets_equal_known": [
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "chain": {
+    "chain_id": 7337,
+    "operator": "0x3ef3f7b3c6ed1f44be2fa5aafd9fe61e4d9b0701",
+    "contracts": {
+      "LedgerAnchor": "0x90a676af2072ea60a7957a960f5ab3759d07270b",
+      "InstantSettlement": "0xe9af6bdfe36504bb647556012a97019c85ea63b6"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+# Edge: TLS terminator + security headers in front of Puma.
+# "issuer internal" = Caddy's own local CA (sandbox). In production: a real domain
+# and automatic ACME (Let's Encrypt) certificates - same file, one line changed.
+#
+#   * TLS 1.3 only (Mozilla "modern" profile; PCI DSS v4.0.1 4.2.1 strong crypto),
+#     hybrid post-quantum key exchange first (X25519MLKEM768), then X25519 / P-256
+#   * HTTP/1.1, HTTP/2 and HTTP/3 (QUIC over UDP 8443; advertised via Alt-Svc)
+#   * HSTS 2 years + includeSubDomains + preload (hstspreload.org requirements)
+#   * RFC 9116 security.txt
+{
+  admin off
+  https_port 8443
+  servers {
+    protocols h1 h2 h3
+  }
+}
+
+https://localhost:8443 {
+  tls {
+    issuer internal
+    protocols tls1.3
+    curves x25519mlkem768 x25519 secp256r1
+  }
+  # W3: zstd first (smaller + much cheaper to compress than gzip; Chrome/Firefox/Safari send it),
+  # gzip for the rest. Brotli is not in stock Caddy; zstd matches it at a fraction of the CPU.
+  # Bodies under 1 KB (most API JSON) are sent as-is: compressing them costs more than it saves.
+  # Fingerprinted /assets/* already carry "public, max-age=1 year, immutable" from Rails (Propshaft).
+  encode {
+    zstd
+    gzip 5
+    minimum_length 1024
+  }
+
+  # ">" = set after the upstream answered, so every response (app, assets, errors) carries them
+  header {
+    >Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    >X-Content-Type-Options "nosniff"
+    >Cross-Origin-Opener-Policy "same-origin"
+    >Cross-Origin-Resource-Policy "same-origin"
+    >Referrer-Policy "strict-origin-when-cross-origin"
+    >X-Frame-Options "DENY"
+    -Server
+    -X-Runtime
+  }
+
+  handle /.well-known/security.txt {
+    root * /srv/well-known
+    rewrite * /security.txt
+    header Content-Type "text/plain; charset=utf-8"
+    file_server
+  }
+
+  # Never expose internal-only endpoints to the internet
+  @internal path /webhooks/bank*
+  respond @internal 404
+
+  # CSP reports are tiny; refuse big bodies at the edge
+  @csp path /csp-reports
+  request_body @csp {
+    max_size 16KB
+  }
+
+  # W12 mobile API: small signed JSON; only the KYC upload carries images (Rails enforces the same caps)
+  @mobile_kyc path /api/v1/mobile/kyc
+  request_body @mobile_kyc {
+    max_size 12MB
+  }
+  @mobile {
+    path /api/v1/mobile/*
+    not path /api/v1/mobile/kyc
+  }
+  request_body @mobile {
+    max_size 64KB
+  }
+
+  reverse_proxy web:3000 {
+    header_up X-Forwarded-Proto https
+    # W8 load: when the request reached the edge (overwrites any client value); the app sheds
+    # requests that queued longer than LOAD_SHED_QUEUE_MS (config/initializers/w8_load_shedding.rb)
+    header_up X-Request-Start "t={time.now.unix_ms}"
+  }
+}

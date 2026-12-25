@@ -1,0 +1,9 @@
+<% nodes = Array(@health && @health["nodes"]) %>
+<% @new_blocks.each do |b| %><%= turbo_stream.prepend "chain-blocks", partial: "chain/block", locals: { block: b, nodes: } %><% end %>
+<% @new_txs.each do |t| %><%= turbo_stream.prepend "chain-txs", partial: "chain/tx_row", locals: { tx: t } %><% end %>
+<% @changed_txs.each do |t| %><%= turbo_stream.replace "ctx-#{t.id}", partial: "chain/tx_row", locals: { tx: t } %><% end %>
+<%= turbo_stream.replace "chain-stats", partial: "chain/stats", locals: { stats: @stats, health: @health } %>
+<%= turbo_stream.replace "chain-headline", partial: "chain/headline", locals: { stats: @stats, health: @health } %>
+<%= turbo_stream.replace "chain-validators", partial: "chain/validators", locals: { health: @health } %>
+<%= turbo_stream.replace "chain-finality", partial: "chain/finality", locals: { stats: @stats } %>
+<%= turbo_stream.replace "chain-cursor" do %><div id="chain-cursor" hidden data-after="<%= [params[:after].to_i, @new_blocks.last&.number.to_i].max %>" data-tx-after="<%= [params[:tx_after].to_i, @new_txs.last&.id.to_i].max %>"></div><% end %>

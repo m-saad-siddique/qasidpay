@@ -1,0 +1,300 @@
+{
+  "suite": "authz",
+  "started_at": "2026-12-22T08:27:29Z",
+  "finished_at": "2026-12-22T08:27:49Z",
+  "host_load_before": "14.02 14.52 14.80",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 20
+  },
+  "notes": [
+    "route table: 260 routes (179 web, 81 API); marker AZV54d5fb3e; pre errors: {\"pot\" => \"PotsService::Error: at most 10 pots\", \"refund\" => \"PaymentsService::Error: refunds for this account are paused by a risk circuit breaker (half-open: probe budget used, waiting for review)\"}"
+  ],
+  "results": [
+    {
+      "id": "az-anonymous",
+      "category": "authz sweep",
+      "technique": "174 route calls as anonymous with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 174,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-attacker",
+      "category": "authz sweep",
+      "technique": "92 route calls as attacker with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 92,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-attacker-lists",
+      "category": "authz sweep",
+      "technique": "48 route calls as attacker (lists) with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 48,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-owner-a",
+      "category": "authz sweep",
+      "technique": "69 route calls as owner_a with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 69,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-owner-a-lists",
+      "category": "authz sweep",
+      "technique": "48 route calls as owner_a (lists) with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 48,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-ops1",
+      "category": "authz sweep",
+      "technique": "40 route calls as ops1 with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 40,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-ops1-lists",
+      "category": "authz sweep",
+      "technique": "38 route calls as ops1 (lists) with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 38,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-anonymous",
+      "category": "authz sweep",
+      "technique": "80 route calls as api anonymous with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 80,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-user-token-on-merchant-routes",
+      "category": "authz sweep",
+      "technique": "40 route calls as api user token on merchant routes with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 40,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-user-token-confirm-a-foreign-intent-",
+      "category": "authz sweep",
+      "technique": "1 route calls as api user token: confirm a foreign intent without its client secret with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 1,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-merchant-key-on-user-routes",
+      "category": "authz sweep",
+      "technique": "2 route calls as api merchant key on user routes with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 2,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-shop-a-key-on-shop-b-objects",
+      "category": "authz sweep",
+      "technique": "21 route calls as api shop A key on shop B objects with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 21,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-shop-a-key-lists",
+      "category": "authz sweep",
+      "technique": "11 route calls as api shop A key (lists) with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 11,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-user-token-on-mobile-unsigned",
+      "category": "authz sweep",
+      "technique": "29 route calls as api user token on mobile (unsigned) with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 29,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-api-shop-b-test-key-on-its-live-objects",
+      "category": "authz sweep",
+      "technique": "5 route calls as api shop B test key on its live objects with the victim's / shop B's ids (route table)",
+      "expected": "every call refused (3xx to sign-in/wallet, 401/403/404) and no foreign marker or private data in any body",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "calls": 5,
+        "fails": [],
+        "fail_count": 0
+      }
+    },
+    {
+      "id": "az-login",
+      "category": "harness",
+      "technique": "browser personas signed in (password + TOTP)",
+      "expected": "attacker, owner A, ops1, ops2",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "errors": {}
+      }
+    },
+    {
+      "id": "az-mc-01",
+      "category": "maker-checker",
+      "technique": "ops1 approves the tier change ops1 requested (self-approval), and rejects it",
+      "expected": "refused; request stays pending (oracle: fingerprint unchanged)",
+      "result": "PASS",
+      "ms": 266,
+      "evidence": {
+        "approve": [
+          "404",
+          null
+        ],
+        "reject": [
+          "404",
+          null
+        ],
+        "denied_message": false
+      }
+    },
+    {
+      "id": "az-mc-02",
+      "category": "maker-checker",
+      "technique": "ops2 approves a ledger reversal that puts money back into ops2's OWN wallet (requested by ops1)",
+      "expected": "refused: the checker may not approve a change that benefits their own account",
+      "result": "PASS",
+      "ms": 309,
+      "evidence": {
+        "approve": [
+          "302",
+          "https://web/ops/approvals"
+        ],
+        "flash": "you cannot approve a change to your own account (the reversal touches it)"
+      },
+      "fix": "MakerChecker.approve!: a ledger reversal touching an account owned by the approver (wallet or merchant) is Denied"
+    },
+    {
+      "id": "az-mc-03",
+      "category": "maker-checker",
+      "technique": "ops2 with a password-only session (2FA skipped) approves ops1's request",
+      "expected": "redirected to the 2FA step; nothing decided",
+      "result": "PASS",
+      "ms": 238,
+      "evidence": {
+        "status": "302",
+        "location": "https://web/two_factor/new"
+      }
+    },
+    {
+      "id": "az-mc-04",
+      "category": "maker-checker",
+      "technique": "customer and merchant sessions POST /ops/approvals (request) and /approve",
+      "expected": "302 to the wallet (OpsPolicy), nothing created or decided",
+      "result": "PASS",
+      "ms": 49,
+      "evidence": {
+        "results": [
+          [
+            [
+              "302",
+              "https://web/wallet"
+            ],
+            [
+              "302",
+              "https://web/wallet"
+            ]
+          ],
+          [
+            [
+              "302",
+              "https://web/wallet"
+            ],
+            [
+              "302",
+              "https://web/wallet"
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

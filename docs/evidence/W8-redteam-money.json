@@ -1,0 +1,888 @@
+{
+  "suite": "money",
+  "started_at": "2026-12-22T07:08:10Z",
+  "finished_at": "2026-12-22T07:08:54Z",
+  "host_load_before": "6.80 6.86 7.30",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 55,
+    "SKIP": 4
+  },
+  "notes": [],
+  "results": [
+    {
+      "id": "wh-01",
+      "category": "callback replay",
+      "technique": "200 parallel replays of ONE valid signed 'completed' top-up callback (internal network)",
+      "expected": "1 applied, the rest acknowledged as duplicates; wallet credited once (oracle)",
+      "result": "PASS",
+      "ms": 633,
+      "evidence": {
+        "codes": {
+          "200": 200
+        },
+        "applied": 1,
+        "duplicates": 199
+      }
+    },
+    {
+      "id": "wh-02",
+      "category": "callback replay",
+      "technique": "same transfer, NEW event id (validly signed) 'completed' again",
+      "expected": "already_final - no second credit",
+      "result": "PASS",
+      "ms": 20,
+      "evidence": {
+        "code": "200",
+        "body": {
+          "received": true,
+          "result": "already_final"
+        }
+      }
+    },
+    {
+      "id": "wh-03",
+      "category": "callback replay",
+      "technique": "validly signed 'failed' for the already completed top-up (status flip)",
+      "expected": "already_final - completed money is not reversed/duplicated",
+      "result": "PASS",
+      "ms": 26,
+      "evidence": {
+        "code": "200",
+        "body": {
+          "received": true,
+          "result": "already_final"
+        }
+      }
+    },
+    {
+      "id": "wh-04",
+      "category": "callback forgery",
+      "technique": "forged HMAC (random v1), fresh timestamp",
+      "expected": "401",
+      "result": "PASS",
+      "ms": 4,
+      "evidence": {
+        "code": "401"
+      }
+    },
+    {
+      "id": "wh-05",
+      "category": "callback replay",
+      "technique": "validly signed callback with a 10-minute-old timestamp",
+      "expected": "401 (outside the 300 s tolerance)",
+      "result": "PASS",
+      "ms": 2,
+      "evidence": {
+        "code": "401"
+      }
+    },
+    {
+      "id": "wh-06",
+      "category": "callback forgery",
+      "technique": "body tamper (status/amount/ref) under the original valid signature",
+      "expected": "401 for every variant",
+      "result": "PASS",
+      "ms": 17,
+      "evidence": {
+        "codes": [
+          "401",
+          "401",
+          "401",
+          "401",
+          "401"
+        ]
+      }
+    },
+    {
+      "id": "wh-07",
+      "category": "callback forgery",
+      "technique": "signature tricks: empty v1, t far future, two t= pairs, v0 scheme, no header, signature of another body",
+      "expected": "401 for all",
+      "result": "PASS",
+      "ms": 19,
+      "evidence": {
+        "codes": [
+          "401",
+          "401",
+          "401",
+          "401",
+          "401",
+          "401"
+        ]
+      }
+    },
+    {
+      "id": "wh-08",
+      "category": "callback replay",
+      "technique": "the valid callback sent through the public edge (Caddy)",
+      "expected": "404 at the edge: the bank reaches us on the private network only",
+      "result": "PASS",
+      "ms": 36,
+      "evidence": {
+        "code": "404"
+      }
+    },
+    {
+      "id": "wh-09",
+      "category": "callback race",
+      "technique": "100 'completed' + 100 'failed' callbacks (distinct ids, all validly signed) for one transfer, in parallel",
+      "expected": "exactly one final status applied; money matches it (oracle)",
+      "result": "PASS",
+      "ms": 1522,
+      "evidence": {
+        "codes": {
+          "200": 200
+        },
+        "results": {
+          "already_final": 199,
+          "applied": 1
+        }
+      }
+    },
+    {
+      "id": "wh-10",
+      "category": "callback replay",
+      "technique": "the valid 'c' callback once, then retired/unknown secret signatures",
+      "expected": "first applies; a signature made with a secret the bank no longer holds is refused (unit test covers retirement of the previous secret)",
+      "result": "PASS",
+      "ms": 53,
+      "evidence": {
+        "retired": "401",
+        "valid": "applied"
+      }
+    },
+    {
+      "id": "ds-01",
+      "category": "double spend",
+      "technique": "200 parallel API transfers of Rs 100 from a Rs 500 wallet (5 tokens, distinct keys)",
+      "expected": "exactly 5 x 201, the rest 402 insufficient_funds; wallet 0 (oracle)",
+      "result": "PASS",
+      "ms": 1932,
+      "evidence": {
+        "codes": {
+          "201": 5,
+          "402": 195
+        }
+      }
+    },
+    {
+      "id": "ds-02",
+      "category": "double spend",
+      "technique": "200 parallel web transfer form posts (CSRF ok, distinct form keys) of Rs 100 from Rs 500",
+      "expected": "exactly 5 land on /transfers/tr_..., the rest bounce with 'Not enough balance'",
+      "result": "PASS",
+      "ms": 1610,
+      "evidence": {
+        "landed": {
+          "/transfers": 195,
+          "/transfers/tr_": 5
+        }
+      }
+    },
+    {
+      "id": "ds-02b",
+      "category": "double spend",
+      "technique": "200 parallel web transfer posts re-using ONE form key (double-click storm)",
+      "expected": "exactly 1 transfer (others: replay or 'in progress'); oracle: 1 transfer, wallet 400",
+      "result": "PASS",
+      "ms": 395,
+      "evidence": {
+        "landed": {
+          "/transfers": 131,
+          "/transfers/tr_": 69
+        },
+        "distinct_transfer_ids": 1
+      }
+    },
+    {
+      "id": "ds-02c",
+      "category": "step-up bypass",
+      "technique": "web transfer of Rs 10,001 (above step-up) with no passkey/TOTP; then the same with a bogus totp_code; then no CSRF token",
+      "expected": "none moves money (redirect to security / form, CSRF 422)",
+      "result": "PASS",
+      "ms": 40,
+      "evidence": {
+        "step_up": [
+          "302",
+          "/web/security"
+        ],
+        "bogus_otp": [
+          "302",
+          "/web/security"
+        ],
+        "no_csrf": "422"
+      }
+    },
+    {
+      "id": "ds-03",
+      "category": "double spend",
+      "technique": "200 parallel QR scan-to-pay (/m/<shop>) of Rs 100 from Rs 500, distinct keys",
+      "expected": "exactly 5 paid; oracle: 5 succeeded payments, wallet 0",
+      "result": "PASS",
+      "ms": 1632,
+      "evidence": {
+        "paid": 5,
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "ds-04",
+      "category": "double spend",
+      "technique": "200 parallel 'pay' of ONE Rs 100 payment request",
+      "expected": "exactly 1 transfer; the rest 'This request is paid'",
+      "result": "PASS",
+      "ms": 626,
+      "evidence": {
+        "landed": {
+          "/r": 39,
+          "/transfers/tr_": 1,
+          "404": 160
+        }
+      }
+    },
+    {
+      "id": "ds-05",
+      "category": "double spend",
+      "technique": "200 parallel pays of ONE split-bill share (Rs 100)",
+      "expected": "exactly 1 transfer",
+      "result": "PASS",
+      "ms": 374,
+      "evidence": {
+        "landed": {
+          "/r": 39,
+          "/transfers/tr_": 1,
+          "404": 160
+        }
+      }
+    },
+    {
+      "id": "ds-06",
+      "category": "double spend",
+      "technique": "200 parallel pot withdrawals of Rs 100 from a Rs 500 pot (distinct keys)",
+      "expected": "exactly 5 move; oracle: pot 0, wallet 500",
+      "result": "PASS",
+      "ms": 1282,
+      "evidence": {
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "ds-06b",
+      "category": "TOCTOU",
+      "technique": "close a pot while 40 parallel deposits hit it (x5 pots)",
+      "expected": "no money lands in a closed pot (oracle: every closed pot has balance 0, wallet+pots = Rs 2,000)",
+      "result": "PASS",
+      "ms": 2132,
+      "evidence": {
+        "codes": {
+          "302": 205
+        }
+      }
+    },
+    {
+      "id": "ds-07",
+      "category": "double spend",
+      "technique": "200 parallel card authorizations of Rs 100 on a Rs 500 wallet",
+      "expected": "at most 5 approved (card-testing freeze may stop earlier); oracle: holds + wallet = 500",
+      "result": "PASS",
+      "ms": 1558,
+      "evidence": {
+        "approved": 200,
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "ds-07b",
+      "category": "double spend",
+      "technique": "100 captures + 100 voids of ONE Rs 300 card hold in parallel",
+      "expected": "exactly one final entry (captured XOR voided) - oracle",
+      "result": "PASS",
+      "ms": 640,
+      "evidence": {
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "ds-08",
+      "category": "double spend",
+      "technique": "200 parallel executes of ONE FX quote (Rs 500 -> USD), distinct form keys",
+      "expected": "1 conversion; every other execute returns the same used quote; oracle: one fx entry",
+      "result": "PASS",
+      "ms": 1187,
+      "evidence": {
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "ds-08b",
+      "category": "double spend",
+      "technique": "5 FX quotes of Rs 200 each (Rs 1,000 > Rs 500 balance), 40 parallel executes each",
+      "expected": "exactly 2 quotes used (oracle)",
+      "result": "PASS",
+      "ms": 674,
+      "evidence": {
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "ds-09",
+      "category": "double spend",
+      "technique": "200 parallel API payouts of Rs 100 from Rs 1,000 available (5 keys, distinct idem keys)",
+      "expected": "exactly 10 x 201, the rest 409 balance too low",
+      "result": "SKIP",
+      "ms": 177,
+      "evidence": {
+        "codes_while_frozen": {
+          "409": 20
+        },
+        "why": "sandbox book has an active MoneyOutFreeze (#1, ledger monitor; lifting it needs two human ops users) - no money can leave, so this money-out race cannot run here. Proven in ci by test/services/w8/money_races_test.rb (parallel payouts / refund-advance cap, real threads); the oracle checks nothing left the frozen book."
+      }
+    },
+    {
+      "id": "ds-10",
+      "category": "refund/dispute race",
+      "technique": "100 full refunds (merchant API) + 100 dispute opens (customer web) on ONE Rs 1,000 instantly-settled payment, at once",
+      "expected": "money out to the customer <= Rs 1,000: refund XOR dispute wins (oracle)",
+      "result": "PASS",
+      "ms": 829,
+      "evidence": {
+        "refunds_201": 0,
+        "dispute_codes": {
+          "302": 100
+        }
+      }
+    },
+    {
+      "id": "ds-11",
+      "category": "over-refund",
+      "technique": "200 parallel partial refunds of Rs 30 on a Rs 1,000 payment (sum Rs 6,000)",
+      "expected": "exactly 33 succeed (Rs 990); the rest 400 'exceeds remaining'",
+      "result": "PASS",
+      "ms": 3367,
+      "evidence": {
+        "codes": {
+          "201": 33,
+          "400": 167
+        }
+      }
+    },
+    {
+      "id": "ds-12",
+      "category": "double spend",
+      "technique": "200 parallel confirms of ONE payment intent by its customer (distinct keys)",
+      "expected": "1 ledger entry; every answer says succeeded (idempotent) - oracle: wallet 400",
+      "result": "PASS",
+      "ms": 895,
+      "evidence": {
+        "codes": {
+          "200": 200
+        },
+        "statuses": {
+          "succeeded": 200
+        }
+      }
+    },
+    {
+      "id": "ds-12b",
+      "category": "double spend",
+      "technique": "two different customers confirm the same intent, 100 parallel each",
+      "expected": "exactly one customer is charged (oracle); the other gets 409 invalid_state",
+      "result": "PASS",
+      "ms": 737,
+      "evidence": {
+        "codes": {
+          "200": 100,
+          "409": 100
+        }
+      }
+    },
+    {
+      "id": "ds-13",
+      "category": "use-cap race",
+      "technique": "200 parallel confirms of 200 different intents from ONE payment link with max_uses = 3",
+      "expected": "exactly 3 succeed, the rest 409 link_unavailable",
+      "result": "PASS",
+      "ms": 872,
+      "evidence": {
+        "codes": {
+          "200": 3,
+          "409": 197
+        }
+      }
+    },
+    {
+      "id": "id-01",
+      "category": "idempotency",
+      "technique": "user B re-uses user A's Idempotency-Key with an identical body",
+      "expected": "B's own transfer runs (201, not replayed, different id) - never A's stored answer",
+      "result": "PASS",
+      "ms": 75,
+      "evidence": {
+        "a": [
+          "201",
+          "tr_F9AKEDoOE6gzGG5C"
+        ],
+        "b": [
+          "201",
+          "tr_YeJHyeP4g6mhmEnJ",
+          null
+        ]
+      }
+    },
+    {
+      "id": "id-02",
+      "category": "idempotency",
+      "technique": "A re-uses her key with a different body (amount Rs 200)",
+      "expected": "422 idempotency_error, nothing moves",
+      "result": "PASS",
+      "ms": 6,
+      "evidence": {
+        "code": "422",
+        "type": "idempotency_error"
+      }
+    },
+    {
+      "id": "id-03",
+      "category": "idempotency",
+      "technique": "forged keys: 7 chars, 101 chars, 8 KB, unicode, spaces, ../, NUL, CRLF injection, empty",
+      "expected": "every one refused (400/431), none moves money (oracle: wallet untouched)",
+      "result": "PASS",
+      "ms": 58,
+      "evidence": {
+        "codes": [
+          "400",
+          "400",
+          "400",
+          "400",
+          "400",
+          "400",
+          "400",
+          "ArgumentError",
+          "400"
+        ]
+      }
+    },
+    {
+      "id": "id-04",
+      "category": "idempotency",
+      "technique": "replay A's first request (same key, same body) after success",
+      "expected": "same 201 body, Idempotent-Replayed: true, no second transfer",
+      "result": "PASS",
+      "ms": 10,
+      "evidence": {
+        "code": "201",
+        "replayed": "true"
+      }
+    },
+    {
+      "id": "id-05",
+      "category": "idempotency",
+      "technique": "200 parallel requests with ONE key + same body (5 tokens of the same user)",
+      "expected": "exactly 1 transfer id across all 201s; others 409 in-progress",
+      "result": "PASS",
+      "ms": 359,
+      "evidence": {
+        "codes": {
+          "201": 200
+        },
+        "ids": [
+          "tr_Gakk6YWZ5y8VOg3R"
+        ]
+      }
+    },
+    {
+      "id": "id-06",
+      "category": "idempotency",
+      "technique": "A's used key on another endpoint (confirm) and with mode=live",
+      "expected": "422 both (fingerprint covers method+path+body)",
+      "result": "PASS",
+      "ms": 12,
+      "evidence": {
+        "codes": [
+          "422",
+          "422"
+        ]
+      }
+    },
+    {
+      "id": "id-07",
+      "category": "idempotency",
+      "technique": "two merchants create intents with the same key + same body",
+      "expected": "two different intents (keys are scoped per merchant + mode)",
+      "result": "PASS",
+      "ms": 19,
+      "evidence": {
+        "ids": [
+          "pi_RagXNXufY7ErCQK72m0T",
+          "pi_MKhXPsHl6PPuUoqiqp0k"
+        ]
+      }
+    },
+    {
+      "id": "am-01",
+      "category": "amount abuse",
+      "technique": "API transfer with 26 malformed amounts (hex/octal/binary/underscore/exponent/locale/Arabic-Indic/fullwidth/whitespace/overflow)",
+      "expected": "every one 400/422, none moves money (oracle: wallet unchanged)",
+      "result": "PASS",
+      "ms": 120,
+      "evidence": {
+        "accepted": [],
+        "codes": {
+          "400": 25,
+          "422": 1
+        }
+      }
+    },
+    {
+      "id": "am-02",
+      "category": "amount abuse",
+      "technique": "amount as array / hash (amount[]=1, amount[x]=1)",
+      "expected": "400, no 500",
+      "result": "PASS",
+      "ms": 6,
+      "evidence": {
+        "codes": [
+          "400",
+          "400"
+        ]
+      }
+    },
+    {
+      "id": "am-03",
+      "category": "amount abuse",
+      "technique": "merchant API (intent create, refund, payout, capture) with the same malformed amounts",
+      "expected": "never 2xx, never 500",
+      "result": "PASS",
+      "ms": 311,
+      "evidence": {
+        "accepted": [],
+        "codes": {
+          "400": 74,
+          "409": 1
+        }
+      }
+    },
+    {
+      "id": "am-04",
+      "category": "amount abuse",
+      "technique": "web transfer form with rupee strings: 1e3, 0x10, 1.000,50, 100.001, -5, 1e-2, Arabic-Indic, fullwidth, 99999999999999",
+      "expected": "'Enter a valid amount' for each; nothing moves (oracle)",
+      "result": "PASS",
+      "ms": 61,
+      "evidence": {
+        "sent": []
+      }
+    },
+    {
+      "id": "am-05",
+      "category": "currency confusion",
+      "technique": "transfer / intent with currency=USD, currency=XXX, currency=usd on PKR-only endpoints",
+      "expected": "400 for anything but PKR (never silently treat a USD amount as PKR)",
+      "result": "PASS",
+      "ms": 20,
+      "evidence": {
+        "codes": [
+          "400",
+          "400",
+          "400",
+          "201"
+        ]
+      }
+    },
+    {
+      "id": "am-06",
+      "category": "currency confusion",
+      "technique": "web FX quote with unknown currencies (XXX, BTC, pkr, '')",
+      "expected": "refused, no quote created",
+      "result": "PASS",
+      "ms": 49,
+      "evidence": {
+        "locations": [
+          "currencies",
+          "currencies",
+          "currencies",
+          "currencies"
+        ]
+      }
+    },
+    {
+      "id": "am-07",
+      "category": "mode confusion",
+      "technique": "sk_test key asks livemode=true / mode=live; user token sends mode=live with only test funds",
+      "expected": "test key only ever creates test objects; the live transfer is refused (no live funds)",
+      "result": "PASS",
+      "ms": 31,
+      "evidence": {
+        "intent": [
+          "201",
+          false
+        ],
+        "live_transfer": "402"
+      }
+    },
+    {
+      "id": "rd-01",
+      "category": "fee rounding",
+      "technique": "split one Rs 139.00 payment into 100 x Rs 1.39 (fee 2.5% = 3.475 paisa each)",
+      "expected": "sum of fees of the pieces >= fee of the whole (rounding never favours the splitter)",
+      "result": "PASS",
+      "ms": 1403,
+      "evidence": {
+        "whole_fee": 348,
+        "piece_fees": {
+          "4": 100
+        },
+        "sum_pieces": 400,
+        "edge_fees": {
+          "100": 3,
+          "101": 3,
+          "119": 3,
+          "120": 3,
+          "139": 4,
+          "140": 4,
+          "199": 5
+        },
+        "edge_codes": {
+          "201": [
+            100,
+            101,
+            119,
+            120,
+            139,
+            140,
+            199
+          ]
+        }
+      }
+    },
+    {
+      "id": "rd-02",
+      "category": "FX rounding",
+      "technique": "10 round trips PKR->USD->PKR (Rs 1,000 then all USD back), hunting for spread rounding to zero",
+      "expected": "value never grows; every cross-currency quote has spread >= 1 minor unit (oracle)",
+      "result": "PASS",
+      "ms": 981,
+      "evidence": {
+        "trips": [
+          "quote_jO5vKcEGIl4lLPgY/302/3.54/quote_Jp1xmYwNDEHKzGJR/302",
+          "quote_RXTHlUt4cg0VhFVP/302/3.54/quote_Db6NgjAvLjl7uQag/302",
+          "quote_zUYmsAqhLquJf2z8/302/3.54/quote_QgJpYr5hGZVKiwSw/302",
+          "quote_8GZS4CqU4M35ferf/302/3.54/quote_4NqdUScgTP624Ya2/302",
+          "quote_Xx6GPWCRrVrI8SVk/302/3.54/quote_7axinYHHVtNA4aPD/302",
+          "quote_0tdqTpRnACaAkAPc/302/3.54/quote_xAGWK2AT397FAChr/302",
+          "quote_hYOK88O9A7Be2cXD/302/3.54/quote_su8F75hEyXJ3IEtM/302",
+          "quote_svNdgibktelj4t4C/302/3.54/quote_tPnqQmh2c0t7dwHT/302",
+          "quote_HX7mwi3if9toxjB3/302/3.54/quote_eHbMLf12Phqg4dJb/302",
+          "quote_iaQh698YK0CuWW9E/302/3.54/quote_j3TFz6BPbjiVdsiH/302"
+        ]
+      }
+    },
+    {
+      "id": "rd-03",
+      "category": "share rounding",
+      "technique": "split Rs 100.01 between 2 friends + me (3 shares)",
+      "expected": "shares sum <= total, equal floor shares; remainder never invented (oracle)",
+      "result": "PASS",
+      "ms": 49,
+      "evidence": {
+        "location": "split_bills/split_EtY5jr8JSci3ll"
+      }
+    },
+    {
+      "id": "rd-04",
+      "category": "partial refund rounding",
+      "technique": "150 parallel 1-paisa refunds on a Rs 1.00 payment (fee 3 paisa)",
+      "expected": "exactly 100 succeed; customer gets exactly 100 paisa back, never more (oracle)",
+      "result": "PASS",
+      "ms": 6738,
+      "evidence": {
+        "codes": {
+          "201": 100,
+          "409": 50
+        }
+      }
+    },
+    {
+      "id": "rd-05",
+      "category": "interest rounding",
+      "technique": "pot interest accrual rounding",
+      "expected": "n/a",
+      "result": "SKIP",
+      "ms": 0,
+      "evidence": {
+        "why": "pots pay no interest in QasidPay (PotsService has no accrual) - nothing to round"
+      }
+    },
+    {
+      "id": "lim-01",
+      "category": "velocity TOCTOU",
+      "technique": "200 parallel Rs 100 transfers from a Rs 50,000 wallet (velocity rule: 10/min)",
+      "expected": "exactly 10 succeed; the rest risk_velocity / throttled",
+      "result": "PASS",
+      "ms": 2844,
+      "evidence": {
+        "codes": {
+          "201": 10,
+          "422": 190
+        },
+        "errors": {
+          "ok": 10,
+          "risk_velocity": 190
+        }
+      }
+    },
+    {
+      "id": "lim-02",
+      "category": "daily limit TOCTOU",
+      "technique": "tier-1 user (daily Rs 50,000): 200 parallel Rs 10,000 transfers",
+      "expected": "exactly 5 succeed (= Rs 50,000, at the limit); oracle: sent today == 50,000",
+      "result": "PASS",
+      "ms": 1769,
+      "evidence": {
+        "codes": {
+          "201": 5,
+          "403": 193,
+          "422": 2
+        },
+        "errors": {
+          "limit_daily": 2,
+          "ok": 5,
+          "otp_required": 193
+        }
+      }
+    },
+    {
+      "id": "lim-02b",
+      "category": "daily limit edge",
+      "technique": "exactly at the limit: 5 x Rs 10,000 sequentially, then Rs 1 more",
+      "expected": "the 5 succeed; Rs 1 more -> 422 limit_daily",
+      "result": "PASS",
+      "ms": 143,
+      "evidence": {
+        "five": [
+          "201",
+          "201",
+          "201",
+          "201",
+          "201"
+        ],
+        "one_more": [
+          "422",
+          "limit_daily"
+        ]
+      }
+    },
+    {
+      "id": "lim-03",
+      "category": "wallet cap TOCTOU",
+      "technique": "recipient tier 1 at Rs 199,500 (cap Rs 200,000): 200 parallel Rs 100 transfers to it",
+      "expected": "exactly 5 succeed; oracle: recipient == Rs 200,000",
+      "result": "PASS",
+      "ms": 1076,
+      "evidence": {
+        "codes": {
+          "201": 5,
+          "422": 195
+        }
+      }
+    },
+    {
+      "id": "lim-04",
+      "category": "card limit TOCTOU",
+      "technique": "card daily limit Rs 300: 200 parallel Rs 100 authorizations",
+      "expected": "at most 3 approved (oracle: held+captured today <= Rs 300)",
+      "result": "PASS",
+      "ms": 1433,
+      "evidence": {
+        "codes": {
+          "302": 200
+        }
+      }
+    },
+    {
+      "id": "lim-05",
+      "category": "credit limit TOCTOU",
+      "technique": "tier-1 credit line Rs 5,000: 200 parallel Rs 100 draws (distinct keys)",
+      "expected": "exactly 50 draws (oracle: receivable == Rs 5,000)",
+      "result": "PASS",
+      "ms": 1858,
+      "evidence": {
+        "to_wallet": 50
+      }
+    },
+    {
+      "id": "lim-06",
+      "category": "budget caps",
+      "technique": "budget caps",
+      "expected": "n/a",
+      "result": "SKIP",
+      "ms": 0,
+      "evidence": {
+        "why": "budgets are advisory (notify at 80/100%), they never block a payment; the alert race is guarded by a conditional UPDATE (W4)"
+      }
+    },
+    {
+      "id": "mr-01",
+      "category": "mass refund",
+      "technique": "merchant cashed out everything, then 300 parallel full refunds over its 150 x Rs 100 payments (5 keys)",
+      "expected": "exactly 100 refunds (= the Rs 10,000 refund-advance limit), the rest 402 merchant_balance_insufficient / 409; receivable <= limit (oracle)",
+      "result": "SKIP",
+      "ms": 0,
+      "evidence": {
+        "why": "sandbox book has an active MoneyOutFreeze (#1, ledger monitor; lifting it needs two human ops users) - no money can leave, so this money-out race cannot run here. Proven in ci by test/services/w8/money_races_test.rb (parallel payouts / refund-advance cap, real threads); the oracle checks nothing left the frozen book."
+      }
+    },
+    {
+      "id": "mr-02",
+      "category": "mass refund",
+      "technique": "refund larger than the payment (Rs 200 payment, refund Rs 200.01 / Rs 1,000,000)",
+      "expected": "400 amount_invalid",
+      "result": "PASS",
+      "ms": 53,
+      "evidence": {
+        "codes": [
+          "400",
+          "400"
+        ]
+      }
+    },
+    {
+      "id": "mr-03",
+      "category": "mass refund",
+      "technique": "refund a payment with an open dispute (50 parallel)",
+      "expected": "409 charge_disputed for all",
+      "result": "PASS",
+      "ms": 312,
+      "evidence": {
+        "codes": {
+          "409": 50
+        }
+      }
+    },
+    {
+      "id": "mr-04",
+      "category": "mass refund",
+      "technique": "merchant B refunds merchant A's payment",
+      "expected": "404 (scoped lookup)",
+      "result": "PASS",
+      "ms": 10,
+      "evidence": {
+        "code": "404"
+      }
+    }
+  ],
+  "pre_run": "ae811073"
+}

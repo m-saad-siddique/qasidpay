@@ -1,0 +1,7 @@
+<% icn = { "payment" => "cash", "refund" => "refresh", "security" => "shield", "kyc" => "id", "subscription" => "repeat", "invoice" => "receipt", "budget" => "insights", "transfer" => "send" }.fetch(notification.kind, "bell") %>
+<div class="li notif <%= 'unread' unless notification.read_at %>" id="<%= dom_id(notification) %>">
+  <span class="av icon<%= ' in' unless notification.read_at %>" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="<%= asset_path('icons.svg') %>#<%= icn %>"></use></svg></span>
+  <div class="li-main"><b class="t"><%= notification.url.present? ? link_to(notification.title, notification.url) : notification.title %></b>
+    <% if notification.body %><span class="s"><%= notification.body %></span><% end %></div>
+  <span class="small muted nowrap"><%= time_ago_in_words(notification.created_at) %> ago</span>
+</div>

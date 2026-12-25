@@ -1,0 +1,336 @@
+{
+ "run": "burst",
+ "requests": 1960,
+ "duration_s": 49.8,
+ "rps": 39.4,
+ "by_kind": {
+  "pay_confirm": {
+   "n": 454,
+   "p50": 9061,
+   "p95": 12753,
+   "p99": 13846,
+   "max": 14144,
+   "status": {
+    "200": 448,
+    "402": 6
+   }
+  },
+  "pay_create": {
+   "n": 454,
+   "p50": 8187,
+   "p95": 11372,
+   "p99": 12538,
+   "max": 13837,
+   "status": {
+    "201": 454
+   }
+  },
+  "read_balance": {
+   "n": 404,
+   "p50": 7475,
+   "p95": 11187,
+   "p99": 11858,
+   "max": 12134,
+   "status": {
+    "200": 404
+   }
+  },
+  "read_pi": {
+   "n": 32,
+   "p50": 9298,
+   "p95": 12365,
+   "p99": 13408,
+   "max": 13408,
+   "status": {
+    "200": 32
+   }
+  },
+  "refund": {
+   "n": 21,
+   "p50": 17790,
+   "p95": 20355,
+   "p99": 20553,
+   "max": 20553,
+   "status": {
+    "201": 15,
+    "429": 6
+   }
+  },
+  "transfer": {
+   "n": 595,
+   "p50": 8584,
+   "p95": 12096,
+   "p99": 13989,
+   "max": 14276,
+   "status": {
+    "201": 595
+   }
+  }
+ },
+ "status": {
+  "200": 884,
+  "201": 1064,
+  "402": 6,
+  "429": 6
+ },
+ "latency_ms_all": {
+  "n": 1960,
+  "p50": 8414,
+  "p95": 12039,
+  "p99": 14175,
+  "max": 20553
+ },
+ "error_rate_5xx_or_network": 0.0,
+ "rate_429": 0.00306,
+ "retried_attempts": 6,
+ "max_tries": 2,
+ "money": {
+  "acked": {
+   "transfer": 595,
+   "payment": 448,
+   "refund": 15
+  },
+  "acked_after_retry": 6,
+  "acked_replayed": 0,
+  "not_acked": {
+   "payment:402:do_not_honor": 5,
+   "payment:402:risk_blocked": 1
+  }
+ },
+ "series_window_s": 5,
+ "series": [
+  {
+   "t_s": 0,
+   "reqs": 264,
+   "rps": 52.8,
+   "p50": 5583,
+   "p95": 6504,
+   "p99": 6568,
+   "money_p95": 6533,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 0
+  },
+  {
+   "t_s": 5,
+   "reqs": 327,
+   "rps": 65.4,
+   "p50": 7313,
+   "p95": 9653,
+   "p99": 10260,
+   "money_p95": 9787,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 1
+  },
+  {
+   "t_s": 10,
+   "reqs": 257,
+   "rps": 51.4,
+   "p50": 8212,
+   "p95": 9601,
+   "p99": 9789,
+   "money_p95": 9688,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 0
+  },
+  {
+   "t_s": 15,
+   "reqs": 267,
+   "rps": 53.4,
+   "p50": 10297,
+   "p95": 11704,
+   "p99": 12104,
+   "money_p95": 11815,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 2
+  },
+  {
+   "t_s": 20,
+   "reqs": 234,
+   "rps": 46.8,
+   "p50": 9676,
+   "p95": 11287,
+   "p99": 11815,
+   "money_p95": 11457,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 0
+  },
+  {
+   "t_s": 25,
+   "reqs": 201,
+   "rps": 40.2,
+   "p50": 10232,
+   "p95": 12215,
+   "p99": 13143,
+   "money_p95": 12309,
+   "err": 0,
+   "s429": 1,
+   "s4xx_other": 1
+  },
+  {
+   "t_s": 30,
+   "reqs": 155,
+   "rps": 31.0,
+   "p50": 11245,
+   "p95": 14144,
+   "p99": 18914,
+   "money_p95": 14175,
+   "err": 0,
+   "s429": 2,
+   "s4xx_other": 1
+  },
+  {
+   "t_s": 35,
+   "reqs": 239,
+   "rps": 47.8,
+   "p50": 6815,
+   "p95": 12605,
+   "p99": 16781,
+   "money_p95": 12753,
+   "err": 0,
+   "s429": 3,
+   "s4xx_other": 1
+  },
+  {
+   "t_s": 40,
+   "reqs": 3,
+   "rps": 0.6,
+   "p50": 19844,
+   "p95": 20249,
+   "p99": 20249,
+   "money_p95": 20249,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 0
+  },
+  {
+   "t_s": 45,
+   "reqs": 13,
+   "rps": 2.6,
+   "p50": 15589,
+   "p95": 20553,
+   "p99": 20553,
+   "money_p95": 20553,
+   "err": 0,
+   "s429": 0,
+   "s4xx_other": 0
+  }
+ ],
+ "drift": {
+  "p95_first_windows_median": 9653,
+  "p95_last_windows_median": 14144,
+  "ratio": 1.47
+ },
+ "resources": {
+  "chain-relayer": {
+   "mem_mb_first": 199.4,
+   "mem_mb_max": 212.3,
+   "mem_mb_last": 212.3,
+   "cpu_pct_avg": 42.8,
+   "cpu_pct_max": 55.06
+  },
+  "db": {
+   "mem_mb_first": 1265.7,
+   "mem_mb_max": 1449.0,
+   "mem_mb_last": 1449.0,
+   "cpu_pct_avg": 110.8,
+   "cpu_pct_max": 218.89
+  },
+  "jobs": {
+   "mem_mb_first": 595.7,
+   "mem_mb_max": 655.5,
+   "mem_mb_last": 655.5,
+   "cpu_pct_avg": 51.4,
+   "cpu_pct_max": 103.04
+  },
+  "pgbouncer": {
+   "mem_mb_first": 13.2,
+   "mem_mb_max": 15.3,
+   "mem_mb_last": 14.3,
+   "cpu_pct_avg": 22.8,
+   "cpu_pct_max": 49.29
+  },
+  "web": {
+   "mem_mb_first": 396.1,
+   "mem_mb_max": 1358.8,
+   "mem_mb_last": 1358.8,
+   "cpu_pct_avg": 290.4,
+   "cpu_pct_max": 453.79
+  }
+ },
+ "db_and_backlog": {
+  "db_active": {
+   "max": 13,
+   "last": 13
+  },
+  "db_conns": {
+   "max": 100,
+   "last": 100
+  },
+  "db_idle_in_tx": {
+   "max": 28,
+   "last": 1
+  },
+  "db_lock_waits": {
+   "max": 12,
+   "last": 12
+  },
+  "events_unswept": {
+   "max": 221,
+   "last": 221
+  },
+  "legs_open": {
+   "max": 50,
+   "last": 50
+  },
+  "pgbouncer_server_active": {
+   "max": 32,
+   "last": 12
+  },
+  "pgbouncer_server_conns": {
+   "max": 93,
+   "last": 93
+  },
+  "pi_due": {
+   "max": 205,
+   "last": 205
+  },
+  "txs_open": {
+   "max": 2,
+   "last": 0
+  },
+  "webhooks_pending": {
+   "max": 13,
+   "last": 13
+  }
+ },
+ "db_deadlocks_during_run": 0,
+ "jobs_ready_max": 0,
+ "host_load1": {
+  "min": 46.54,
+  "max": 58.84,
+  "avg": 52.0
+ },
+ "samples": 4,
+ "k6": {
+  "status_429": 6,
+  "money_refused_4xx": 6,
+  "vus_max": 500,
+  "http_reqs": 1960,
+  "money_acked": 1058,
+  "iterations": 1500,
+  "retries": 6
+ },
+ "meta": {
+  "args": "-e PROFILE=burst -e VUS=500 -e ITERS=3 -e TIMEOUT=60s",
+  "pool": "w8lburst1751",
+  "since": "2026-12-21T12:52:11Z",
+  "load_before": "58.84 40.96 30.41",
+  "load_after_k6": "42.94 39.59 30.56",
+  "load_after_checks": "38.92 38.74 31.07"
+ }
+}

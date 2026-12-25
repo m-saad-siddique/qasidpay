@@ -1,0 +1,1 @@
+class SubscriptionPolicy < MerchantOwnedPolicy; end

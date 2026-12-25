@@ -1,0 +1,30 @@
+<%= page_header("Savings pots", "Put money aside for a goal. Lock a pot to stop yourself dipping in; round-ups save the change from every payment.", back: ["More", more_path]) %>
+<div class="auto-grid">
+  <% @pots.each do |p| %>
+    <section class="card pot" aria-label="<%= p.name %>">
+      <div class="card-head"><h2><%= p.name %></h2><% if p.locked? %><span class="badge info"><%= icon("lock", cls: "sm") %> until <%= p.locked_until %></span><% end %></div>
+      <div class="ring">
+        <% if p.goal_minor %>
+          <div class="chart-box square" data-controller="chart" data-chart-kind-value="gauge" data-chart-options-value="<%= { value: p.progress.to_i, center: "#{p.progress}%", tone: 'brand', label: "#{p.name} progress" }.to_json %>">
+            <%= chart_table("#{p.name} progress", [["Saved", rs(p.balance_minor)], ["Goal", rs(p.goal_minor)]]) %></div>
+        <% end %>
+      </div>
+      <div class="stat"><span class="v"><%= rs(p.balance_minor) %></span><span class="d"><%= p.goal_minor ? "of #{rs(p.goal_minor)} goal" : "no goal" %><%= " · round-ups on" if p.round_up %></span></div>
+      <%= form_with url: deposit_pot_path(p.public_id) do |f| %><%= f.hidden_field :idempotency_key, value: SecureRandom.uuid %>
+        <div class="input-group"><%= f.label :amount, "Add to #{p.name}", class: "sr-only", for: "dep-#{p.public_id}" %><%= f.text_field :amount, placeholder: "Rs", inputmode: "decimal", id: "dep-#{p.public_id}", required: true %><%= f.submit "Add", class: "btn primary" %></div><% end %>
+      <% unless p.locked? %>
+        <%= form_with url: withdraw_pot_path(p.public_id) do |f| %><%= f.hidden_field :idempotency_key, value: SecureRandom.uuid %>
+          <div class="input-group"><%= f.label :amount, "Take out of #{p.name}", class: "sr-only", for: "wd-#{p.public_id}" %><%= f.text_field :amount, placeholder: "Rs", inputmode: "decimal", id: "wd-#{p.public_id}", required: true %><%= f.submit "Take out", class: "btn" %></div><% end %>
+        <%= button_to "Close pot", close_pot_path(p.public_id), class: "btn sm ghost", data: { turbo_confirm: "Move everything back to your wallet and close this pot?" } %>
+      <% end %>
+    </section>
+  <% end %>
+  <section class="card" aria-labelledby="np-h"><h2 id="np-h">New pot</h2>
+    <%= form_with url: pots_path, class: "stack-form" do |f| %>
+      <label>Name <%= f.text_field :name, maxlength: 40, placeholder: "Umrah 2027", required: true %></label>
+      <label>Goal (optional) <%= f.text_field :goal, inputmode: "decimal", placeholder: "500,000" %></label>
+      <label>Lock until (optional) <%= f.date_field :locked_until %></label>
+      <label class="check"><%= f.check_box :round_up, { class: "switch-input" }, "1", "0" %> Round up my payments into this pot</label>
+      <%= f.submit "Create pot", class: "btn primary" %>
+    <% end %></section>
+</div>

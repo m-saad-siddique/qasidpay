@@ -1,0 +1,30 @@
+<% pct = @line.limit_minor.zero? ? 0 : (@line.used_minor * 100.0 / @line.limit_minor).round %>
+<%= page_header("Pay later", "A small credit line. Borrow in one tap, repay any time.", back: ["More", more_path]) %>
+<div class="grid g2">
+  <section class="card pad-l" aria-labelledby="cr-h">
+    <h2 id="cr-h" class="sr-only">Your credit line</h2>
+    <div class="chart-box gauge" data-controller="chart" data-chart-kind-value="gauge"
+         data-chart-options-value="<%= { value: 100 - pct, center: rs(@line.available_minor).sub(/\.\d\d\z/, ''), short: rs_compact(@line.available_minor), sub: "available of #{rs(@line.limit_minor).sub(/\.\d\d\z/, '')}", tone: (pct > 80 ? 'warn' : 'ok'), label: 'Available credit' }.to_json %>">
+      <%= chart_table("Credit line", [["Available", rs(@line.available_minor)], ["Used", rs(@line.used_minor)], ["Limit", rs(@line.limit_minor)]]) %>
+    </div>
+    <%= form_with url: credit_path, class: "mt", data: { controller: "amount", amount_verb_value: "Borrow", amount_max_value: @line.available_minor } do |f| %>
+      <%= hidden_field_tag :idempotency_key, @key %><%= hidden_field_tag :op, "draw" %>
+      <%= render "shared/amount_field", chips: [1000, 2500, 5000] %>
+      <%= f.submit "Borrow", class: "btn primary block xl", data: { amount_target: "button", turbo_submits_with: "Borrowing…" } %>
+    <% end %>
+    <% if @line.used_minor.positive? %>
+      <%= form_with url: credit_path, class: "mt-s" do |f| %><%= hidden_field_tag :idempotency_key, @repay_key %><%= hidden_field_tag :op, "repay" %><%= hidden_field_tag :amount, format("%.2f", @line.used_minor / 100.0) %>
+        <%= f.submit "Repay all #{rs(@line.used_minor)}", class: "btn block lg" %><% end %>
+    <% end %>
+  </section>
+  <div class="stack">
+    <section class="card" aria-labelledby="hist-h"><h2 id="hist-h">History</h2>
+      <% if @history.empty? %><%= empty_state("clock", "Nothing borrowed yet") %><% else %>
+      <div class="list"><% @history.each do |p| %><div class="li"><%= icon_avatar("clock", incoming: p.direction == "credit") %><div class="li-main"><span class="t"><%= p.journal_entry.description %></span><span class="s"><%= l(p.created_at, format: :short) %></span></div><span class="amt"><%= rs(p.direction == "debit" ? p.amount_minor : -p.amount_minor, sign: true) %></span></div><% end %></div><% end %>
+    </section>
+    <section class="card soft"><h2>How it's booked</h2>
+      <p class="small">Borrowing gives you e-money, so we back it with <b>our own capital</b> in the safeguarded bank account — otherwise customer funds would no longer be fully covered:</p>
+      <pre class="secret">Dr credit:you        Cr wallet:you
+Dr bank:trust        Cr capital:lending</pre></section>
+  </div>
+</div>

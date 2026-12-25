@@ -1,0 +1,37 @@
+# W1 vault evidence (2026-12-18T23:35:36Z)
+
+## bin/vault-init status
+Seal Type                static
+Recovery Seal Type       shamir
+Initialized              true
+Sealed                   false
+Version                  2.7.4
+Storage Type             raft
+policies: default qasidpay-app qasidpay-banksim qasidpay-chain qasidpay-ci qasidpay-migrator root 
+approles: qasidpay-app qasidpay-banksim qasidpay-chain qasidpay-ci qasidpay-migrator 
+transit:  ci-pan qasidpay-chain qasidpay-pan 
+kv:       app chain ci db-admin db-migrator  banksim
+
+## what the web container's AppRole (policy qasidpay-app) can and cannot do
+role=app source=vault db_user=qasidpay_app
+  ALLOWED  read own secret/qasidpay/app (keys: active_record_deterministic_key,active_record_key_derivation_salt,active_record_previous_primary_keys,active_record_primary_key,bank_api_key,bank_webhook_previous_secret,bank_webhook_secret,db_password,db_user,pan_transit_key,secret_key_base)
+  denied   read secret/qasidpay/db-migrator: vault denied GET /v1/secret/data/qasidpay/db-migrator
+  denied   read secret/qasidpay/db-admin: vault denied GET /v1/secret/data/qasidpay/db-admin
+  denied   read secret/banksim: vault denied GET /v1/secret/data/banksim
+  denied   export the PAN KEK (transit/export): vault denied GET /v1/transit/export/encryption-key/qasidpay-pan
+  denied   read transit key config: vault denied GET /v1/transit/keys/qasidpay-pan
+  denied   list policies: vault denied GET /v1/sys/policies/acl
+  denied   use ci transit key: vault denied POST /v1/transit/datakey/plaintext/ci-pan
+card 1: pan_wrapped_key=vault:v1:1p5... pan_ciphertext=zdyvit3qazbvTDPF... (60 chars); decrypt via transit ok=true
+
+## no secrets in the containers' environment (names only)
+web: 
+jobs: 
+banksim: 
+
+## AppRole credentials are files mounted by Docker (not env)
+total 4
+-rw------- 1 rails rails 104 Dec 18 18:38 vault_approle
+
+## .env after bin/vault-init (variable NAMES only)
+RAILS_ENV

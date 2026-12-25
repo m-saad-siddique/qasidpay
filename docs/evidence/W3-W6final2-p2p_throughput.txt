@@ -1,0 +1,329 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/p2p_throughput.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 600 max VUs, 1m30s max duration (incl. graceful stop):
+              * ramp: Up to 450.00 iterations/s for 1m0s over 4 stages (maxVUs: 200-600, gracefulStop: 30s)
+
+
+running (0m00.7s), 001/200 VUs, 37 complete and 0 interrupted iterations
+ramp   [   1% ] 001/200 VUs  0m00.7s/1m0s  054.89 iters/s
+
+running (0m01.7s), 002/200 VUs, 94 complete and 0 interrupted iterations
+ramp   [   3% ] 002/200 VUs  0m01.7s/1m0s  061.54 iters/s
+
+running (0m02.7s), 001/200 VUs, 160 complete and 0 interrupted iterations
+ramp   [   5% ] 001/200 VUs  0m02.7s/1m0s  068.22 iters/s
+
+running (0m03.7s), 001/200 VUs, 232 complete and 0 interrupted iterations
+ramp   [   6% ] 001/200 VUs  0m03.7s/1m0s  074.92 iters/s
+
+running (0m04.7s), 003/200 VUs, 308 complete and 0 interrupted iterations
+ramp   [   8% ] 003/200 VUs  0m04.7s/1m0s  081.57 iters/s
+
+running (0m05.7s), 003/200 VUs, 393 complete and 0 interrupted iterations
+ramp   [  10% ] 003/200 VUs  0m05.7s/1m0s  088.24 iters/s
+
+running (0m06.7s), 003/200 VUs, 484 complete and 0 interrupted iterations
+ramp   [  11% ] 003/200 VUs  0m06.7s/1m0s  094.87 iters/s
+
+running (0m07.7s), 002/200 VUs, 583 complete and 0 interrupted iterations
+ramp   [  13% ] 002/200 VUs  0m07.7s/1m0s  101.52 iters/s
+
+running (0m08.7s), 002/200 VUs, 688 complete and 0 interrupted iterations
+ramp   [  15% ] 002/200 VUs  0m08.7s/1m0s  108.20 iters/s
+
+running (0m09.7s), 003/200 VUs, 799 complete and 0 interrupted iterations
+ramp   [  16% ] 003/200 VUs  0m09.7s/1m0s  114.89 iters/s
+
+running (0m10.7s), 007/200 VUs, 913 complete and 0 interrupted iterations
+ramp   [  18% ] 007/200 VUs  0m10.7s/1m0s  121.55 iters/s
+
+running (0m11.7s), 012/200 VUs, 1033 complete and 0 interrupted iterations
+ramp   [  20% ] 012/200 VUs  0m11.7s/1m0s  128.22 iters/s
+
+running (0m12.7s), 005/200 VUs, 1171 complete and 0 interrupted iterations
+ramp   [  21% ] 005/200 VUs  0m12.7s/1m0s  134.91 iters/s
+
+running (0m13.7s), 007/200 VUs, 1307 complete and 0 interrupted iterations
+ramp   [  23% ] 007/200 VUs  0m13.7s/1m0s  141.52 iters/s
+
+running (0m14.7s), 022/200 VUs, 1438 complete and 0 interrupted iterations
+ramp   [  25% ] 022/200 VUs  0m14.7s/1m0s  148.23 iters/s
+
+running (0m15.7s), 007/200 VUs, 1604 complete and 0 interrupted iterations
+ramp   [  26% ] 007/200 VUs  0m15.7s/1m0s  157.26 iters/s
+
+running (0m16.7s), 006/200 VUs, 1768 complete and 0 interrupted iterations
+ramp   [  28% ] 006/200 VUs  0m16.7s/1m0s  167.30 iters/s
+
+running (0m17.7s), 015/200 VUs, 1932 complete and 0 interrupted iterations
+ramp   [  30% ] 015/200 VUs  0m17.7s/1m0s  177.34 iters/s
+
+running (0m18.7s), 003/200 VUs, 2126 complete and 0 interrupted iterations
+ramp   [  31% ] 003/200 VUs  0m18.7s/1m0s  187.32 iters/s
+
+running (0m19.7s), 017/200 VUs, 2304 complete and 0 interrupted iterations
+ramp   [  33% ] 017/200 VUs  0m19.7s/1m0s  197.31 iters/s
+
+running (0m20.7s), 010/200 VUs, 2513 complete and 0 interrupted iterations
+ramp   [  35% ] 010/200 VUs  0m20.7s/1m0s  207.29 iters/s
+
+running (0m21.7s), 031/200 VUs, 2706 complete and 0 interrupted iterations
+ramp   [  36% ] 031/200 VUs  0m21.7s/1m0s  217.37 iters/s
+
+running (0m22.7s), 046/200 VUs, 2914 complete and 0 interrupted iterations
+ramp   [  38% ] 046/200 VUs  0m22.7s/1m0s  227.40 iters/s
+
+running (0m23.7s), 054/200 VUs, 3137 complete and 0 interrupted iterations
+ramp   [  40% ] 054/200 VUs  0m23.7s/1m0s  237.34 iters/s
+
+running (0m24.7s), 119/200 VUs, 3314 complete and 0 interrupted iterations
+ramp   [  41% ] 119/200 VUs  0m24.7s/1m0s  247.33 iters/s
+
+running (0m25.7s), 161/200 VUs, 3524 complete and 0 interrupted iterations
+ramp   [  43% ] 161/200 VUs  0m25.8s/1m0s  257.31 iters/s
+
+running (0m26.7s), 207/207 VUs, 3727 complete and 0 interrupted iterations
+ramp   [  45% ] 207/207 VUs  0m26.7s/1m0s  267.38 iters/s
+
+running (0m27.7s), 227/238 VUs, 3926 complete and 0 interrupted iterations
+ramp   [  46% ] 227/238 VUs  0m27.7s/1m0s  277.33 iters/s
+
+running (0m28.7s), 255/256 VUs, 4120 complete and 0 interrupted iterations
+ramp   [  48% ] 255/256 VUs  0m28.7s/1m0s  287.32 iters/s
+
+running (0m29.7s), 279/282 VUs, 4330 complete and 0 interrupted iterations
+ramp   [  50% ] 279/282 VUs  0m29.7s/1m0s  297.34 iters/s
+
+running (0m30.7s), 294/301 VUs, 4570 complete and 0 interrupted iterations
+ramp   [  51% ] 294/301 VUs  0m30.7s/1m0s  307.26 iters/s
+
+running (0m31.7s), 312/318 VUs, 4811 complete and 0 interrupted iterations
+ramp   [  53% ] 312/318 VUs  0m31.7s/1m0s  317.32 iters/s
+
+running (0m32.7s), 358/359 VUs, 4998 complete and 0 interrupted iterations
+ramp   [  55% ] 358/359 VUs  0m32.7s/1m0s  327.34 iters/s
+
+running (0m33.7s), 378/379 VUs, 5190 complete and 0 interrupted iterations
+ramp   [  56% ] 378/379 VUs  0m33.7s/1m0s  337.33 iters/s
+
+running (0m34.8s), 420/423 VUs, 5325 complete and 0 interrupted iterations
+ramp   [  58% ] 420/423 VUs  0m34.8s/1m0s  347.78 iters/s
+
+running (0m35.7s), 444/445 VUs, 5550 complete and 0 interrupted iterations
+ramp   [  60% ] 444/445 VUs  0m35.7s/1m0s  357.28 iters/s
+
+running (0m36.7s), 456/470 VUs, 5761 complete and 0 interrupted iterations
+ramp   [  61% ] 456/470 VUs  0m36.7s/1m0s  367.33 iters/s
+
+running (0m37.7s), 502/504 VUs, 5919 complete and 0 interrupted iterations
+ramp   [  63% ] 502/504 VUs  0m37.7s/1m0s  377.32 iters/s
+time="2026-12-20T10:54:34Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m38.7s), 556/557 VUs, 6102 complete and 0 interrupted iterations
+ramp   [  65% ] 556/557 VUs  0m38.7s/1m0s  387.31 iters/s
+time="2026-12-20T10:54:34Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m39.7s), 590/595 VUs, 6312 complete and 0 interrupted iterations
+ramp   [  66% ] 590/595 VUs  0m39.7s/1m0s  397.28 iters/s
+time="2026-12-20T10:54:35Z" level=warning msg="Insufficient VUs, reached 600 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=ramp
+
+running (0m40.7s), 599/600 VUs, 6506 complete and 0 interrupted iterations
+ramp   [  68% ] 599/600 VUs  0m40.7s/1m0s  407.32 iters/s
+
+running (0m41.7s), 597/600 VUs, 6746 complete and 0 interrupted iterations
+ramp   [  70% ] 597/600 VUs  0m41.7s/1m0s  417.31 iters/s
+
+running (0m42.7s), 600/600 VUs, 6931 complete and 0 interrupted iterations
+ramp   [  71% ] 600/600 VUs  0m42.7s/1m0s  427.35 iters/s
+time="2026-12-20T10:54:39Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m43.7s), 600/600 VUs, 7131 complete and 0 interrupted iterations
+ramp   [  73% ] 600/600 VUs  0m43.7s/1m0s  437.32 iters/s
+time="2026-12-20T10:54:40Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m44.7s), 600/600 VUs, 7311 complete and 0 interrupted iterations
+ramp   [  75% ] 600/600 VUs  0m44.7s/1m0s  447.31 iters/s
+time="2026-12-20T10:54:41Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m45.8s), 598/600 VUs, 7530 complete and 0 interrupted iterations
+ramp   [  76% ] 598/600 VUs  0m45.8s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:41Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:42Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m46.7s), 600/600 VUs, 7693 complete and 0 interrupted iterations
+ramp   [  78% ] 600/600 VUs  0m46.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:42Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m47.8s), 600/600 VUs, 7884 complete and 0 interrupted iterations
+ramp   [  80% ] 600/600 VUs  0m47.8s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:44Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:44Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m48.7s), 598/600 VUs, 8096 complete and 0 interrupted iterations
+ramp   [  81% ] 598/600 VUs  0m48.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:44Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:45Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:45Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:45Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m49.7s), 599/600 VUs, 8295 complete and 0 interrupted iterations
+ramp   [  83% ] 599/600 VUs  0m49.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:45Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:46Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m50.7s), 593/600 VUs, 8521 complete and 0 interrupted iterations
+ramp   [  85% ] 593/600 VUs  0m50.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:47Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:47Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:47Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m51.7s), 600/600 VUs, 8717 complete and 0 interrupted iterations
+ramp   [  86% ] 600/600 VUs  0m51.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:47Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:48Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:48Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m52.7s), 600/600 VUs, 8917 complete and 0 interrupted iterations
+ramp   [  88% ] 600/600 VUs  0m52.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:49Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:49Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m53.8s), 600/600 VUs, 9084 complete and 0 interrupted iterations
+ramp   [  90% ] 600/600 VUs  0m53.8s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:49Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:49Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:50Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m54.7s), 599/600 VUs, 9222 complete and 0 interrupted iterations
+ramp   [  91% ] 599/600 VUs  0m54.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:51Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:51Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:51Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:51Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m55.7s), 600/600 VUs, 9414 complete and 0 interrupted iterations
+ramp   [  93% ] 600/600 VUs  0m55.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:52Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:52Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:52Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m56.7s), 600/600 VUs, 9601 complete and 0 interrupted iterations
+ramp   [  95% ] 600/600 VUs  0m56.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:52Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m57.7s), 599/600 VUs, 9820 complete and 0 interrupted iterations
+ramp   [  96% ] 599/600 VUs  0m57.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:53Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m58.7s), 600/600 VUs, 10011 complete and 0 interrupted iterations
+ramp   [  98% ] 600/600 VUs  0m58.7s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:54Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (0m59.8s), 600/600 VUs, 10220 complete and 0 interrupted iterations
+ramp   [ 100% ] 600/600 VUs  0m59.8s/1m0s  450.00 iters/s
+time="2026-12-20T10:54:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:55Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (1m00.7s), 437/600 VUs, 10443 complete and 0 interrupted iterations
+ramp ↓ [ 100% ] 599/600 VUs  1m0s  450.00 iters/s
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:56Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+running (1m01.7s), 201/600 VUs, 10679 complete and 0 interrupted iterations
+ramp ↓ [ 100% ] 599/600 VUs  1m0s  450.00 iters/s
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:57Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+time="2026-12-20T10:54:58Z" level=info msg="FAIL 422 risk_velocity" source=console
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:transfer}
+    ✗ 'p(95)<500' p(95)=3.5s
+
+    http_req_failed{name:transfer}
+    ✓ 'rate<0.01' rate=0.74%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 10880  174.054646/s
+    checks_succeeded...: 99.25% 10799 out of 10880
+    checks_failed......: 0.74%  81 out of 10880
+
+    ✗ 201 created
+      ↳  99% — ✓ 10799 / ✗ 81
+
+    HTTP
+    http_req_duration..............: avg=1.69s med=1.93s p(95)=3.5s p(99)=3.75s max=4.23s
+      { expected_response:true }...: avg=1.68s med=1.9s  p(95)=3.5s p(99)=3.74s max=4.23s
+      { name:transfer }............: avg=1.69s med=1.93s p(95)=3.5s p(99)=3.75s max=4.23s
+    http_req_failed................: 0.74%  81 out of 10880
+      { name:transfer }............: 0.74%  81 out of 10880
+    http_reqs......................: 10880  174.054646/s
+
+    EXECUTION
+    dropped_iterations.............: 6369   101.889158/s
+    iteration_duration.............: avg=1.69s med=1.93s p(95)=3.5s p(99)=3.75s max=4.23s
+    iterations.....................: 10880  174.054646/s
+    vus............................: 201    min=0           max=600
+    vus_max........................: 600    min=200         max=600
+
+    NETWORK
+    data_received..................: 15 MB  244 kB/s
+    data_sent......................: 4.7 MB 75 kB/s
+
+
+
+
+running (1m02.5s), 000/600 VUs, 10880 complete and 0 interrupted iterations
+ramp ✓ [ 100% ] 000/600 VUs  1m0s  450.00 iters/s
+time="2026-12-20T10:54:58Z" level=error msg="thresholds on metrics 'http_req_duration{name:transfer}' have been crossed"
+

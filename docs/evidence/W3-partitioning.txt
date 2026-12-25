@@ -1,0 +1,309 @@
+Timing is on.
+Pager usage is off.
+CREATE TABLE
+Time: 4.504 ms
+CREATE TABLE
+Time: 2.515 ms
+CREATE TABLE
+Time: 4.627 ms
+CREATE TABLE
+Time: 2.516 ms
+CREATE TABLE
+Time: 2.452 ms
+CREATE TABLE
+Time: 2.114 ms
+CREATE TABLE
+Time: 2.168 ms
+CREATE TABLE
+Time: 2.233 ms
+CREATE TABLE
+Time: 2.372 ms
+CREATE TABLE
+Time: 2.270 ms
+CREATE TABLE
+Time: 2.489 ms
+CREATE TABLE
+Time: 3.753 ms
+CREATE TABLE
+Time: 2.901 ms
+CREATE TABLE
+Time: 3.023 ms
+Time: 1.231 ms
+== load 2.4 M rows (1.2 M entries x 2 lines)
+INSERT 0 2400000
+Time: 4437.875 ms (00:04.438)
+INSERT 0 2400000
+Time: 4095.551 ms (00:04.096)
+CREATE INDEX
+Time: 787.666 ms
+CREATE INDEX
+Time: 356.819 ms
+CREATE INDEX
+Time: 760.748 ms
+CREATE INDEX
+Time: 458.726 ms
+VACUUM
+Time: 185.918 ms
+VACUUM
+Time: 692.882 ms
+== 1. the balanced-entry trigger looks up an
+unterminated quoted string
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.095..0.095 rows=1 loops=1)
+   Buffers: shared hit=4 read=3
+   I/O Timings: shared read=0.053
+   ->  Index Scan using plain_journal_entry_id_idx on plain (actual time=0.083..0.084 rows=2 loops=1)
+         Index Cond: (journal_entry_id = 777777)
+         Buffers: shared hit=4 read=3
+         I/O Timings: shared read=0.053
+ Planning:
+   Buffers: shared hit=43 read=3
+   I/O Timings: shared read=0.700
+ Planning Time: 1.178 ms
+ Execution Time: 0.124 ms
+(12 rows)
+
+Time: 6.143 ms
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=1.035..1.039 rows=1 loops=1)
+   Buffers: shared hit=1 read=36
+   I/O Timings: shared read=0.785
+   ->  Append (actual time=0.312..1.032 rows=2 loops=1)
+         Buffers: shared hit=1 read=36
+         I/O Timings: shared read=0.785
+         ->  Index Scan using part_202601_journal_entry_id_idx on part_202601 part_1 (actual time=0.040..0.040 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.027
+         ->  Index Scan using part_202602_journal_entry_id_idx on part_202602 part_2 (actual time=0.040..0.040 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.027
+         ->  Index Scan using part_202603_journal_entry_id_idx on part_202603 part_3 (actual time=0.028..0.029 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.021
+         ->  Index Scan using part_202604_journal_entry_id_idx on part_202604 part_4 (actual time=0.056..0.056 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.045
+         ->  Index Scan using part_202605_journal_entry_id_idx on part_202605 part_5 (actual time=0.045..0.045 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.033
+         ->  Index Scan using part_202606_journal_entry_id_idx on part_202606 part_6 (actual time=0.028..0.028 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.017
+         ->  Index Scan using part_202607_journal_entry_id_idx on part_202607 part_7 (actual time=0.031..0.031 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.021
+         ->  Index Scan using part_202608_journal_entry_id_idx on part_202608 part_8 (actual time=0.043..0.043 rows=2 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.031
+         ->  Index Scan using part_202609_journal_entry_id_idx on part_202609 part_9 (actual time=0.485..0.485 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.465
+         ->  Index Scan using part_202610_journal_entry_id_idx on part_202610 part_10 (actual time=0.151..0.151 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.044
+         ->  Index Scan using part_202611_journal_entry_id_idx on part_202611 part_11 (actual time=0.042..0.042 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.030
+         ->  Index Scan using part_202612_journal_entry_id_idx on part_202612 part_12 (actual time=0.035..0.035 rows=0 loops=1)
+               Index Cond: (journal_entry_id = 777777)
+               Buffers: shared read=3
+               I/O Timings: shared read=0.024
+ Planning:
+   Buffers: shared hit=250 read=2
+   I/O Timings: shared read=0.016
+ Planning Time: 1.691 ms
+ Execution Time: 1.178 ms
+(59 rows)
+
+Time: 4.487 ms
+== 2. one
+unterminated quoted string
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.071..0.139 rows=50 loops=1)
+   Buffers: shared hit=50 read=3
+   I/O Timings: shared read=0.051
+   ->  Index Scan Backward using plain_account_id_id_idx on plain (actual time=0.070..0.135 rows=50 loops=1)
+         Index Cond: (account_id = 42)
+         Buffers: shared hit=50 read=3
+         I/O Timings: shared read=0.051
+ Planning:
+   Buffers: shared hit=25
+ Planning Time: 0.137 ms
+ Execution Time: 0.155 ms
+(11 rows)
+
+Time: 0.972 ms
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.758..0.842 rows=50 loops=1)
+   Buffers: shared hit=60 read=36
+   I/O Timings: shared read=0.577
+   ->  Merge Append (actual time=0.757..0.837 rows=50 loops=1)
+         Sort Key: part.id DESC
+         Buffers: shared hit=60 read=36
+         I/O Timings: shared read=0.577
+         ->  Index Scan Backward using part_202601_account_id_id_idx on part_202601 part_1 (actual time=0.070..0.070 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.056
+         ->  Index Scan Backward using part_202602_account_id_id_idx on part_202602 part_2 (actual time=0.052..0.052 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.035
+         ->  Index Scan Backward using part_202603_account_id_id_idx on part_202603 part_3 (actual time=0.049..0.049 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.034
+         ->  Index Scan Backward using part_202604_account_id_id_idx on part_202604 part_4 (actual time=0.048..0.048 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.035
+         ->  Index Scan Backward using part_202605_account_id_id_idx on part_202605 part_5 (actual time=0.051..0.051 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.038
+         ->  Index Scan Backward using part_202606_account_id_id_idx on part_202606 part_6 (actual time=0.051..0.051 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.038
+         ->  Index Scan Backward using part_202607_account_id_id_idx on part_202607 part_7 (actual time=0.043..0.043 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.031
+         ->  Index Scan Backward using part_202608_account_id_id_idx on part_202608 part_8 (actual time=0.043..0.043 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.032
+         ->  Index Scan Backward using part_202609_account_id_id_idx on part_202609 part_9 (actual time=0.040..0.040 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.021
+         ->  Index Scan Backward using part_202610_account_id_id_idx on part_202610 part_10 (actual time=0.192..0.192 rows=1 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=1 read=3
+               I/O Timings: shared read=0.176
+         ->  Index Scan Backward using part_202611_account_id_id_idx on part_202611 part_11 (actual time=0.056..0.083 rows=19 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=19 read=3
+               I/O Timings: shared read=0.039
+         ->  Index Scan Backward using part_202612_account_id_id_idx on part_202612 part_12 (actual time=0.056..0.103 rows=31 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=31 read=3
+               I/O Timings: shared read=0.043
+ Planning:
+   Buffers: shared hit=180
+ Planning Time: 0.825 ms
+ Execution Time: 0.959 ms
+(59 rows)
+
+unterminated quoted string
+Time: 3.944 ms
+== 3. one
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Aggregate (actual time=1.042..1.043 rows=1 loops=1)
+   Buffers: shared hit=475 read=1
+   I/O Timings: shared read=0.027
+   ->  Index Scan using plain_account_id_id_idx on plain (actual time=0.073..0.999 rows=477 loops=1)
+         Index Cond: (account_id = 42)
+         Buffers: shared hit=475 read=1
+         I/O Timings: shared read=0.027
+ Planning Time: 0.047 ms
+ Execution Time: 1.078 ms
+(9 rows)
+
+Time: 2.122 ms
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.876..0.878 rows=1 loops=1)
+   Buffers: shared hit=507 read=2
+   I/O Timings: shared read=0.026
+   ->  Append (actual time=0.019..0.852 rows=477 loops=1)
+         Buffers: shared hit=507 read=2
+         I/O Timings: shared read=0.026
+         ->  Index Scan using part_202601_account_id_id_idx on part_202601 part_1 (actual time=0.019..0.074 rows=37 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=40
+         ->  Index Scan using part_202602_account_id_id_idx on part_202602 part_2 (actual time=0.011..0.058 rows=33 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=36
+         ->  Index Scan using part_202603_account_id_id_idx on part_202603 part_3 (actual time=0.011..0.070 rows=42 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=45
+         ->  Index Scan using part_202604_account_id_id_idx on part_202604 part_4 (actual time=0.023..0.095 rows=53 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=56 read=1
+               I/O Timings: shared read=0.012
+         ->  Index Scan using part_202605_account_id_id_idx on part_202605 part_5 (actual time=0.018..0.071 rows=40 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=42
+         ->  Index Scan using part_202606_account_id_id_idx on part_202606 part_6 (actual time=0.010..0.053 rows=34 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=37
+         ->  Index Scan using part_202607_account_id_id_idx on part_202607 part_7 (actual time=0.010..0.074 rows=40 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=41
+         ->  Index Scan using part_202608_account_id_id_idx on part_202608 part_8 (actual time=0.011..0.075 rows=50 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=52
+         ->  Index Scan using part_202609_account_id_id_idx on part_202609 part_9 (actual time=0.023..0.087 rows=47 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=50 read=1
+               I/O Timings: shared read=0.014
+         ->  Index Scan using part_202610_account_id_id_idx on part_202610 part_10 (actual time=0.013..0.052 rows=32 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=35
+         ->  Index Scan using part_202611_account_id_id_idx on part_202611 part_11 (actual time=0.009..0.057 rows=38 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=40
+         ->  Index Scan using part_202612_account_id_id_idx on part_202612 part_12 (actual time=0.011..0.048 rows=31 loops=1)
+               Index Cond: (account_id = 42)
+               Buffers: shared hit=33
+ Planning Time: 0.190 ms
+ Execution Time: 0.990 ms
+(46 rows)
+
+Time: 2.626 ms
+== 4. insert throughput: 20,000 two-line entries into the current month
+INSERT 0 40000
+Time: 352.538 ms
+INSERT 0 40000
+Time: 224.453 ms
+== 5. retention: drop a month of history
+plain: DELETE (+ vacuum) vs partitioned: DETACH + DROP (metadata only)
+BEGIN
+Time: 0.127 ms
+DELETE 204395
+Time: 186.063 ms
+ROLLBACK
+Time: 0.375 ms
+BEGIN
+Time: 0.282 ms
+ALTER TABLE
+Time: 2.480 ms
+DROP TABLE
+Time: 3.281 ms
+ROLLBACK
+Time: 0.102 ms
+== sizes
+   t   | pg_size_pretty 
+-------+----------------
+ plain | 368 MB
+ part  | 396 MB
+(2 rows)
+
+Time: 4.425 ms

@@ -1,0 +1,13 @@
+payments: 1195  (rate 50/s for 30s)
+web               96493 ms total   80.75 ms/payment
+db                79751 ms total   66.74 ms/payment
+jobs              38761 ms total   32.44 ms/payment
+chain-relayer     16632 ms total   13.92 ms/payment
+pgbouncer         14087 ms total   11.79 ms/payment
+redis              3591 ms total    3.01 ms/payment
+caddy              1010 ms total    0.84 ms/payment
+chain-node-1      21512 ms total   18.00 ms/payment
+chain-node-2      17608 ms total   14.73 ms/payment
+chain-node-3      17693 ms total   14.81 ms/payment
+chain-node-4      46751 ms total   39.12 ms/payment
+ALL              353889 ms total  296.14 ms/payment

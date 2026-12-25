@@ -1,0 +1,26 @@
+<%= page_header("Get paid", "Share a link on WhatsApp or Instagram — no website needed. Fixed or open amount, single- or multi-use, optional expiry.") %>
+<%= get_paid_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="l-h"><h2 id="l-h">Your links</h2>
+    <% if @links.empty? %><%= empty_state("link", "No links yet", "Create one on the right and share it anywhere.") %><% else %>
+    <div class="list"><% @links.each do |l| %>
+      <div class="li" data-controller="clipboard" data-clipboard-text-value="<%= payment_link_page_url(l.public_id) %>"><%= icon_avatar("link", incoming: l.status == "active") %>
+        <div class="li-main"><span class="t"><%= l.description %></span>
+          <span class="s"><%= l.max_uses ? "#{l.uses_count}/#{l.max_uses} used" : pluralize(l.uses_count, "payment") %><%= " · expires #{l.expires_at.to_date}" if l.expires_at %><%= " · manual capture" if l.capture_method == "manual" %> · <%= link_to "open", payment_link_page_path(l.public_id) %></span></div>
+        <div class="li-end"><span class="amt"><%= l.amount_minor ? rs(l.amount_minor) : "Any amount" %></span><%= status_badge(l.state) %></div>
+        <div class="btn-row"><button type="button" class="btn sm icon" data-action="clipboard#copy" aria-label="Copy link for <%= l.description %>"><%= icon("copy", cls: "sm") %></button>
+          <% if l.status == "active" %><%= button_to "Deactivate", deactivate_biz_payment_link_path(l.public_id), class: "btn sm ghost" %><% end %></div></div>
+    <% end %></div><% end %></section>
+  <section class="card" aria-labelledby="nl-h"><h2 id="nl-h">New link</h2>
+    <%= form_with url: biz_payment_links_path, class: "stack-form" do |f| %>
+      <label>What is it for <%= f.text_field :description, maxlength: 200, placeholder: "Eid stitching order", required: true %></label>
+      <label>Amount (empty = customer chooses) <%= f.text_field :amount, inputmode: "decimal", placeholder: "4,500", value: params[:amount] %></label>
+      <div class="form-grid">
+        <label>Max uses <%= f.number_field :max_uses, min: 1, placeholder: "unlimited" %></label>
+        <label>Expires in days <%= f.number_field :expires_in_days, min: 1, max: 365, placeholder: "never" %></label>
+      </div>
+      <label class="check"><%= f.check_box :single_use, { class: "switch-input" }, "1", "0" %> Single use</label>
+      <label class="check"><%= f.check_box :manual, { class: "switch-input" }, "1", "0" %> Authorise only — I'll capture when I ship</label>
+      <%= f.submit "Create link", class: "btn primary lg" %>
+    <% end %></section>
+</div>

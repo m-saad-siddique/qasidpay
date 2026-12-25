@@ -1,0 +1,202 @@
+{
+  "seed": 777,
+  "runs": 6000,
+  "traced_methods": 181,
+  "lines_covered": 402,
+  "corpus": 1225,
+  "signatures": 1126,
+  "statuses": {
+    "200": 896,
+    "201": 164,
+    "202": 34,
+    "400": 2750,
+    "401": 401,
+    "402": 3,
+    "403": 3,
+    "404": 1418,
+    "409": 174,
+    "422": 153,
+    "500": 4
+  },
+  "growth": [
+    [
+      250,
+      305
+    ],
+    [
+      500,
+      346
+    ],
+    [
+      750,
+      359
+    ],
+    [
+      1000,
+      368
+    ],
+    [
+      1250,
+      376
+    ],
+    [
+      1500,
+      378
+    ],
+    [
+      1750,
+      384
+    ],
+    [
+      2000,
+      384
+    ],
+    [
+      2250,
+      384
+    ],
+    [
+      2500,
+      384
+    ],
+    [
+      2750,
+      387
+    ],
+    [
+      3000,
+      387
+    ],
+    [
+      3250,
+      387
+    ],
+    [
+      3500,
+      387
+    ],
+    [
+      3750,
+      387
+    ],
+    [
+      4000,
+      387
+    ],
+    [
+      4250,
+      387
+    ],
+    [
+      4500,
+      387
+    ],
+    [
+      4750,
+      399
+    ],
+    [
+      5000,
+      402
+    ],
+    [
+      5250,
+      402
+    ],
+    [
+      5500,
+      402
+    ],
+    [
+      5750,
+      402
+    ],
+    [
+      6000,
+      402
+    ]
+  ],
+  "crashes": [
+    {
+      "op": "POST /transfers",
+      "error": "Rack::Multipart::BoundaryTooLongError: multipart boundary not found within limit",
+      "where": null,
+      "trace": [
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:410:in 'Rack::Multipart::Parser#handle_fast_forward'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:344:in 'block in Rack::Multipart::Parser#parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:340:in 'Kernel#loop'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:340:in 'Rack::Multipart::Parser#parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:216:in 'Rack::Multipart::Parser.parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart.rb:62:in 'Rack::Multipart.parse_multipart'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/request.rb:515:in 'Rack::Request::Helpers#form_pairs'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/request.rb:551:in 'Rack::Request::Helpers#POST'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/method_override.rb:49:in 'Rack::MethodOverride#method_override_param'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/method_override.rb:33:in 'Rack::MethodOverride#method_override'"
+      ],
+      "ctype": "multipart/form-data; boundary=x",
+      "path": "/api/v1/transfers",
+      "body": "to=%40fuzz2146&note=%E2%80%8B%E2%80%8C%E2%80%8D&mode=test&otp=000000&lines%5B%5D%5Bdescription%5D=4294967296&lines%5B%5D%5Bamount%5D=4294967296&lines%5B%5D%5Bdescription%5D=%3Dcmd%7C%27+%2FC+calc%27%2"
+    },
+    {
+      "op": "POST /transfers",
+      "error": "Rack::Multipart::BoundaryTooLongError: multipart boundary not found within limit",
+      "where": null,
+      "trace": [
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:410:in 'Rack::Multipart::Parser#handle_fast_forward'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:344:in 'block in Rack::Multipart::Parser#parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:340:in 'Kernel#loop'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:340:in 'Rack::Multipart::Parser#parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:216:in 'Rack::Multipart::Parser.parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart.rb:62:in 'Rack::Multipart.parse_multipart'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/request.rb:515:in 'Rack::Request::Helpers#form_pairs'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/request.rb:551:in 'Rack::Request::Helpers#POST'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/method_override.rb:49:in 'Rack::MethodOverride#method_override_param'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/method_override.rb:33:in 'Rack::MethodOverride#method_override'"
+      ],
+      "ctype": "multipart/form-data; boundary=x",
+      "path": "/api/v1/transfers",
+      "body": "to=%40fuzz2146&mode=test&otp=000000&lines%5B%5D%5Bdescription%5D=4294967296&lines%5B%5D%5Bamount%5D=4294967296&lines%5B%5D%5Bdescription%5D=%3Dcmd%7C%27+%2FC+calc%27%21A0&lines%5B%5D%5Bamount%5D=101&l"
+    },
+    {
+      "op": "POST /transfers",
+      "error": "Rack::Multipart::BoundaryTooLongError: multipart boundary not found within limit",
+      "where": null,
+      "trace": [
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:410:in 'Rack::Multipart::Parser#handle_fast_forward'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:344:in 'block in Rack::Multipart::Parser#parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:340:in 'Kernel#loop'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:340:in 'Rack::Multipart::Parser#parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart/parser.rb:216:in 'Rack::Multipart::Parser.parse'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/multipart.rb:62:in 'Rack::Multipart.parse_multipart'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/request.rb:515:in 'Rack::Request::Helpers#form_pairs'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/request.rb:551:in 'Rack::Request::Helpers#POST'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/method_override.rb:49:in 'Rack::MethodOverride#method_override_param'",
+        "/usr/local/bundle/ruby/4.0.0/gems/rack-3.2.9/lib/rack/method_override.rb:33:in 'Rack::MethodOverride#method_override'"
+      ],
+      "ctype": "multipart/form-data; boundary=x",
+      "path": "/api/v1/transfers",
+      "body": "to=%40fuzz2146&note=%E2%80%8B%E2%80%8C%E2%80%8D&mode=test&otp=000000&lines%5B%5D%5Bdescription%5D=4294967296&lines%5B%5D%5Bamount%5D=4294967296&lines%5B%5D%5Bdescription%5D=%3Dcmd%7C%27+%2FC+calc%27%2"
+    },
+    {
+      "op": "POST /plans",
+      "error": "ActiveRecord::CheckViolation: PG::CheckViolation: ERROR:  new row for relation \"plans\" violates check constraint \"plan_amount_min\"\nDETAIL:  Failing row contains (34, plan_xCMBBSUPUJzCwr, 127, test, fuzz name 2602, 99, month, 1, 0,",
+      "where": "/rails/app/controllers/api/v1/plans_controller.rb:9:in 'block (2 levels) in Api::V1::PlansController#create'",
+      "trace": [
+        "/usr/local/bundle/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/postgresql/database_statements.rb:154:in 'PG::Connection#exec_params'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/postgresql/database_statements.rb:154:in 'ActiveRecord::ConnectionAdapters::PostgreSQL::DatabaseStatements#perform_query'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/database_statements.rb:572:in 'block (2 levels) in ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract_adapter.rb:1091:in 'block in ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activesupport-8.1.4.1/lib/active_support/concurrency/thread_monitor.rb:21:in 'Thread.handle_interrupt'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activesupport-8.1.4.1/lib/active_support/concurrency/thread_monitor.rb:21:in 'block in ActiveSupport::Concurrency::ThreadMonitor#synchronize'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activesupport-8.1.4.1/lib/active_support/concurrency/thread_monitor.rb:17:in 'Thread.handle_interrupt'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activesupport-8.1.4.1/lib/active_support/concurrency/thread_monitor.rb:17:in 'ActiveSupport::Concurrency::ThreadMonitor#synchronize'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract_adapter.rb:1060:in 'ActiveRecord::ConnectionAdapters::AbstractAdapter#with_raw_connection'",
+        "/usr/local/bundle/ruby/4.0.0/gems/activerecord-8.1.4.1/lib/active_record/connection_adapters/abstract/database_statements.rb:570:in 'block in ActiveRecord::ConnectionAdapters::DatabaseStatements#raw_execute'"
+      ],
+      "ctype": "application/json",
+      "path": "/api/v1/plans",
+      "body": "{\"name\":\"fuzz name 2602\",\"amount\":99,\"interval\":\"month\",\"interval_count\":1,\"trial_period_days\":0}"
+    }
+  ],
+  "money_moved": []
+}

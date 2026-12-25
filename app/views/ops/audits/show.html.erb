@@ -1,0 +1,7 @@
+<%= page_header("Audit log", "Append-only and hash-chained: each row commits to the previous one.") %>
+<section class="card">
+  <div class="table-wrap tall"><table>
+    <thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Subject</th><th>IP</th><th>Chain</th></tr></thead>
+    <tbody><% @logs.each do |l| %><tr><td class="small nowrap"><%= l(l.created_at, format: :short) %></td><td class="small"><%= l.user&.email_address || "—" %></td><td><b><%= l.action %></b></td><td class="mono small"><%= l.subject %></td><td class="small muted"><%= l.ip_address %></td><td class="hash nowrap"><%= l.row_hash[0, 10] %>… ← <%= l.prev_hash[0, 6] %></td></tr><% end %></tbody>
+  </table></div>
+</section>

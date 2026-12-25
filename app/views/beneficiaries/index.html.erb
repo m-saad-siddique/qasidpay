@@ -1,0 +1,43 @@
+<%= page_header("Bank transfers (Raast)", "Save a payee once — we fetch the account title from the bank so you can check the name before money moves.", back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="pay-h"><div class="card-head"><h2 id="pay-h">Payees</h2><%= link_to scheduled_transfers_path, class: "btn sm ghost" do %><%= icon("calendar", cls: "sm") %>Standing orders<% end %></div>
+    <% if @beneficiaries.empty? %><%= empty_state("bank", "No payees yet", "Add a bank account or Raast ID on the right.") %><% else %>
+    <div class="list">
+      <% @beneficiaries.each do |b| %>
+        <div class="li"><%= avatar(b.nickname, square: true) %>
+          <div class="li-main"><span class="t"><%= b.nickname %> <%= b.verified? ? status_badge("verified") : "" %></span><span class="s"><%= b.account_title %> · <%= b.bank_name %> · <span class="mono"><%= b.iban_masked %></span></span>
+            <% if b.verified? %>
+              <% su = params[:step_up] == b.public_id %>
+              <%= form_with url: pay_beneficiary_path(b.public_id), class: "mt-s", data: { controller: "webauthn behaviour", action: "submit->webauthn#stepUp",
+                    webauthn_options_url_value: options_step_up_path, webauthn_enabled_value: current_user.passkeys?, webauthn_verify_url_value: step_up_path,
+                    webauthn_purpose_value: "raast", webauthn_threshold_value: su ? 0 : User::STEP_UP_THRESHOLD, webauthn_target_value: b.public_id } do |f| %>
+                <%= f.hidden_field :idempotency_key, value: @idempotency_key, id: nil %>
+                <%= hidden_field_tag :bh, "", id: nil, data: { behaviour_target: "field" } %><%# W8: behaviour hint %>
+                <%= hidden_field_tag :step_up, "1", id: nil if su %>
+                <div class="input-group"><%= f.label :amount, "Amount to #{b.nickname}", class: "sr-only", for: "amt-#{b.public_id}" %><%= f.text_field :amount, inputmode: "decimal", placeholder: "Rs amount", id: "amt-#{b.public_id}", required: true, value: (params[:amount] if su) %>
+                  <% if current_user.totp_enabled %><%= f.label :totp_code, "2FA code", class: "sr-only", for: "otp-#{b.public_id}" %><%= f.text_field :totp_code, placeholder: "2FA", maxlength: 6, inputmode: "numeric", id: "otp-#{b.public_id}", class: "sm" %><% end %>
+                  <%= f.submit "Send", class: "btn primary" %></div>
+                <% if current_user.passkeys? %><p class="hint" aria-live="polite"><span data-webauthn-target="status"></span></p><% end %>
+              <% end %>
+            <% end %></div>
+          <%= button_to beneficiary_path(b.public_id), method: :delete, class: "btn sm ghost icon", "aria-label": "Remove #{b.nickname}" do %><%= icon("trash", cls: "sm") %><% end %></div>
+      <% end %>
+    </div><% end %>
+  </section>
+  <div class="stack">
+    <section class="card" aria-labelledby="add-h"><h2 id="add-h">Add a payee</h2>
+      <%= form_with url: beneficiaries_path, class: "stack-form" do |f| %>
+        <label>Nickname <%= f.text_field :nickname, placeholder: "Landlord", maxlength: 40, required: true %></label>
+        <fieldset class="m0"><legend class="label">Type</legend><div class="seg block mt-s">
+          <label><input type="radio" name="kind" value="iban" checked>IBAN</label><label><input type="radio" name="kind" value="alias">Raast ID (mobile)</label></div></fieldset>
+        <label>IBAN <%= f.text_field :iban, placeholder: "PK36SCBL0000001123456702", maxlength: 34, class: "mono" %></label>
+        <label>or Raast ID <%= f.text_field :raast_alias, placeholder: "03001234567", maxlength: 11, inputmode: "tel" %></label>
+        <%= f.submit "Verify & save", class: "btn primary" %>
+      <% end %>
+      <p class="hint">Sandbox: an IBAN or Raast ID ending in 0000 is "not found".</p></section>
+    <section class="card" aria-labelledby="rb-h"><h2 id="rb-h">Recent bank transfers</h2>
+      <% if @sends.empty? %><p class="muted small m0">None yet.</p><% else %>
+      <div class="list"><% @sends.each do |t| %><div class="li"><%= icon_avatar("bank") %><div class="li-main"><span class="t mono small"><%= t.public_id %></span></div><div class="li-end"><span class="amt"><%= rs(t.amount_minor) %></span><%= status_badge(t.status) %></div></div><% end %></div><% end %>
+    </section>
+  </div>
+</div>

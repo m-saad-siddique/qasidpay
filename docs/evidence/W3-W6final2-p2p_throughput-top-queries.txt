@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows  |  hit   | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+-------+--------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 10799 |  17217.5 |   1.594 |  203.6 | 21598 |  85300 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."id" IN ($1, $2) ORDER BY "accounts"."id" ASC FOR UPDATE
+ 10799 |   5917.4 |   0.548 |   95.4 | 21598 | 467246 |  233 | INSERT INTO "postings" ("journal_entry_id","account_id","direction","amount_minor","currency","created_at") VALUES ($1, $2, $3, $4, $5, $6), ($7, $8, $9, $10, $11, $12) RETURNING "id"
+ 10799 |   4519.3 |   0.418 |   52.3 | 10799 | 360483 |  172 | INSERT INTO "transfers" ("public_id", "mode", "sender_id", "recipient_id", "amount_minor", "currency", "status", "note", "failure_reason", "journal_entry_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $
+ 10799 |   1774.7 |   0.164 |   46.3 | 21598 | 129810 |    0 | UPDATE accounts SET balance_minor = accounts.balance_minor + d.delta, updated_at = $1 FROM unnest(ARRAY[$2,$3]::bigint[], ARRAY[$4,$5]::bigint[]) AS d(id, delta) WHERE accounts.id = d.id
+ 10880 |   1398.9 |   0.129 |   18.6 | 10880 | 113042 |  351 | INSERT INTO "idempotency_keys" ("scope","key","fingerprint","status","locked_until","created_at","updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("scope","key") DO NOTHING RETURNING "id"
+ 10799 |   1347.7 |   0.125 |   46.7 | 10799 | 121739 |   17 | INSERT INTO "journal_entries" ("kind", "mode", "reference", "description", "metadata", "entry_hash", "ledger_block_id", "created_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING "id"
+ 21598 |   1201.2 |   0.056 |   38.1 | 21598 |  64794 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."code" = $1 LIMIT $2
+ 10880 |   1001.6 |   0.092 |   39.0 | 10880 |  68264 |   49 | UPDATE "idempotency_keys" SET "status" = $1, "response_status" = $2, "response_body" = $3, "locked_until" = $4, "updated_at" = $5 WHERE "idempotency_keys"."id" = $6
+ 10799 |    930.2 |   0.086 |   26.2 | 10799 | 104939 |    0 | SELECT SUM("transfers"."amount_minor") FROM "transfers" WHERE "transfers"."sender_id" = $1 AND "transfers"."status" = $2 AND "transfers"."created_at" BETWEEN $3 AND $4
+ 10799 |    899.4 |   0.083 |   30.7 | 21598 |  84523 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."id" IN ($1, $2) AND "accounts"."track_balance" = $3 ORDER BY "accounts"."id" ASC FOR UPDATE
+ 10880 |    825.2 |   0.076 |   15.8 | 10880 |  32655 |    0 | SELECT "users".* FROM "users" WHERE "users"."email_address" = $1 LIMIT $2
+ 10799 |    786.6 |   0.073 |   37.9 | 10799 |  43266 |    0 | SELECT COALESCE(SUM(amount_minor) FILTER (WHERE direction='debit'),0), COALESCE(SUM(amount_minor) FILTER (WHERE direction='credit'),0), COUNT(*) FROM postings WHERE journal_entry_id = NEW.id
+ 10880 |    780.6 |   0.072 |   28.6 | 10880 |  32640 |    0 | SELECT "sessions".* FROM "sessions" WHERE "sessions"."id" = $1 LIMIT $2
+ 11880 |    774.5 |   0.065 |   44.2 | 11880 |  35643 |    0 | SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2
+ 10880 |    773.9 |   0.071 |   28.7 | 10880 | 106236 |    0 | SELECT COUNT(*) FILTER (WHERE created_at > $5), COUNT(*) FILTER (WHERE amount_minor >= $6 AND amount_minor < $7) FROM "transfers" WHERE "transfers"."sender_id" = $1 AND "transfers"."status" = $2 AND (created_at > $3) LIM
+    29 |    736.0 |  25.378 |   61.4 |    29 | 106517 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+    29 |    245.3 |   8.460 |   23.7 |    29 |  80529 |    0 | SELECT COUNT(*) FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2
+     1 |    154.6 | 154.596 |  154.6 |   968 |  21379 |    4 | UPDATE "journal_entries" SET "ledger_block_id" = $1 WHERE "journal_entries"."id" IN ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+     1 |    128.7 | 128.723 |  128.7 |   947 |  20958 |    3 | UPDATE "journal_entries" SET "ledger_block_id" = $1 WHERE "journal_entries"."id" IN ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+    46 |    126.7 |   2.754 |   15.7 |    46 |    861 |   37 | INSERT INTO "solid_queue_jobs" ("queue_name", "class_name", "arguments", "priority", "active_job_id", "scheduled_at", "finished_at", "concurrency_key", "created_at", "updated_at", "batch_id") VALUES ($1, $2, $3, $4, $5, 
+     1 |    126.1 | 126.108 |  126.1 |  1052 |  23777 |    4 | UPDATE "journal_entries" SET "ledger_block_id" = $1 WHERE "journal_entries"."id" IN ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+     1 |    122.4 | 122.433 |  122.4 |   928 |  20462 |    6 | UPDATE "journal_entries" SET "ledger_block_id" = $1 WHERE "journal_entries"."id" IN ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+     1 |    114.0 | 113.976 |  114.0 |  1023 |  23093 |    4 | UPDATE "journal_entries" SET "ledger_block_id" = $1 WHERE "journal_entries"."id" IN ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+    62 |     81.8 |   1.319 |   29.1 |    12 |   9558 |    0 | INSERT INTO chain_anchors (ledger_block_id, chain_id, mode, height, block_hash, status, sealed_at, created_at, updated_at) SELECT lb.id, $1, lb.mode, lb.height, lb.block_hash, $2, lb.sealed_at, now(), now() FROM ledger_b
+   509 |     78.7 |   0.155 |   71.1 |    12 |    536 |    0 | SELECT "chain_txs".* FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2 AND (id > $3) AND "chain_txs"."kind" != $4 ORDER BY "chain_txs"."id" DESC LIMIT $5
+(25 rows)
+
+      relname      | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+-------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements |       28 |      2310504 |      600 |         0 |         0 |             0
+ chain_blocks      |       28 |       574370 |       72 |        22 |         0 |             0
+ chain_txs         |       28 |       487013 |     1168 |        12 |        24 |             0
+ ledger_blocks     |       62 |        72895 |    10243 |        12 |         0 |             0
+ chain_anchors     |       56 |        65818 |     1292 |        12 |        24 |             0
+ sessions          |        1 |        27013 |    11739 |         0 |         0 |             0
+ accounts          |       13 |        26910 |   104658 |         0 |     21308 |         21308
+ inbound_webhooks  |        4 |           40 |        0 |         0 |         0 |             0
+ bank_transfers    |        2 |           30 |        0 |         0 |         0 |             0
+ subscriptions     |        0 |            0 |        0 |         0 |         0 |             0
+ postings          |        0 |            0 |    10766 |     21308 |         0 |             0
+ schema_migrations |        0 |            0 |        0 |         0 |         0 |             0
+ notifications     |        0 |            0 |      230 |         0 |         0 |             0
+ cards             |        0 |            0 |        0 |         0 |         0 |             0
+ test_clocks       |        0 |            0 |        0 |         0 |         0 |             0
+(15 rows)
+

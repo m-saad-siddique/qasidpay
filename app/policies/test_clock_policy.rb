@@ -1,0 +1,1 @@
+class TestClockPolicy < MerchantOwnedPolicy; end

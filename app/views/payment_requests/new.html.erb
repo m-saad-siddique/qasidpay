@@ -1,0 +1,11 @@
+<%= page_header("Request money", nil, back: ["Pay", pay_hub_path]) %>
+<div class="pay-card">
+  <section class="card pad-l">
+    <%= form_with url: payment_requests_path, data: { controller: "amount", amount_verb_value: "Request" } do |f| %>
+      <%= render "shared/amount_field", value: params[:amount], chips: [500, 1000, 2500, 5000] %>
+      <div class="field mt"><%= f.label :note, "What for?" %><%= f.text_field :note, placeholder: "e.g. Movie tickets", maxlength: 80 %></div>
+      <div class="field"><%= f.label :from, "From (optional — or just share the link)" %><%= f.text_field :from, placeholder: "@handle", value: params[:from], autocapitalize: "none" %></div>
+      <%= f.submit "Request", class: "btn primary block xl", data: { amount_target: "button" } %>
+    <% end %>
+  </section>
+</div>

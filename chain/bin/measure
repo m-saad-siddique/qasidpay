@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# QasidChain measurements -> docs/evidence/W2-chain-measure.json (+ node resource usage).
+#   chain/bin/measure [SINCE-iso8601] [output-name]
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+since=${1:-}
+name=${2:-W2-chain-measure}
+docker compose exec -T -e SINCE="$since" web sh -c 'cat > /tmp/w2m.rb && bin/rails runner /tmp/w2m.rb' < chain/scripts/measure.rb 2>/dev/null > "docs/evidence/$name.json"
+docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}' \
+  $(docker compose ps -q chain-node-1 chain-node-2 chain-node-3 chain-node-4 chain-relayer) > "docs/evidence/$name-resources.txt"
+for v in chain_data_1 chain_data_2 chain_data_3 chain_data_4; do
+  echo "volume qasidpay_$v: $(docker run --rm --entrypoint du -v qasidpay_$v:/d:ro hyperledger/besu:26.12.0 -sh /d 2>/dev/null | cut -f1)" >> "docs/evidence/$name-resources.txt" || true
+done
+cat "docs/evidence/$name.json"; echo; cat "docs/evidence/$name-resources.txt"

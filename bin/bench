@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run one k6 scenario inside Docker and keep its text + JSON summary.
+#   bin/bench double_spend [extra k6 args]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+name=$1; shift
+docker compose --profile bench run --rm -q k6 run "$@" --summary-export "/bench/results/$name.json" "/bench/$name.js" > "bench/results/$name.txt" 2>&1 || true
+grep -E "✓|✗|transfers_|status_|replayed|allowed|throttled|http_reqs|http_req_duration|http_req_failed|iterations\.|other" "bench/results/$name.txt" | grep -v "level=info" | head -30

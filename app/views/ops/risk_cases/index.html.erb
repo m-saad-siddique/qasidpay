@@ -1,0 +1,14 @@
+<%= page_header("Risk & KYC", "High-severity alerts open a case per customer or merchant. Freeze, release, or file an STR with the FMU.") %>
+<%= risk_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="c-h"><h2 id="c-h">Cases</h2>
+    <% if @cases.empty? %><%= empty_state("risk", "No cases") %><% else %>
+    <div class="list"><% @cases.each do |c| %>
+      <%= link_to ops_risk_case_path(c.public_id), class: "li" do %><%= icon_avatar("risk") %>
+        <div class="li-main"><span class="t"><%= c.title %></span><span class="s mono"><%= c.public_id %> · <%= c.subject_label %><%= " · #{c.assigned_to.first_name}" if c.assigned_to %></span></div>
+        <div class="li-end"><%= status_badge(c.severity) %><%= status_badge(c.status) %></div><% end %>
+    <% end %></div><% end %></section>
+  <section class="card" aria-labelledby="oa-h"><h2 id="oa-h">Other open alerts</h2>
+    <% if @unassigned.empty? %><p class="muted small m0">None.</p><% else %>
+    <div class="list"><% @unassigned.each do |a| %><div class="li"><div class="li-main"><span class="t"><%= a.rule.humanize %></span><span class="s"><%= a.details["message"] %></span></div><%= status_badge(a.decision) %></div><% end %></div><% end %></section>
+</div>

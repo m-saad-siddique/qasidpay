@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Supply-chain scan (W1). Run on the host, under the docker lock:
+#   bin/dlock bin/security-scan
+# 1. bundler-audit: Gemfile.lock vs the ruby-advisory-db (fresh download each run)
+# 2. Trivy: the built app image - OS packages + gems (HIGH/CRITICAL) and baked-in secrets
+# 3. Trivy config: Dockerfile + compose misconfiguration
+# 4. (W8) CycloneDX SBOM of the app + pgbouncer images -> docs/evidence/W8-sbom*.cdx.json, then `trivy sbom` on it
+# Reports -> docs/evidence/W1-security-scan.txt. Exit 1 on any finding we can fix.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+OUT=docs/evidence/W1-security-scan.txt
+TRIVY=aquasec/trivy:0.77.0
+rc=0
+{
+  echo "# QasidPay supply-chain scan - $(date -u +%FT%TZ)"
+  echo
+  echo "## bundler-audit (ruby-advisory-db, updated now)"
+  docker run --rm --entrypoint sh qasidpay-ci:latest -c 'cd /rails && bundle exec bundler-audit check --update 2>&1' || rc=1
+  echo
+  echo "## trivy image qasidpay-app:latest (vuln: HIGH,CRITICAL with a fix available; secret scan)"
+  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v qasidpay_trivy_cache:/root/.cache/trivy -v "$PWD/deploy/trivy-secret.yaml:/cfg/trivy-secret.yaml:ro" "$TRIVY" \
+    image --quiet --secret-config /cfg/trivy-secret.yaml --timeout "${TRIVY_TIMEOUT:-30m}" --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table qasidpay-app:latest 2>&1 || rc=1
+  echo
+  echo "## trivy config (Dockerfile, compose, Caddy)"
+  docker run --rm -v "$PWD:/src:ro" -v qasidpay_trivy_cache:/root/.cache/trivy "$TRIVY" \
+    config --quiet --severity HIGH,CRITICAL --skip-dirs /src/chain --skip-dirs /src/vendor --exit-code 1 /src 2>&1 || rc=1
+  echo
+  # 4. W8 layers: SBOM (CycloneDX 1.6 JSON) of what we ship - Trivy's own generator, so no extra tool image.
+  #    The SBOM is then scanned on its own (`trivy sbom`): the inventory, not the image, is what a
+  #    customer / auditor re-scans later when a new CVE lands (docs/upgrade/W8-parts/layers-sbom.md).
+  echo "## SBOM (CycloneDX) qasidpay-app:latest + qasidpay-pgbouncer:latest -> docs/evidence/W8-sbom*.cdx.json"
+  for img in app pgbouncer; do
+    f=W8-sbom$([ $img = app ] || echo "-$img").cdx.json
+    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v qasidpay_trivy_cache:/root/.cache/trivy -v "$PWD/docs/evidence:/out" "$TRIVY" \
+      image --quiet --timeout "${TRIVY_TIMEOUT:-30m}" --format cyclonedx --output "/out/$f" "qasidpay-$img:latest" 2>&1 || rc=1
+    python3 - "docs/evidence/$f" <<'PY' || rc=1
+import json, sys
+d = json.load(open(sys.argv[1]))
+comps = d.get("components", [])
+kinds = {}
+for c in comps:
+    t = next((p["value"] for p in c.get("properties", []) if p["name"] == "aquasecurity:trivy:PkgType"), c.get("type"))
+    kinds[t] = kinds.get(t, 0) + 1
+no_ver = [c.get("name") for c in comps if c.get("type") == "library" and not c.get("version")]
+no_purl = [c.get("name") for c in comps if c.get("type") == "library" and not c.get("purl")]
+print(f"{sys.argv[1]}: CycloneDX {d.get('specVersion')}, serial {d.get('serialNumber')}, {len(comps)} components {kinds}, "
+      f"{len(d.get('dependencies', []))} dependency records; libraries without version: {len(no_ver)}, without purl: {len(no_purl)}")
+sys.exit(0 if d.get("bomFormat") == "CycloneDX" and comps and not no_ver else 1)
+PY
+    echo "### trivy sbom $f (vuln: HIGH,CRITICAL with a fix available)"
+    docker run --rm -v qasidpay_trivy_cache:/root/.cache/trivy -v "$PWD/docs/evidence:/out:ro" "$TRIVY" \
+      sbom --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table "/out/$f" 2>&1 || rc=1
+  done
+  echo
+  echo "result: $([ $rc = 0 ] && echo PASS || echo FINDINGS)"
+  exit $rc
+} | tee "$OUT"
+rc=${PIPESTATUS[0]}
+# The vulnerability DB is ~1 GB unpacked: drop it unless asked to keep it.
+[ "${KEEP_TRIVY_CACHE:-0}" = 1 ] || docker volume rm qasidpay_trivy_cache >/dev/null 2>&1 || true
+exit $rc

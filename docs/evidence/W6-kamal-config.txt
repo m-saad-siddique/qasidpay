@@ -1,0 +1,136 @@
+# W6: kamal 2.13 config validation (no real servers): bundle exec kamal config --version=w6-dryrun
+# run inside the ci image with dummy registry/db bootstrap values; exit code below
+---
+:roles:
+- jobs
+- relayer
+- web
+:hosts:
+- 10.10.0.21
+- 10.10.0.11
+- 10.10.0.12
+- 10.10.0.31
+- 10.10.0.41
+- 10.10.0.51
+- 10.10.0.52
+- 10.10.0.53
+- 10.10.0.54
+:primary_host: 10.10.0.11
+:version: w6-dryrun
+:repository: ghcr.io/qasidpay/app
+:absolute_image: ghcr.io/qasidpay/app:w6-dryrun
+:service_with_version: qasidpay-w6-dryrun
+:volume_args:
+- "--volume"
+- "/etc/qasidpay/approle-app.json:/run/secrets/vault_approle:ro"
+:ssh_options:
+  :user: root
+  :port: 22
+  :keepalive: true
+  :keepalive_interval: 30
+  :log_level: :fatal
+:sshkit: {}
+:builder:
+  arch: arm64
+  dockerfile: Dockerfile
+  cache:
+    type: registry
+    image: qasidpay/app-build-cache
+:accessories:
+  db:
+    image: postgres:17-alpine
+    host: 10.10.0.31
+    port: 10.10.0.31:5432:5432
+    env:
+      clear:
+        POSTGRES_USER: qasidpay
+      secret:
+      - POSTGRES_PASSWORD
+    cmd: postgres -c shared_buffers=768MB -c effective_cache_size=2GB -c work_mem=8MB
+      -c maintenance_work_mem=256MB -c wal_compression=lz4 -c max_wal_size=2GB -c
+      checkpoint_completion_target=0.9 -c random_page_cost=1.1 -c synchronous_commit=on
+      -c jit=off -c shared_preload_libraries=pg_stat_statements,auto_explain
+    directories:
+    - pgdata:/var/lib/postgresql/data
+    options:
+      memory: 3g
+  pgbouncer:
+    image: qasidpay/pgbouncer
+    host: 10.10.0.31
+    port: 10.10.0.31:6432:6432
+    files:
+    - deploy/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
+    volumes:
+    - "/etc/qasidpay/approle-pgbouncer.json:/run/secrets/vault_approle:ro"
+  redis:
+    image: redis:7-alpine
+    host: 10.10.0.31
+    port: 10.10.0.31:6379:6379
+    cmd: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy
+      allkeys-lru
+  vault:
+    image: openbao/openbao:2.7.4
+    host: 10.10.0.41
+    port: 10.10.0.41:8200:8200
+    cmd: server
+    files:
+    - deploy/openbao/qasidpay.hcl:/openbao/config/qasidpay.hcl
+    directories:
+    - vault-data:/openbao/data
+    options:
+      cap-add: IPC_LOCK
+      memory: 256m
+  jaeger:
+    image: jaegertracing/jaeger:2.13.0
+    host: 10.10.0.31
+    port: 10.10.0.31:4318:4318
+    cmd: "--config /etc/jaeger/config.yaml"
+    files:
+    - deploy/jaeger/config.yaml:/etc/jaeger/config.yaml
+    options:
+      memory: 384m
+  chain-node-1:
+    image: hyperledger/besu:26.12.0
+    host: 10.10.0.51
+    cmd: "--config-file=/chain/config/node.toml"
+    directories:
+    - chain-data:/data
+    volumes:
+    - "/etc/qasidpay/chain-config/node-1:/chain/config:ro"
+    options:
+      memory: 896m
+  chain-node-2:
+    image: hyperledger/besu:26.12.0
+    host: 10.10.0.52
+    cmd: "--config-file=/chain/config/node.toml"
+    directories:
+    - chain-data:/data
+    volumes:
+    - "/etc/qasidpay/chain-config/node-2:/chain/config:ro"
+    options:
+      memory: 896m
+  chain-node-3:
+    image: hyperledger/besu:26.12.0
+    host: 10.10.0.53
+    cmd: "--config-file=/chain/config/node.toml"
+    directories:
+    - chain-data:/data
+    volumes:
+    - "/etc/qasidpay/chain-config/node-3:/chain/config:ro"
+    options:
+      memory: 896m
+  chain-node-4:
+    image: hyperledger/besu:26.12.0
+    host: 10.10.0.54
+    cmd: "--config-file=/chain/config/node.toml"
+    directories:
+    - chain-data:/data
+    volumes:
+    - "/etc/qasidpay/chain-config/node-4:/chain/config:ro"
+    options:
+      memory: 896m
+:logging:
+- "--log-opt"
+- max-size="10m"
+exit=0
+

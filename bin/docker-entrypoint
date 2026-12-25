@@ -1,0 +1,4 @@
+#!/bin/bash -e
+# Schema changes are NOT made here: web/jobs run as the DML-only database role.
+# The one-off `migrate` service (QASIDPAY_ROLE=migrator) runs db:prepare before web starts.
+exec "${@}"

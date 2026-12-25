@@ -1,0 +1,351 @@
+[
+ {
+  "name": "customer-onboarding",
+  "steps": [
+   {
+    "name": "sign up",
+    "ok": true,
+    "status": 200,
+    "url": "/wallet",
+    "flash": "Protect big payments. Add a passkey or two-factor codes. Set up | Welcome to QasidPay, Zara!",
+    "why": "Protect big payments. Add a passkey or two-factor codes. Set up | Welcome to QasidPay, Zara!"
+   },
+   {
+    "name": "switch to Sandbox",
+    "ok": true,
+    "url": "/wallet"
+   },
+   {
+    "name": "submit KYC (NADRA sandbox check)",
+    "ok": true,
+    "status": 200,
+    "url": "/kyc",
+    "flash": "Submitted - we'll review it shortly.",
+    "why": "Submitted - we'll review it shortly."
+   },
+   {
+    "name": "ops requests KYC tier change (maker)",
+    "ok": true,
+    "status": 200,
+    "url": "/ops/kyc_applications",
+    "flash": "Sent for second approval (apr_MTsmEhFbI0pG2q).",
+    "why": "Sent for second approval (apr_MTsmEhFbI0pG2q)."
+   },
+   {
+    "name": "ops2 approves (checker) -> customer tier raised",
+    "ok": true,
+    "status": 200,
+    "url": "/ops/approvals",
+    "flash": "apr_MTsmEhFbI0pG2q: executed {\"user_id\":148016,\"kyc_tier\":2}",
+    "why": "tier=2 apr_MTsmEhFbI0pG2q: executed {\"user_id\":148016,\"kyc_tier\":2}"
+   },
+   {
+    "name": "requester sees no approve button on own request",
+    "ok": true,
+    "why": "hidden"
+   },
+   {
+    "name": "add money via the sandbox bank (async signed callback)",
+    "ok": true,
+    "status": 200,
+    "url": "/wallet",
+    "flash": "Protect big payments. Add a passkey or two-factor codes. Set up | Top-up requested. Waiting for the bank to confirm…",
+    "why": "balance 5000"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "customer-payments",
+  "steps": [
+   {
+    "name": "send money to Bilal",
+    "ok": true,
+    "status": 200,
+    "url": "/transfers/tr_zfB1r30ZCQ3e8Txt",
+    "flash": "Money sent.",
+    "why": "Money sent."
+   },
+   {
+    "name": "request money from Bilal",
+    "ok": true,
+    "status": 200,
+    "url": "/r/5PhFGl9AQgQJPqVXC9vSkZGg",
+    "flash": ""
+   },
+   {
+    "name": "Bilal pays the request",
+    "ok": true,
+    "status": 200,
+    "url": "/transfers/tr_b6GMVD2i3CwDLz0b",
+    "flash": "Request paid ✓",
+    "why": "Request paid ✓"
+   },
+   {
+    "name": "split a bill",
+    "ok": true,
+    "status": 200,
+    "url": "/split_bills/split_Fp2hFxxHQ6utro",
+    "flash": "Requests sent.",
+    "why": "Requests sent."
+   },
+   {
+    "name": "receive page shows my QR",
+    "ok": true,
+    "url": "/receive"
+   },
+   {
+    "name": "scan-to-pay a merchant QR",
+    "ok": true,
+    "status": 200,
+    "url": "/m/mch_eKYax1JyfzAKVF?paid=pi_jheuxc37pR4VtrRRmlqE",
+    "flash": "Paid Chai Corner ✓",
+    "why": "Paid Chai Corner ✓"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "customer-card-3ds",
+  "steps": [
+   {
+    "name": "issue a virtual card",
+    "ok": true,
+    "status": 200,
+    "url": "/card",
+    "flash": "New card ready.",
+    "why": "New card ready."
+   },
+   {
+    "name": "card authorisation (simulated network)",
+    "ok": true,
+    "status": 200,
+    "url": "/card?card=18",
+    "flash": "Approved · Rs 250 held at e2e Bookshop",
+    "why": "Approved · Rs 250 held at e2e Bookshop"
+   },
+   {
+    "name": "capture the authorisation",
+    "ok": true,
+    "status": 200,
+    "url": "/card?card=18",
+    "flash": "Captured",
+    "why": "Captured"
+   },
+   {
+    "name": "merchant creates a Rs 2,500 payment link",
+    "ok": true,
+    "status": 200,
+    "url": "/biz/payment_links",
+    "flash": "Link ready: https://localhost:8443/l/plink_YLFg0176yIsV8pYV",
+    "why": "Link ready: https://localhost:8443/l/plink_YLFg0176yIsV8pYV"
+   },
+   {
+    "name": "customer opens the link -> hosted checkout",
+    "ok": true,
+    "status": 200,
+    "url": "/pay/pi_CC8bd0gwqJFFNHLldJqp?secret=pi_CC8bd0gwqJFFNHLldJqp_secret_orNqbOw5b5xTCNBRZH1wVUWC",
+    "flash": ""
+   },
+   {
+    "name": "card payment >= Rs 2,000 asks for 3-D Secure",
+    "ok": true,
+    "status": 200,
+    "url": "/pay/pi_CC8bd0gwqJFFNHLldJqp?secret=pi_CC8bd0gwqJFFNHLldJqp_secret_orNqbOw5b5xTCNBRZH1wVUWC",
+    "flash": "Approve the payment: enter the code we sent to your QasidPay app.",
+    "why": "challenge shown"
+   },
+   {
+    "name": "3-D Secure code approves the payment",
+    "ok": true,
+    "status": 200,
+    "url": "/pay/pi_CC8bd0gwqJFFNHLldJqp?secret=pi_CC8bd0gwqJFFNHLldJqp_secret_orNqbOw5b5xTCNBRZH1wVUWC",
+    "flash": "Paid. Thank you!",
+    "why": "Paid. Thank you!"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "customer-fx-bills-pots",
+  "steps": [
+   {
+    "name": "firm FX quote",
+    "ok": true,
+    "status": 200,
+    "url": "/currencies?quote=quote_af0DavYHkIwGQHhO",
+    "flash": ""
+   },
+   {
+    "name": "convert PKR -> USD",
+    "ok": true,
+    "status": 200,
+    "url": "/currencies",
+    "flash": "Converted Rs 1,000.00 → $ 3.54.",
+    "why": "Converted Rs 1,000.00 → $ 3.54."
+   },
+   {
+    "name": "bill inquiry",
+    "ok": true,
+    "status": 200,
+    "url": "/bills",
+    "flash": ""
+   },
+   {
+    "name": "pay the bill",
+    "ok": true,
+    "status": 200,
+    "url": "/bills",
+    "flash": "Not enough balance",
+    "why": "Not enough balance"
+   },
+   {
+    "name": "create a savings pot",
+    "ok": true,
+    "status": 200,
+    "url": "/pots",
+    "flash": "Pot created.",
+    "why": "Pot created."
+   },
+   {
+    "name": "deposit into the pot",
+    "ok": true,
+    "status": 200,
+    "url": "/pots",
+    "flash": "Added Rs 200.00.",
+    "why": "Added Rs 200.00."
+   },
+   {
+    "name": "take money out of the pot",
+    "ok": true,
+    "status": 200,
+    "url": "/pots",
+    "flash": "Moved Rs 50.00 to your wallet.",
+    "why": "Moved Rs 50.00 to your wallet."
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "merchant-journey",
+  "steps": [
+   {
+    "name": "create payment link",
+    "ok": true,
+    "status": 200,
+    "url": "/biz/payment_links",
+    "flash": "Link ready: https://localhost:8443/l/plink_0dgjrAg6KPRpydwF"
+   },
+   {
+    "name": "customer pays the link from the wallet",
+    "ok": true,
+    "status": 200,
+    "url": "/pay/pi_3fUpkKWwOBWrRhDzZpBr?secret=pi_3fUpkKWwOBWrRhDzZpBr_secret_ll1er6aFLkSZrByHWnKVWaPj",
+    "flash": "Paid. Thank you!",
+    "why": "Paid. Thank you!"
+   },
+   {
+    "name": "payment visible on the merchant dashboard",
+    "ok": true,
+    "url": "/biz/dashboard"
+   },
+   {
+    "name": "instant settlement receipt is FINAL on QasidChain",
+    "ok": true,
+    "url": "/chain/receipts/pi_3fUpkKWwOBWrRhDzZpBr"
+   },
+   {
+    "name": "QasidChain explorer renders blocks",
+    "ok": true,
+    "url": "/chain"
+   },
+   {
+    "name": "refund it from the dashboard",
+    "ok": true,
+    "status": 200,
+    "url": "/biz/dashboard",
+    "flash": "Refunded pi_3fUpkKWwOBWrRhDzZpBr.",
+    "why": "refunded 18000 Refunded pi_3fUpkKWwOBWrRhDzZpBr."
+   },
+   {
+    "name": "customer opens a dispute",
+    "ok": true,
+    "status": 200,
+    "url": "/wallet",
+    "flash": "Protect big payments. Add a passkey or two-factor codes. Set up | Dispute opened. Chai Corner has until 2026-12-28 to respond.",
+    "why": "Protect big payments. Add a passkey or two-factor codes. Set up | Dispute opened. Chai Corner has until 2026-12-28 to respond."
+   },
+   {
+    "name": "merchant submits evidence -> network decides",
+    "ok": true,
+    "status": 200,
+    "url": "/biz/disputes/dp_8fy24HpRaTFBUWDS",
+    "flash": "Evidence submitted to the network.",
+    "why": "status won"
+   },
+   {
+    "name": "payout to the bank",
+    "ok": true,
+    "status": 200,
+    "url": "/biz/payouts",
+    "flash": "Payout started.",
+    "why": "Payout started."
+   },
+   {
+    "name": "webhooks page (test)",
+    "ok": true,
+    "url": "/biz/webhooks"
+   },
+   {
+    "name": "webhooks page (live)",
+    "ok": true,
+    "url": "/biz/webhooks"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "name": "ops-journey",
+  "steps": [
+   {
+    "name": "work a risk case (note)",
+    "ok": true,
+    "status": 200,
+    "url": "/ops/risk_cases/case_S9G1la5tdQTC52",
+    "flash": "Case open.",
+    "why": "Case open."
+   },
+   {
+    "name": "ledger verify: every check green",
+    "ok": true,
+    "status": 200,
+    "url": "/ops/console",
+    "flash": "Ledger verified (43 entries, 28 blocks, 5009 ms) ✓ Entry hashes✓ Chain✓ Trial balance✓ Balances✓ Safeguarding✓ No ghost records✓ Instant settlement✓ Chain anchors✓ Settlement batches linked✓ Balance checkpoints✓ Trial balance per currency✓ ",
+    "why": "Ledger verified (43 entries, 28 blocks, 5009 ms) ✓ Entry hashes✓ Chain✓ Trial balance✓ Balances✓ Safeguarding✓ No ghost records✓ Instant settlement✓ Chain anchors✓ Settlement batches linked✓ Balance checkpoints✓ Trial balance per currency✓ "
+   },
+   {
+    "name": "chain audit (anchors vs ledger)",
+    "ok": true,
+    "status": 200,
+    "url": "/ops/chain",
+    "flash": ""
+   },
+   {
+    "name": "ops requests a KYC tier change (maker)",
+    "ok": true,
+    "status": 200,
+    "url": "/ops/approvals",
+    "flash": "Requested apr_mTKgnWMwAZ9ZcI. Another ops user must approve it.",
+    "why": "Requested apr_mTKgnWMwAZ9ZcI. Another ops user must approve it."
+   },
+   {
+    "name": "maker cannot approve own request",
+    "ok": true,
+    "why": "HTTP 404, still pending"
+   }
+  ],
+  "errors": [
+   "ops console: Failed to load resource: the server responded with a status of 404 ()"
+  ]
+ }
+]

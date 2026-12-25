@@ -1,0 +1,17 @@
+<% content_for :title, "Open a wallet · QasidPay" %>
+<h1>Open your wallet</h1>
+<p class="muted">Takes a minute. Add your CNIC for a higher limit (tier 2).</p>
+<%= form_with model: @user, url: registration_path, class: "mt" do |f| %>
+  <% if @user.errors.any? %><div class="flash alert inline-flash" role="alert"><%= icon("alert") %><div class="msg"><%= @user.errors.full_messages.to_sentence %></div></div><% end %>
+  <div class="field"><%= f.label :full_name %><%= f.text_field :full_name, required: true, autocomplete: "name" %></div>
+  <div class="field"><%= f.label :email_address, "Email" %><%= f.email_field :email_address, required: true, autocomplete: "email" %></div>
+  <div class="form-grid">
+    <div class="field"><%= f.label :phone, "Mobile" %><%= f.telephone_field :phone, placeholder: "+92 3xx xxxxxxx", autocomplete: "tel" %></div>
+    <div class="field"><%= f.label :cnic, "CNIC (optional)" %><%= f.text_field :cnic, placeholder: "12345-1234567-1", autocomplete: "off" %></div>
+  </div>
+  <p class="hint">CNIC is encrypted at rest. Sandbox only — use a fake number.</p>
+  <div class="field mt"><%= f.label :password %><%= f.password_field :password, required: true, minlength: 12, autocomplete: "new-password", "aria-describedby": "pw-hint" %><span class="hint" id="pw-hint">At least 12 characters. You can add a passkey after sign-up.</span></div>
+  <%= render "shared/pow", pow: pow_fields %>
+  <%= f.submit "Create my wallet", class: "btn primary block lg", data: { turbo_submits_with: "Creating…" } %>
+<% end %>
+<p class="small muted mt">Already have one? <%= link_to "Sign in", new_session_path %></p>

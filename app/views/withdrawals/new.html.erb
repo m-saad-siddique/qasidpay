@@ -1,0 +1,17 @@
+<%= page_header("Withdraw to bank", nil, back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <section class="card pad-l">
+    <%= form_with url: withdrawals_path, data: { controller: "amount webauthn behaviour", amount_verb_value: "Withdraw", action: "submit->webauthn#stepUp",
+          webauthn_options_url_value: options_step_up_path, webauthn_enabled_value: current_user.passkeys?, webauthn_verify_url_value: step_up_path,
+          webauthn_purpose_value: "withdrawal", webauthn_threshold_value: 0, webauthn_target_field_value: "iban" } do |f| %>
+      <%= hidden_field_tag :idempotency_key, @idempotency_key, id: nil %>
+      <%= hidden_field_tag :bh, "", id: nil, data: { behaviour_target: "field" } %><%# W8: behaviour hint %>
+      <%= render "shared/amount_field", value: params[:amount], chips: [1000, 5000, 10000] %>
+      <div class="field mt"><%= f.label :iban, "To bank account (IBAN)" %><%= f.text_field :iban, value: "PK36SCBL0000001123456702", required: true, class: "mono" %></div>
+      <% if current_user.passkeys? %><p class="hint" aria-live="polite"><%= icon("passkey", cls: "sm") %> You'll approve with your passkey<%= " (or type a 2FA code)" if current_user.totp_enabled %>. <span data-webauthn-target="status"></span></p><% end %>
+      <% if current_user.totp_enabled %><div class="field"><%= f.label :totp_code, "2FA code" %><%= f.text_field :totp_code, class: "otp", inputmode: "numeric", maxlength: 6, required: !current_user.passkeys?, autocomplete: "one-time-code" %></div><% end %>
+      <%= f.submit "Withdraw", class: "btn primary block xl", data: { amount_target: "button", turbo_submits_with: "Reserving…" } %>
+    <% end %>
+  </section>
+  <aside class="card soft"><h2>Reserve first, pay second</h2><p class="small m0">The amount moves to <code>payouts:in_flight</code> at once, so you can't spend it twice. If the bank rejects the payout, a <b>reversal entry</b> returns it — history is never edited.</p></aside>
+</div>

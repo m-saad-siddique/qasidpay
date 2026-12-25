@@ -1,0 +1,19 @@
+[08:46:59] == QasidChain resilience drill  (Besu QBFT, 4 validators, quorum 3, f=1)
+[08:46:59] phase 1: all validators up
+[08:47:07]   head 11324 -> 11326 (+2 blocks in 8s)
+[08:47:09]   5 payments: pi_mq4aubAl0ynxo1WDHdJh,pi_HbSrCIo6ckO6qS4wCXLj,pi_g290L88QDEinVxPQ53NL,pi_GH0krbvtte6xmdna05ht,pi_jBJHRD6tq8kdYnffu01G
+[08:47:13]   {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":1385,"p50":1444,"max":1685},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":20,"db_receipts_confirmed":20}
+[08:47:13] phase 2: stop validator 4 (1 of 4 down)
+[08:47:24]   head 11328 -> 11330 (+2 blocks in 10s)
+[08:47:26]   5 payments while 1 validator is down
+[08:47:30]   {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":2674,"p50":2726,"max":3006},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":25,"db_receipts_confirmed":25}
+[08:47:30] phase 3: stop validator 3 as well (2 of 4 down -> no quorum)
+[08:47:46]   head 11332 -> 11332 (+0 blocks in 12s)   <- expected: no new blocks (halt)
+[08:47:48]   5 payments while the chain is halted: pi_VDZ8UMnw2YVqr0JflsKX,pi_8HkKCVCrvU0m7qe9xg1q,pi_WGN9n0y3JiNGtQwBGr3c,pi_VvYDCrNPFu5TJ26hvi6P,pi_SZrTjxhSp1HahEnwmQOS
+[08:47:53]   {"payments":5,"ledger_settled":5,"receipts":{"sent":5},"finality_ms":null,"anchors_open":2,"txs_open":7,"dup_refs":0,"dup_anchor_txs":0,"contract_records":25,"db_receipts_confirmed":25}   <- ledger settled instantly, receipts queued
+[08:47:53] phase 4: restart validators 3 and 4
+[08:48:40]   chain finalizing again after 41s; head 11333 -> 11335 (+2 blocks in 6s)
+[08:48:42]   {"payments":5,"ledger_settled":5,"receipts":{"confirmed":5},"finality_ms":{"min":44884,"p50":44966,"max":45305},"anchors_open":0,"txs_open":0,"dup_refs":0,"dup_anchor_txs":0,"contract_records":30,"db_receipts_confirmed":30}
+[08:48:43]   peers: node1=3 node3=3 node4=3
+[08:48:44]   verifier: {"status":"ok","problems":[],"stats":{"checked":78,"chain_height":78,"min_age_s":0}}
+[08:48:44] done

@@ -1,0 +1,42 @@
+{
+ "official_quiet_host_numbers": "docs/upgrade/W3-performance.md section 0 (W3-final-*, W3-after-*); W6 changed no hot request path except tracing (A/B below)",
+ "first_W6_suite": "label W6final, full Rails+ActiveRecord tracing instrumentation (since removed); see W3-W6final-*.json",
+ "perf_check": {
+  "result": "FAIL on busy host (not a code regression)",
+  "load1": 11.08,
+  "p95_ms": 1347.0,
+  "dropped": 204,
+  "rerun": "uptime  # 1-min < 6, then: bin/dlock bin/perf-check"
+ },
+ "otel_ab_300rps": "docs/evidence/W6-otel-ab.txt",
+ "ci": {
+  "runs": 214,
+  "failures": 0,
+  "brakeman_warnings": 0,
+  "note": "last full run: 4 chain errors from a starved chain-dev at load ~22; chain files re-run after restart: 16 runs 0 failures (W6-ci.txt). Previous full run 213/0/0."
+ },
+ "ledger_verifier": {
+  "test": "15/15 green",
+  "live": "15/15 green",
+  "file": "docs/evidence/W6-verifier.txt"
+ },
+ "security_scan": {
+  "result": "PASS",
+  "bundler_audit": "no vulnerabilities",
+  "trivy_image": "0 HIGH/CRITICAL fixable, 0 secrets",
+  "trivy_config": "0",
+  "file": "docs/evidence/W6-security-scan.txt"
+ },
+ "e2e": {
+  "file": "docs/evidence/W6-e2e/W6-e2e.txt"
+ },
+ "ui_charts": {
+  "views": 42,
+  "label_overflows": 0,
+  "console_csp_errors": 0,
+  "hscroll": 0,
+  "dir": "docs/evidence/W6-ui"
+ },
+ "trace": "docs/evidence/W6-trace-payment.txt",
+ "kamal": "docs/evidence/W6-kamal-config.txt (exit 0)"
+}

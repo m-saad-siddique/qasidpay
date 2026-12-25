@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"<%= %( data-theme="#{ui_theme}").html_safe if ui_theme %>>
+<head><%= render "layouts/head" %></head>
+<% if authenticated? %>
+<% area = ui_area; unread = current_user.notifications.unread.count %>
+<body class="app area-<%= area %>"
+      data-controller="theme palette live pwa"
+      data-palette-commands-value="<%= palette_commands.to_json %>"
+      data-palette-context-value="<%= palette_context.to_json %>"
+      data-action="keydown@document->palette#hotkey">
+<a class="skip-link" href="#main">Skip to content</a>
+<%= turbo_stream_from current_user, :notifications %>
+<div class="shell">
+  <aside class="side" aria-label="Main navigation">
+    <%= link_to wallet_path, class: "brand" do %><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12z"/></svg></span><span class="word">QasidPay</span><% end %>
+    <% if ui_areas.size > 1 %>
+      <nav class="area-switch" aria-label="Workspace">
+        <% ui_areas.each do |key, label, path| %><%= link_to label, path, class: ("on" if key == area), "aria-current": (key == area ? "true" : nil) %><% end %>
+      </nav>
+    <% end %>
+    <nav class="stack tight" aria-label="<%= { customer: "Personal", merchant: "Business", ops: "Operations" }[area] %>">
+      <% nav_items(area).each do |label, icn, helper, prefixes| %><%= nav_item(label, icn, helper, prefixes) %><% end %>
+    </nav>
+    <% if area == :customer && !current_user.merchant %>
+      <div class="side-sec">Business</div>
+      <%= link_to safe_join([icon("store"), tag.span("Accept payments")]), new_biz_onboarding_path, class: "nav" %>
+    <% end %>
+    <div class="side-foot">
+      <button type="button" class="nav" data-action="theme#cycle" data-theme-target="label"><%= icon("monitor") %><span>Theme: system</span></button>
+      <%= button_to session_path, method: :delete, class: "nav", form: { class: "block" } do %><%= icon("logout") %><span>Sign out</span><% end %>
+      <div class="build">Sandbox build · not a licensed EMI</div>
+    </div>
+  </aside>
+
+  <div class="frame">
+    <header class="topbar">
+      <%= link_to wallet_path, class: "brand", "aria-label": "QasidPay home" do %><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12z"/></svg></span><% end %>
+      <button type="button" class="search-btn" data-action="palette#open" aria-label="Search or jump to (Control K)">
+        <%= icon("search") %><span class="lbl">Search, jump or “send 500 to @bilal”</span><span class="kbd">⌘K</span>
+      </button>
+      <span class="spacer"></span>
+      <%= form_with url: mode_path, method: :patch, class: "seg mode", "aria-label": "Book" do %>
+        <button name="mode" value="live" class="<%= 'on live' if current_mode == 'live' %>" aria-pressed="<%= current_mode == 'live' %>">Live</button>
+        <button name="mode" value="test" class="<%= 'on test' if current_mode == 'test' %>" aria-pressed="<%= current_mode == 'test' %>"><span class="lbl-long">Sandbox</span><span class="only-m-inline">Test</span></button>
+      <% end %>
+      <%= link_to notifications_path, class: "icon-btn", "aria-label": "Notifications#{" (#{unread} unread)" if unread.positive?}" do %><%= icon("bell") %><span class="count" id="notifications-count"><%= unread.zero? ? "" : unread %></span><% end %>
+      <details class="menu" data-controller="dismiss">
+        <summary aria-label="Account menu"><%= avatar(current_user.full_name, size: "sm") %><span class="who-name small strong"><%= current_user.first_name %></span><%= icon("chevron-down", cls: "sm") %></summary>
+        <div class="menu-pop">
+          <div class="who"><%= avatar(current_user.full_name) %><div class="grow"><b><%= current_user.full_name %></b><span class="small muted">@<%= current_user.handle %></span></div></div>
+          <div class="tags">
+            <span class="badge info">KYC tier <%= current_user.kyc_tier %></span>
+            <span class="badge <%= current_user.totp_enabled ? 'ok' : 'warn' %>"><%= current_user.totp_enabled ? "2FA on" : "2FA off" %></span>
+            <% if current_user.ops? %><span class="badge">Ops</span><% end %>
+          </div>
+          <hr>
+          <%= link_to safe_join([icon("shield"), tag.span("Security & devices")]), security_path, class: "nav" %>
+          <%= link_to safe_join([icon("id"), tag.span("Verify identity")]), kyc_path, class: "nav" %>
+          <button type="button" class="nav" data-action="theme#cycle" data-theme-target="label"><%= icon("monitor") %><span>Theme: system</span></button>
+          <hr>
+          <%= button_to session_path, method: :delete, class: "nav", form: { class: "block" } do %><%= icon("logout") %><span>Sign out</span><% end %>
+        </div>
+      </details>
+    </header>
+    <% if current_mode == "test" %>
+      <div class="sandbox-bar" role="note"><%= icon("flask", cls: "sm") %><span><b>Sandbox</b> — a separate test ledger, no real money.</span><span class="magic hide-m">Magic amounts: …13 paisa decline · …99 risk block · …51 bank failure</span></div>
+    <% end %>
+    <main id="main" class="page<%= " #{content_for(:page_class)}" if content_for?(:page_class) %>" tabindex="-1">
+      <%= yield %>
+    </main>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Primary"><% tab_items(area).each do |a| %><%= a %><% end %></nav>
+<%= render "layouts/toasts" %>
+<%= render "layouts/palette" %>
+</body>
+<% else %>
+<body class="app public" data-controller="pwa">
+  <%= render "chain/public_nav" %>
+  <main id="main" class="page"><%= yield %></main>
+  <%= render "layouts/toasts" %>
+</body>
+<% end %>
+</html>

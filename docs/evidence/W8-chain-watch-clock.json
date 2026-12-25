@@ -1,0 +1,26 @@
+{
+  "name": "clock",
+  "started_at": "2026-12-21T03:58:11Z",
+  "finished_at": "2026-12-21T04:08:07Z",
+  "samples": 999,
+  "heights": [
+    33857,
+    34009
+  ],
+  "heights_observed": 153,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {
+    "4": 60,
+    "2": 2,
+    "1": 4,
+    "3": 1
+  },
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

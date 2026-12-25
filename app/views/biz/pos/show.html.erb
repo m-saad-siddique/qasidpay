@@ -1,0 +1,24 @@
+<%= page_header("Counter", "Type the bill, customer scans, screen turns green. No card machine.") %>
+<div class="grid g2">
+  <section class="card pad-l" aria-labelledby="ch-h"><h2 id="ch-h" class="sr-only">New charge</h2>
+    <%= form_with url: biz_pos_path, method: :get, data: { controller: "amount", amount_verb_value: "Charge" } do |f| %>
+      <%= render "shared/amount_field", chips: [150, 350, 800, 1500], autofocus: true %>
+      <%= f.submit "Charge", class: "btn primary block xl mt", data: { amount_target: "button" } %>
+    <% end %>
+    <details class="disclose mt"><summary>Shop QR (print once, customer types the amount)</summary>
+      <%= qr_svg(@static_url) %><p class="hint center mono small"><%= @static_url %></p></details>
+  </section>
+  <% if @intent %>
+  <section class="card pad-l qr-card pos-qr" data-controller="poll" data-poll-url-value="<%= biz_pos_status_path(@intent.public_id) %>" aria-labelledby="pq-h">
+    <div class="big-amount" id="pq-h"><%= rs(@intent.amount_minor) %></div>
+    <p class="muted await"><span class="dot live" aria-hidden="true"></span> Waiting for the customer to scan · amount locked</p>
+    <div class="qr-wrap"><%= qr_svg(@url) %></div>
+    <div class="done success"><svg class="success-mark" viewBox="0 0 84 84" aria-hidden="true"><circle class="c" cx="42" cy="42" r="36"/><path class="k" d="m27 43 10 10 20-21"/></svg><h2>Paid</h2>
+      <%= link_to "Next customer", biz_pos_path, class: "btn primary lg" %></div>
+    <p class="sr-only" aria-live="assertive" data-poll-target="status"></p>
+    <p class="hint mono"><%= @intent.public_id %></p>
+  </section>
+  <% else %>
+  <section class="card soft pad-l"><%= empty_state("qr", "Type an amount", "A QR with the amount locked appears here. It turns green the moment the ledger confirms the payment.") %></section>
+  <% end %>
+</div>

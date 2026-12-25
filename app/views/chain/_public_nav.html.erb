@@ -1,0 +1,6 @@
+<% unless authenticated? %>
+  <nav class="mk-nav" aria-label="Site">
+    <%= link_to root_path, class: "brand" do %><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12z"/></svg></span>QasidPay<% end %>
+    <div class="links"><span class="badge info">Sandbox</span><%= link_to "Developers", docs_path, class: "btn ghost hide-m" %><%= link_to "QasidChain", chain_path, class: "btn ghost hide-m" %><%= link_to "Sign in", new_session_path, class: "btn" %></div>
+  </nav>
+<% end %>

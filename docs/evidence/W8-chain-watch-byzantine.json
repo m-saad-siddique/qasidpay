@@ -1,0 +1,24 @@
+{
+  "name": "byzantine",
+  "started_at": "2026-12-21T03:48:30Z",
+  "finished_at": "2026-12-21T03:52:03Z",
+  "samples": 269,
+  "heights": [
+    33689,
+    33770
+  ],
+  "heights_observed": 82,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {
+    "4": 81,
+    "1": 1
+  },
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

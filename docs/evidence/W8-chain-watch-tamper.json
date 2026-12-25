@@ -1,0 +1,25 @@
+{
+  "name": "tamper",
+  "started_at": "2026-12-21T05:32:04Z",
+  "finished_at": "2026-12-21T05:44:08Z",
+  "samples": 967,
+  "heights": [
+    34668,
+    34827
+  ],
+  "heights_observed": 160,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {
+    "4": 200,
+    "1": 8,
+    "2": 4
+  },
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

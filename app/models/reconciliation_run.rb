@@ -1,0 +1,2 @@
+class ReconciliationRun < ApplicationRecord
+end

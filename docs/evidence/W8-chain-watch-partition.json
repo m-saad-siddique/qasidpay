@@ -1,0 +1,23 @@
+{
+  "name": "partition",
+  "started_at": "2026-12-21T03:23:41Z",
+  "finished_at": "2026-12-21T03:27:36Z",
+  "samples": 359,
+  "heights": [
+    33444,
+    33491
+  ],
+  "heights_observed": 48,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {
+    "3": 1
+  },
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

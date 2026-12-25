@@ -1,0 +1,29 @@
+<%= page_header("Verify your identity", "You're KYC tier #{current_user.kyc_tier}. Upgrade for higher limits: we check your CNIC with NADRA, then a compliance officer approves.", back: ["More", more_path]) %>
+<ol class="steps" aria-label="Verification steps">
+  <li class="<%= current_user.kyc_tier >= 2 || @applications.any? ? 'done' : 'on' %>">Your details</li>
+  <li class="<%= @applications.any? { _1.status != 'pending_review' } || current_user.kyc_tier >= 2 ? 'done' : (@applications.any? ? 'on' : '') %>">NADRA check</li>
+  <li class="<%= current_user.kyc_tier >= 2 ? 'done' : '' %>">Officer approval</li>
+</ol>
+<div class="grid g-main">
+  <section class="card pad-l" aria-labelledby="up-h"><h2 id="up-h">Upgrade to tier <%= [current_user.kyc_tier + 1, 2].min %></h2>
+    <% if current_user.kyc_tier >= 2 %><%= empty_state("verified", "You have the highest tier", "Full limits are on.") %><% else %>
+    <%= form_with url: kyc_path, class: "stack-form" do |f| %>
+      <div class="form-grid">
+        <label class="full">Full name (as on CNIC) <%= f.text_field :full_name, value: current_user.full_name, maxlength: 80, autocomplete: "name", required: true %></label>
+        <label>Father's / husband's name <%= f.text_field :father_name, maxlength: 80 %></label>
+        <label>CNIC <%= f.text_field :cnic, placeholder: "35202-1234567-1", maxlength: 15, autocomplete: "off", inputmode: "numeric", required: true %></label>
+        <label>Date of birth <%= f.date_field :date_of_birth, autocomplete: "bday" %></label>
+        <label>CNIC issue date <%= f.date_field :cnic_issue_date %></label>
+        <label class="full">Address <%= f.text_field :address, maxlength: 200, autocomplete: "street-address" %></label>
+        <label>Occupation <%= f.text_field :occupation, maxlength: 60 %></label>
+        <label>Source of funds <%= f.select :source_of_funds, %w[salary business savings remittance pension other].map { [_1.humanize, _1] } %></label>
+      </div>
+      <%= f.submit "Submit for verification", class: "btn primary lg" %>
+    <% end %>
+    <p class="hint">Sandbox NADRA: a CNIC ending 9999 is not found; a name containing "mismatch" scores low. Your CNIC and address are stored encrypted.</p><% end %></section>
+  <section class="card" aria-labelledby="ap-h"><h2 id="ap-h">Your applications</h2>
+    <% if @applications.empty? %><p class="muted small m0">None yet.</p><% else %>
+    <ul class="timeline"><% @applications.each do |a| %>
+      <li class="<%= { 'approved' => 'ok', 'rejected' => 'bad' }.fetch(a.status, 'warn') %>"><div class="t"><span>Tier <%= a.target_tier %> · <span class="mono small"><%= a.masked_cnic %></span></span><%= status_badge(a.status) %></div><div class="s"><%= a.created_at.to_date %><%= " · #{a.rejection_reason}" if a.rejection_reason %></div></li>
+    <% end %></ul><% end %></section>
+</div>

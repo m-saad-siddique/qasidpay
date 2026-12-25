@@ -1,0 +1,76 @@
+[light] shot 01-signin
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 02-home
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 03-send
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 04-amount
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 05-confirm
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 06-cards
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 07-card
+[light] shot 08-card-revealed
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 09-scan
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 10-activity
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 11-more
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 12-devices
+[light] console: BackHandler is not supported on web and should not be used.
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 13-notifications
+[light] console: BackHandler is not supported on web and should not be used.
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 14-statements
+[light] console: BackHandler is not supported on web and should not be used.
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 15-kyc
+[light] console: BackHandler is not supported on web and should not be used.
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 16-requests
+[light] console: BackHandler is not supported on web and should not be used.
+[light] console: BackHandler is not supported on web and should not be used.
+[light] console: BackHandler is not supported on web and should not be used.
+[light] shot 17-receive
+[dark] shot 01-signin
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 02-home
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 03-send
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 04-amount
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 05-confirm
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 06-cards
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 07-card
+[dark] shot 08-card-revealed
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 09-scan
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 10-activity
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 11-more
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 12-devices
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 13-notifications
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 14-statements
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 15-kyc
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 16-requests
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] console: BackHandler is not supported on web and should not be used.
+[dark] shot 17-receive

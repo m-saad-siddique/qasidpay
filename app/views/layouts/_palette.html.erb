@@ -1,0 +1,13 @@
+<%# Command palette (⌘K / Ctrl+K / "/"). Pure navigation: every result is a GET page, money
+    still needs the page's own confirm button (and passkey step-up above the threshold). %>
+<dialog class="palette" data-palette-target="dialog" aria-label="Command palette" data-action="click->palette#backdrop">
+  <div class="pal-head">
+    <%= icon("search") %>
+    <input type="text" class="pal-input" data-palette-target="input" data-action="input->palette#filter keydown->palette#nav"
+           placeholder="Jump to… or type “send 500 to @bilal”" aria-label="Search pages and actions" role="combobox"
+           aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <span class="kbd">esc</span>
+  </div>
+  <ul class="pal-list" id="pal-list" role="listbox" data-palette-target="list" aria-label="Results"></ul>
+  <div class="pal-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try: “request 1200 from @ayesha”, “charge 350”, “freeze card”, “dark mode”, “sandbox”</span></div>
+</dialog>

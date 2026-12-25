@@ -1,0 +1,22 @@
+<%= page_header("Receive money", "Show this QR. Any phone camera opens it; in QasidPay it's one tap to pay.", back: ["Pay", pay_hub_path]) %>
+<div class="grid g2">
+  <section class="card pad-l qr-card" data-controller="clipboard" data-clipboard-text-value="<%= @url %>" aria-label="Your payment QR">
+    <div class="pay-hero"><%= avatar(current_user.full_name, size: "lg") %><div class="who"><%= current_user.full_name %></div><div class="handle">@<%= current_user.handle %></div></div>
+    <%= qr_svg(@url) %>
+    <% if @amount %><div class="big-amount"><%= rs(@amount) %></div><p class="hint"><%= icon("lock", cls: "sm") %> Amount locked in the QR (signed)</p><% end %>
+    <div class="btn-row center-row mt">
+      <button type="button" class="btn lg" data-action="clipboard#copy"><%= icon("copy") %><span class="lbl">Copy link</span></button>
+      <button type="button" class="btn primary lg" data-action="clipboard#share"><%= icon("share") %><span class="lbl">Share</span></button>
+    </div>
+  </section>
+  <section class="card pad-l" aria-labelledby="ask-h">
+    <h2 id="ask-h">Ask for an exact amount</h2>
+    <%= form_with url: receive_path, method: :get, data: { controller: "amount" } do |f| %>
+      <%= render "shared/amount_field", value: (@amount && format("%.2f", @amount / 100.0)), placeholder: "Any", required: false %>
+      <div class="field mt"><%= f.label :note, "Note", class: "sr-only" %><%= f.text_field :note, placeholder: "Note, e.g. Lunch", value: params[:note], maxlength: 60 %></div>
+      <%= f.submit "Put it in the QR", class: "btn block lg" %>
+    <% end %>
+    <p class="hint mt">Static QR = the payer types the amount. With an amount it becomes a dynamic QR: the amount is HMAC-signed into the link, so nobody can edit it.</p>
+    <hr><%= link_to new_payment_request_path, class: "btn ghost" do %>Send a payment request instead<%= icon("arrow-right", cls: "sm") %><% end %>
+  </section>
+</div>

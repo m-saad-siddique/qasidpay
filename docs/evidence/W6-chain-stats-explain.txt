@@ -1,0 +1,125 @@
+# W6 item 2 - Chain::Stats counts (chain_settlements: 74,1xx rows, all confirmed). Postgres 17, production DB.
+# Fix: migration 20261220060001 adds partial index index_chain_settlements_not_confirmed (chain_id, status) WHERE status <> 'confirmed' (CONCURRENTLY),
+# open+failed counted in ONE grouped index-only scan; the whole Stats hash is shared across processes via Solid Cache for 2 s (Chain::Stats::TTL).
+
+## BEFORE (no partial index; three separate counts, seq scans; host load ~11)
+Timing is on.
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4595.98..4595.99 rows=1 width=8) (actual time=28.015..28.015 rows=1 loops=1)
+   Buffers: shared hit=3299
+   ->  Seq Scan on chain_settlements  (cost=0.00..4410.69 rows=74113 width=0) (actual time=0.036..23.915 rows=74113 loops=1)
+         Filter: ((chain_id = 7337) AND ((status)::text = 'confirmed'::text))
+         Buffers: shared hit=3299
+ Planning:
+   Buffers: shared hit=192
+ Planning Time: 1.149 ms
+ Execution Time: 28.134 ms
+(9 rows)
+
+Time: 32.124 ms
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4410.70..4410.71 rows=1 width=8) (actual time=14.012..14.013 rows=1 loops=1)
+   Buffers: shared hit=3299
+   ->  Seq Scan on chain_settlements  (cost=0.00..4410.69 rows=1 width=0) (actual time=14.009..14.009 rows=0 loops=1)
+         Filter: (((status)::text = ANY ('{queued,sent}'::text[])) AND (chain_id = 7337))
+         Rows Removed by Filter: 74113
+         Buffers: shared hit=3299
+ Planning:
+   Buffers: shared hit=53
+ Planning Time: 0.497 ms
+ Execution Time: 14.048 ms
+(10 rows)
+
+Time: 15.242 ms
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4410.70..4410.71 rows=1 width=8) (actual time=15.468..15.468 rows=1 loops=1)
+   Buffers: shared hit=3299
+   ->  Seq Scan on chain_settlements  (cost=0.00..4410.69 rows=1 width=0) (actual time=15.463..15.463 rows=0 loops=1)
+         Filter: ((chain_id = 7337) AND ((status)::text = 'failed'::text))
+         Rows Removed by Filter: 74113
+         Buffers: shared hit=3299
+ Planning Time: 0.174 ms
+ Execution Time: 15.516 ms
+(8 rows)
+
+Time: 16.173 ms
+                                                                                             QUERY PLAN                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2953.16..2953.17 rows=1 width=8) (actual time=18.754..18.755 rows=1 loops=1)
+   Buffers: shared hit=7727
+   ->  Index Only Scan using index_chain_settlements_on_chain_id_and_mode_and_reference on chain_settlements  (cost=0.42..2767.88 rows=74113 width=0) (actual time=0.130..15.172 rows=74113 loops=1)
+         Index Cond: (chain_id = 7337)
+         Heap Fetches: 6794
+         Buffers: shared hit=7727
+ Planning Time: 0.101 ms
+ Execution Time: 18.829 ms
+(8 rows)
+
+Time: 19.325 ms
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2496.17..2496.18 rows=1 width=8) (actual time=8.258..8.259 rows=1 loops=1)
+   Buffers: shared hit=2237
+   ->  Seq Scan on chain_txs  (cost=0.00..2459.15 rows=14809 width=0) (actual time=0.015..7.480 rows=14769 loops=1)
+         Filter: ((chain_id = 7337) AND ((status)::text = 'confirmed'::text))
+         Buffers: shared hit=2237
+ Planning:
+   Buffers: shared hit=84
+ Planning Time: 0.917 ms
+ Execution Time: 8.303 ms
+(9 rows)
+
+Time: 10.280 ms
+
+## AFTER
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=0.12..1.26 rows=1 width=18) (actual time=0.025..0.025 rows=0 loops=1)
+   Group Key: status
+   Buffers: shared hit=5
+   ->  Index Only Scan using index_chain_settlements_not_confirmed on chain_settlements  (cost=0.12..1.24 rows=1 width=10) (actual time=0.024..0.025 rows=0 loops=1)
+         Index Cond: (chain_id = 7337)
+         Heap Fetches: 0
+         Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=53
+ Planning Time: 0.481 ms
+ Execution Time: 0.074 ms
+(11 rows)
+
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4596.05..4596.06 rows=1 width=8) (actual time=33.663..33.664 rows=1 loops=1)
+   Buffers: shared hit=3299
+   ->  Seq Scan on chain_settlements  (cost=0.00..4410.76 rows=74117 width=0) (actual time=0.091..28.114 rows=74117 loops=1)
+         Filter: ((chain_id = 7337) AND ((status)::text = 'confirmed'::text))
+         Buffers: shared hit=3299
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.072 ms
+ Execution Time: 33.938 ms
+(9 rows)
+
+14:16  up 1 day, 14:40, 1 user, load averages: 20.52 12.57 7.33
+Chain::Stats.compute (uncached, after index): 43.4 ms per call; Chain::Stats.current (shared 2 s cache): 1.99 ms per call; open/failed counts alone: 0.1 ms
+14:16  up 1 day, 14:41, 1 user, load averages: 19.37 12.58 7.40
+## AFTER migration 20261220060003 (finality percentiles; was 37 ms mean, top statement of the first final bench): index_chain_settlements_instant_final
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=21.95..21.96 rows=1 width=16) (actual time=0.378..0.384 rows=1 loops=1)
+   Buffers: shared hit=17
+   ->  Limit  (cost=0.42..13.19 rows=500 width=12) (actual time=0.090..0.215 rows=500 loops=1)
+         Buffers: shared hit=9
+         ->  Index Only Scan using index_chain_settlements_instant_final on chain_settlements  (cost=0.42..182.98 rows=7148 width=12) (actual time=0.089..0.177 rows=500 loops=1)
+               Index Cond: ((chain_id = 7337) AND (updated_at >= (now() - '01:00:00'::interval)))
+               Heap Fetches: 0
+               Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=83
+ Planning Time: 1.037 ms
+ Execution Time: 0.486 ms
+(12 rows)
+

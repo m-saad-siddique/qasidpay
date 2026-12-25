@@ -1,0 +1,22 @@
+<%= page_header("KYC · #{@app.full_name}", "#{@app.public_id} · tier #{@app.user.kyc_tier} → #{@app.target_tier} · viewing is audit-logged", back: ["KYC queue", ops_kyc_applications_path]) %>
+<div class="grid g-main">
+  <section class="card pad-l" aria-labelledby="ap-h"><h2 id="ap-h">Applicant</h2><table class="kv">
+    <tr><td>Name</td><td><%= @app.full_name %></td></tr><tr><td>Father / husband</td><td><%= @app.father_name %></td></tr>
+    <tr><td>CNIC</td><td class="mono"><%= @app.cnic %></td></tr><tr><td>Date of birth</td><td><%= @app.date_of_birth %></td></tr>
+    <tr><td>Address</td><td><%= @app.address %></td></tr><tr><td>Occupation</td><td><%= @app.occupation %></td></tr>
+    <tr><td>Source of funds</td><td><%= @app.source_of_funds&.humanize %></td></tr>
+    <tr><td>NADRA Verisys</td><td><%= status_badge(@app.nadra_status) %> score <%= @app.nadra_score || "–" %> <span class="mono small"><%= @app.nadra_ref %></span></td></tr>
+    <tr><td>NADRA BVS (biometric)</td><td><% if @app.bvs_status %><%= status_badge(@app.bvs_status) %> match <%= @app.bvs_score || "–" %> · liveness <%= @app.liveness_score || "–" %>/100 <span class="mono small"><%= @app.bvs_ref %></span><% else %><span class="muted">not done (web application)</span><% end %></td></tr></table></section>
+  <section class="card pad-l" aria-labelledby="de-h"><div class="card-head"><h2 id="de-h">Decision</h2><%= status_badge(@app.status) %></div>
+    <% if @app.status == "pending_review" %>
+      <%= form_with url: request_approval_ops_kyc_application_path(@app.public_id), class: "stack-form" do |f| %>
+        <label>Reason <%= f.text_field :reason, value: "CNIC verified with NADRA, details consistent" %></label><%= f.submit "Approve (needs a second ops user)", class: "btn primary" %>
+      <% end %>
+    <% end %>
+    <% if %w[pending_review pending_approval].include?(@app.status) %>
+      <%= form_with url: reject_ops_kyc_application_path(@app.public_id), class: "stack-form mt" do |f| %>
+        <label>Rejection reason (shown to the customer) <%= f.text_field :reason, maxlength: 200 %></label><%= f.submit "Reject", class: "btn danger" %>
+      <% end %>
+    <% end %>
+    <% if @app.ops_approval %><p class="hint">Approval request <%= link_to @app.ops_approval.public_id, ops_approvals_path %> · <%= @app.ops_approval.status %></p><% end %></section>
+</div>

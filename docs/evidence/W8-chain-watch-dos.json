@@ -1,0 +1,21 @@
+{
+  "name": "dos",
+  "started_at": "2026-12-21T09:35:11Z",
+  "finished_at": "2026-12-21T09:37:10Z",
+  "samples": 207,
+  "heights": [
+    38423,
+    38484
+  ],
+  "heights_observed": 62,
+  "conflicting_heights": 0,
+  "conflicts": [],
+  "unreachable_polls_by_node": {},
+  "final_sweep_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "verdict": "PASS: one hash per height on every node (no fork, no reorg)"
+}

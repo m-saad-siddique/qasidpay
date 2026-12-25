@@ -1,0 +1,29 @@
+# W1 least-privilege DB roles - evidence (2026-12-18T23:26:40Z)
+# web/jobs connect as qasidpay_app (from the vault). Every statement runs in a rolled-back savepoint.
+
+## script/db_privilege_check.rb (as the runtime role)
+connected as: qasidpay_app  {"rolsuper" => false, "rolcreatedb" => false, "rolcreaterole" => false, "rolbypassrls" => false}
+owner of postings: qasidpay_migrator
+  refused  ALTER TABLE postings DISABLE TRIGGER postings_append_only: InsufficientPrivilege - must be owner of table postings
+  refused  ALTER TABLE postings DISABLE TRIGGER ALL: InsufficientPrivilege - must be owner of table postings
+  refused  DROP TABLE audit_logs: InsufficientPrivilege - must be owner of table audit_logs
+  refused  TRUNCATE postings: InsufficientPrivilege - permission denied for table postings
+  refused  UPDATE postings (privilege, before trigger): InsufficientPrivilege - permission denied for table postings
+  refused  DELETE FROM audit_logs: InsufficientPrivilege - permission denied for table audit_logs
+  refused  UPDATE journal_entries.reference: InsufficientPrivilege - permission denied for table journal_entries
+  refused  CREATE TABLE in public: InsufficientPrivilege - permission denied for schema public
+  refused  ALTER TABLE accounts DROP CONSTRAINT accounts_no_overdraft: InsufficientPrivilege - must be owner of table accounts
+  refused  SET ROLE qasidpay (superuser): InsufficientPrivilege - permission denied to set role "qasidpay"
+  refused  SET session_replication_role = replica (skips triggers): InsufficientPrivilege - permission denied to set parameter "session_replication_role"
+  refused  INSERT INTO schema_migrations: InsufficientPrivilege - permission denied for table schema_migrations
+  refused  CREATE FUNCTION: InsufficientPrivilege - permission denied for schema public
+  refused  pg_read_server_files / COPY FROM PROGRAM: InsufficientPrivilege - permission denied to COPY to or from an external program
+14/14 dangerous statements refused
+normal DML still works (SELECT): true
+
+## script/tamper_test.rb re-run as the runtime role
+# before (docs/evidence/tamper-test.txt, superuser): step 2 DISABLE TRIGGER succeeded and history could be rewritten
+1) plain UPDATE -> ActiveRecord::StatementInvalid: PG::InsufficientPrivilege: ERROR:  permission denied for table postings
+ERROR:  must be owner of table postings (PG::InsufficientPrivilege)
+PG::InsufficientPrivilege: ERROR:  must be owner of table postings (ActiveRecord::StatementInvalid)
+=> step 1 (UPDATE) refused by privilege before the trigger even runs; step 2 (ALTER TABLE ... DISABLE TRIGGER) aborts the script: "must be owner of table postings". History cannot be rewritten by the app's own credentials.

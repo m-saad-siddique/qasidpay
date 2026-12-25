@@ -1,0 +1,53 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /bench/double_spend.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 10m30s max duration (incl. graceful stop):
+              * burst: 1 iterations for each of 50 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m00.9s), 20/50 VUs, 30 complete and 0 interrupted iterations
+burst   [  60% ] 50 VUs  00m00.9s/10m0s  30/50 iters, 1 per VU
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 50      46.928585/s
+    checks_succeeded...: 100.00% 50 out of 50
+    checks_failed......: 0.00%   0 out of 50
+
+    ✓ no 5xx
+
+    CUSTOM
+    transfers_nsf..................: 45     42.235726/s
+    transfers_ok...................: 5      4.692858/s
+
+    HTTP
+    http_req_duration..............: avg=875.45ms min=614.42ms med=869.07ms max=1.05s    p(90)=1.02s    p(95)=1.04s   
+      { expected_response:true }...: avg=659.77ms min=614.42ms med=666.38ms max=693.61ms p(90)=689.47ms p(95)=691.54ms
+    http_req_failed................: 90.00% 45 out of 50
+    http_reqs......................: 50     46.928585/s
+
+    EXECUTION
+    iteration_duration.............: avg=880.39ms min=620.64ms med=873.4ms  max=1.06s    p(90)=1.03s    p(95)=1.04s   
+    iterations.....................: 50     46.928585/s
+    vus............................: 20     min=20       max=20
+    vus_max........................: 50     min=50       max=50
+
+    NETWORK
+    data_received..................: 68 kB  64 kB/s
+    data_sent......................: 22 kB  20 kB/s
+
+
+
+
+running (00m01.1s), 00/50 VUs, 50 complete and 0 interrupted iterations
+burst ✓ [ 100% ] 50 VUs  00m01.1s/10m0s  50/50 iters, 1 per VU

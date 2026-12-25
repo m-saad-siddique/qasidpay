@@ -1,0 +1,15 @@
+<turbo-frame id="verify-<%= r[:mode] %>-<%= r[:height] %>">
+  <div class="cx-verify <%= r[:ok] ? 'ok' : 'bad' %> mt">
+    <% if r[:error] %>
+      <b>✗ Could not verify</b> <span class="small"><%= r[:error] %></span>
+    <% else %>
+      <b><%= r[:ok] ? "✓ Ledger block matches the chain" : "✗ MISMATCH — ledger history differs from the anchored hash" %></b>
+      <dl class="cx-dl">
+        <dt>Recomputed from <%= r[:entries] %> entries</dt><dd class="hash"><%= r[:recomputed] %> <%= r[:merkle_ok] ? "✓" : "✗ merkle" %></dd>
+        <dt>Stored in Postgres</dt><dd class="hash"><%= r[:db_hash] %></dd>
+        <dt>On QasidChain</dt><dd class="hash"><%= r[:anchored] ? r[:chain_hash] : "not anchored yet" %></dd>
+        <% if r[:anchored_at] %><dt>Anchored at</dt><dd><%= r[:anchored_at].strftime("%H:%M:%S") %><%= " · lag #{ms_label(r[:anchor].lag_ms)}" if r[:anchor]&.lag_ms %></dd><% end %>
+      </dl>
+    <% end %>
+  </div>
+</turbo-frame>

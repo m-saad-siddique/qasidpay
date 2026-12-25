@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# QasidChain resilience drill (evidence -> docs/evidence/W2-chain-resilience.txt)
+#   1. all 4 validators up           -> payments settle + receipts final
+#   2. stop 1 validator (f = 1)      -> chain keeps finalizing, nothing changes for users
+#   3. stop a 2nd validator (no quorum) -> chain HALTS (safety over liveness); ledger still
+#                                       settles instantly, receipts/anchors queue up
+#   4. restart both                  -> chain resumes, relayer catches up, no duplicates
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+OUT=docs/evidence/W2-chain-resilience.txt
+log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT"; }
+rpc() { docker compose exec -T web curl -s -m 2 -XPOST -H 'Content-Type: application/json' \
+          --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$2\",\"params\":[]}" "http://$1:8545" 2>/dev/null | sed -E 's/.*"result":"?([^",}]*)"?.*/\1/'; }
+head() { for n in 1 2 3 4; do h=$(rpc chain-node-$n eth_blockNumber); [[ $h == 0x* ]] && { printf '%d' "$h"; return; }; done; echo "-"; }
+runner() { local f=$1; shift; docker compose exec -T "$@" web sh -c 'cat > /tmp/w2.rb && bin/rails runner /tmp/w2.rb' < "chain/scripts/$f" 2>/dev/null | tail -1; }
+pay() { runner pay.rb -e N="$1"; }
+status() { runner status.rb -e IDS="$1"; }
+wait_final() { for _ in $(seq 1 60); do s=$(status "$1"); echo "$s" | grep -q '"receipts":{"confirmed":'"$2"'}' && { echo "$s"; return 0; }; sleep 1; done; echo "$s"; return 1; }
+blocks_in() { a=$(head); sleep "$1"; b=$(head); [[ $a == "-" || $b == "-" ]] && echo "head unknown ($a -> $b)" || echo "head $a -> $b (+$((b - a)) blocks in ${1}s)"; }
+
+: > "$OUT"
+log "== QasidChain resilience drill  (Besu QBFT, 4 validators, quorum 3, f=1)"
+log "phase 1: all validators up"; log "  $(blocks_in 8)"
+ids=$(pay 5); log "  5 payments: $ids"; log "  $(wait_final "$ids" 5)"
+
+log "phase 2: stop validator 4 (1 of 4 down)"
+docker compose stop chain-node-4 >/dev/null 2>&1
+log "  $(blocks_in 10)"
+ids=$(pay 5); log "  5 payments while 1 validator is down"; log "  $(wait_final "$ids" 5)"
+
+log "phase 3: stop validator 3 as well (2 of 4 down -> no quorum)"
+docker compose stop chain-node-3 >/dev/null 2>&1
+sleep 3; log "  $(blocks_in 12)   <- expected: no new blocks (halt)"
+ids3=$(pay 5); log "  5 payments while the chain is halted: $ids3"
+sleep 3; log "  $(status "$ids3")   <- ledger settled instantly, receipts queued"
+
+log "phase 4: restart validators 3 and 4"
+t0=$(date +%s)
+docker compose start chain-node-3 chain-node-4 >/dev/null 2>&1
+for _ in $(seq 1 180); do a=$(head); sleep 1; b=$(head); [[ $a != "-" && $b != "-" && $b -gt $a ]] && break; done
+log "  chain finalizing again after $(( $(date +%s) - t0 ))s; $(blocks_in 6)"
+log "  $(wait_final "$ids3" 5)"
+log "  peers: node1=$(( $(rpc chain-node-1 net_peerCount) )) node3=$(( $(rpc chain-node-3 net_peerCount) )) node4=$(( $(rpc chain-node-4 net_peerCount) ))"
+log "  verifier: $(docker compose exec -T web bin/rails runner 'puts Chain::AnchorCheck.call(mode: "test", min_age: 0.seconds).then { |r| { status: r.status, problems: r.problems.first(3), stats: r.stats }.to_json }' 2>/dev/null | tail -1)"
+log "done"

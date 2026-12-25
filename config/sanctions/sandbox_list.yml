@@ -1,0 +1,111 @@
+# QasidPay SANDBOX watchlist (W8 layers, docs/upgrade/W8-parts/layers-sanctions.md).
+#
+# EVERY NAME HERE IS INVENTED. None of these people or organisations exist; any likeness
+# to a real person is accidental. The record layout is modelled on the public formats of
+# the UN Security Council Consolidated List (reference numbers like QDi.xxx / QDe.xxx,
+# "a.k.a." with good/low quality), the OFAC SDN list (program tags, "a.k.a."/"f.k.a.",
+# strong vs weak AKA), Pakistan's NACTA Proscribed Persons (Fourth Schedule, ATA 1997 s.11EE)
+# and a domestic PEP list (FATF R.12: politically exposed persons need enhanced due
+# diligence, not a refusal - a PEP hit therefore never blocks, it opens a review).
+#
+# Fields: uid, list, type (individual|entity), name, aliases [{ name, quality: strong|weak }],
+# dob [YYYY or YYYY-MM-DD], nationality [ISO 3166 alpha-2], program, listed_on, pep, remarks.
+# Bump `version` when the list changes: the daily rescreen re-checks every customer and
+# merchant against a new version (FATF R.6 "without delay").
+version: "2026-12-21.1"
+source: "QasidPay sandbox (fictional) - formats after UN consolidated list / OFAC SDN / NACTA 4th Schedule"
+entries:
+  # ---------------- UN Security Council consolidated list (sandbox) ----------------
+  - { uid: QSB-UN-QDi.901, list: UN-1267-SANDBOX, type: individual, name: "Zarghun Taimur Baqizada",
+      aliases: [{ name: "Zarghoon Taimoor Baqizadah", quality: strong }, { name: "Abu Taimur al-Baqizadi", quality: strong }, { name: "Taimur Sahib", quality: weak }],
+      dob: ["1971-03-14"], nationality: [AF, PK], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2019-06-02" }
+  - { uid: QSB-UN-QDi.902, list: UN-1267-SANDBOX, type: individual, name: "Qudratullah Nasimkhel",
+      aliases: [{ name: "Haji Qudrat Ullah Naseemkhel", quality: strong }, { name: "Mullah Qudrat", quality: weak }],
+      dob: ["1968"], nationality: [AF], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2017-11-20" }
+  - { uid: QSB-UN-QDi.903, list: UN-1267-SANDBOX, type: individual, name: "Abdul Wahid Ferozkoti",
+      aliases: [{ name: "Abdel Waheed Firozkoti", quality: strong }, { name: "Abd al-Wahid al-Firuzkuhi", quality: strong }],
+      dob: ["1975-08-01", "1976"], nationality: [AF], program: "Taliban (1988)", listed_on: "2012-04-11" }
+  - { uid: QSB-UN-QDi.904, list: UN-1267-SANDBOX, type: individual, name: "Yusuf Ibrahim Zaltani",
+      aliases: [{ name: "Yousef Ebrahim Zaltaani", quality: strong }, { name: "Abu Hafsa al-Zaltani", quality: strong }],
+      dob: ["1980-12-25"], nationality: [JO, SY], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2015-09-09" }
+  - { uid: QSB-UN-QDi.905, list: UN-1267-SANDBOX, type: individual, name: "Saifullah Durranikot",
+      aliases: [{ name: "Saif Ullah Durrani Kot", quality: strong }, { name: "Saif-ul-lah Duranikot", quality: strong }],
+      dob: ["1979-02-17"], nationality: [PK], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2018-01-30" }
+  - { uid: QSB-UN-QDi.906, list: UN-1267-SANDBOX, type: individual, name: "Hamdi Sulaiman Bazroukh",
+      aliases: [{ name: "Hamdy Suleiman Bazrukh", quality: strong }],
+      dob: ["1983"], nationality: [YE], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2020-07-15" }
+  - { uid: QSB-UN-QDe.951, list: UN-1267-SANDBOX, type: entity, name: "Al-Nur Barakat Relief Trust",
+      aliases: [{ name: "Noor Barakaat Relief Foundation", quality: strong }, { name: "NBRT", quality: weak }],
+      nationality: [PK, AF], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2016-03-03", remarks: "fundraising front (sandbox)" }
+  - { uid: QSB-UN-QDe.952, list: UN-1267-SANDBOX, type: entity, name: "Sarhad Crescent Hawala Network",
+      aliases: [{ name: "Sarhad Kresent Hawala", quality: strong }],
+      nationality: [PK], program: "ISIL (Da'esh) and Al-Qaida", listed_on: "2021-10-21" }
+
+  # ---------------- OFAC SDN (sandbox) ----------------
+  - { uid: QSB-SDN-77001, list: OFAC-SDN-SANDBOX, type: individual, name: "Mohammed Rafiq Golzarani",
+      aliases: [{ name: "Muhammad Rafeeq Gulzarani", quality: strong }, { name: "Mohd Rafiq Golzari", quality: strong }, { name: "Rafiq the Courier", quality: weak }],
+      dob: ["1974-05-30"], nationality: [IR, AE], program: "SDGT", listed_on: "2014-02-12" }
+  - { uid: QSB-SDN-77002, list: OFAC-SDN-SANDBOX, type: individual, name: "Hussein Kadir Mardanzai",
+      aliases: [{ name: "Husain Qadir Mardanzai", quality: strong }, { name: "Hussain Qadeer Mardaanzai", quality: strong }],
+      dob: ["1969-11-04"], nationality: [PK, AF], program: "SDGT", listed_on: "2011-08-19" }
+  - { uid: QSB-SDN-77003, list: OFAC-SDN-SANDBOX, type: individual, name: "Ahmed Zia Tolwarri",
+      aliases: [{ name: "Ahmad Ziya Tolwari", quality: strong }, { name: "Zia Tolwarri", quality: strong }],
+      dob: ["1985-01-09"], nationality: [PK], program: "SDNTK", listed_on: "2022-05-05" }
+  - { uid: QSB-SDN-77004, list: OFAC-SDN-SANDBOX, type: individual, name: "Fariborz Kheshtmand",
+      aliases: [{ name: "Fariburz Kheshtmandi", quality: strong }],
+      dob: ["1962-07-21"], nationality: [IR], program: "IRGC", listed_on: "2019-04-15" }
+  - { uid: QSB-SDN-77005, list: OFAC-SDN-SANDBOX, type: individual, name: "Viktor Andreyevich Morozkin",
+      aliases: [{ name: "Victor Andreevich Moroskin", quality: strong }],
+      dob: ["1966-10-10"], nationality: [RU], program: "RUSSIA-EO14024", listed_on: "2022-03-24" }
+  - { uid: QSB-SDN-77006, list: OFAC-SDN-SANDBOX, type: individual, name: "Ibrahim Abdel Sattar Qarnawi",
+      aliases: [{ name: "Ebrahim Abdul Sattar Karnawi", quality: strong }, { name: "Abu Sattar al-Qarnawi", quality: strong }],
+      dob: ["1977-06-06"], nationality: [LB], program: "SDGT", listed_on: "2018-09-27" }
+  - { uid: QSB-SDN-77051, list: OFAC-SDN-SANDBOX, type: entity, name: "Golzar Gulf Exchange LLC",
+      aliases: [{ name: "Gulzar Gulf Exchange Company", quality: strong }, { name: "GGX Money Transfer", quality: strong }],
+      nationality: [AE], program: "SDGT", listed_on: "2014-02-12", remarks: "money service business (sandbox)" }
+  - { uid: QSB-SDN-77052, list: OFAC-SDN-SANDBOX, type: entity, name: "Kheshtmand Petro Trading Company",
+      aliases: [{ name: "Khesht Petro Trading", quality: strong }],
+      nationality: [IR], program: "IRGC", listed_on: "2019-04-15" }
+  - { uid: QSB-SDN-77053, list: OFAC-SDN-SANDBOX, type: entity, name: "Morozkin Severny Shipping Ltd",
+      aliases: [{ name: "Severny Morozkin Shipping", quality: strong }],
+      nationality: [RU, CY], program: "RUSSIA-EO14024", listed_on: "2022-03-24" }
+
+  # ---------------- NACTA proscribed persons / organisations (sandbox) ----------------
+  - { uid: QSB-NACTA-4S-3101, list: NACTA-4S-SANDBOX, type: individual, name: "Imtiaz Gul Sarwanzai",
+      aliases: [{ name: "Imtiaz Gull Sarwanzay", quality: strong }],
+      dob: ["1988-04-12"], nationality: [PK], program: "ATA 1997 Fourth Schedule", listed_on: "2020-02-01", remarks: "district: sandbox" }
+  - { uid: QSB-NACTA-4S-3102, list: NACTA-4S-SANDBOX, type: individual, name: "Ghulam Mustafa Chakdarvi",
+      aliases: [{ name: "Gholam Mustafa Chakdarwi", quality: strong }, { name: "Mustafa Chakdarvi", quality: strong }],
+      dob: ["1981-09-03"], nationality: [PK], program: "ATA 1997 Fourth Schedule", listed_on: "2019-12-12" }
+  - { uid: QSB-NACTA-4S-3103, list: NACTA-4S-SANDBOX, type: individual, name: "Rehmatullah Baloch Zehrikani",
+      aliases: [{ name: "Rahmat Ullah Zehrikani", quality: strong }],
+      dob: ["1990-01-15"], nationality: [PK], program: "ATA 1997 Fourth Schedule", listed_on: "2021-06-30" }
+  - { uid: QSB-NACTA-4S-3104, list: NACTA-4S-SANDBOX, type: individual, name: "Shahzaib Noor Kalabagi",
+      aliases: [{ name: "Shahzeb Nur Kalabaghi", quality: strong }],
+      dob: ["1993-07-07"], nationality: [PK], program: "ATA 1997 Fourth Schedule", listed_on: "2023-03-18" }
+  - { uid: QSB-NACTA-4S-3105, list: NACTA-4S-SANDBOX, type: individual, name: "Zia ul Haq Pirwadhai",
+      aliases: [{ name: "Ziaulhaq Pirwadai", quality: strong }],
+      dob: ["1984-10-28"], nationality: [PK], program: "ATA 1997 Fourth Schedule", listed_on: "2018-08-08" }
+  - { uid: QSB-NACTA-PO-81, list: NACTA-4S-SANDBOX, type: entity, name: "Jamiat Tahaffuz-e-Sarhad Welfare",
+      aliases: [{ name: "Jamiat Tahafuz Sarhad", quality: strong }, { name: "JTS Welfare Trust", quality: strong }],
+      nationality: [PK], program: "ATA 1997 First Schedule (proscribed organisation)", listed_on: "2017-05-25" }
+  - { uid: QSB-NACTA-PO-82, list: NACTA-4S-SANDBOX, type: entity, name: "Lashkar-e-Barqan Foundation",
+      aliases: [{ name: "Lashkar Barqan Trust", quality: strong }, { name: "Barqan Relief Foundation", quality: strong }],
+      nationality: [PK], program: "ATA 1997 First Schedule (proscribed organisation)", listed_on: "2016-01-14" }
+
+  # ---------------- Politically exposed persons (sandbox, FATF R.12) ----------------
+  - { uid: QSB-PEP-0001, list: PEP-SANDBOX, type: individual, pep: true, name: "Nawabzada Arsalan Tiwanakhel",
+      aliases: [{ name: "Arsalan Tiwana Khel", quality: strong }],
+      dob: ["1965-02-02"], nationality: [PK], program: "Domestic PEP - provincial minister (sandbox)", listed_on: "2018-08-20" }
+  - { uid: QSB-PEP-0002, list: PEP-SANDBOX, type: individual, pep: true, name: "Begum Shahnaz Durraniwal",
+      aliases: [{ name: "Shahnaz Durrani Wal", quality: strong }],
+      dob: ["1959-12-12"], nationality: [PK], program: "Domestic PEP - senator (sandbox)", listed_on: "2021-03-12" }
+  - { uid: QSB-PEP-0003, list: PEP-SANDBOX, type: individual, pep: true, name: "Justice (R) Kamran Ilyas Sheranwali",
+      aliases: [{ name: "Kamran Elyas Sheranwali", quality: strong }],
+      dob: ["1957"], nationality: [PK], program: "Domestic PEP - senior judiciary (sandbox)", listed_on: "2015-01-01" }
+  - { uid: QSB-PEP-0004, list: PEP-SANDBOX, type: individual, pep: true, name: "Tariq Mehmood Zardaloo",
+      aliases: [{ name: "Tariq Mahmood Zardalu", quality: strong }],
+      dob: ["1970-09-09"], nationality: [PK], program: "Domestic PEP - head of state enterprise (sandbox)", listed_on: "2022-11-01" }
+  - { uid: QSB-PEP-0005, list: PEP-SANDBOX, type: individual, pep: true, name: "Sheikh Hamdan Rashid al-Qasimiri",
+      aliases: [{ name: "Hamdan Rasheed Qasimiri", quality: strong }],
+      dob: ["1972-04-04"], nationality: [AE], program: "Foreign PEP - royal court official (sandbox)", listed_on: "2019-10-10" }

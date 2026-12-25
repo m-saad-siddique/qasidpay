@@ -1,0 +1,40 @@
+<% people = current_user.recent_contacts(8); wallet = current_user.wallet(current_mode) %>
+<%= page_header("Send money", nil, back: ["Pay", pay_hub_path]) %>
+<div class="grid g-main">
+  <section class="card pad-l">
+    <%= form_with url: transfers_path, data: { controller: "amount webauthn hold behaviour", amount_verb_value: "Send", amount_to_field_value: "recipient", amount_max_value: wallet.balance_minor,
+          action: "submit->webauthn#stepUp input->hold#sync", hold_threshold_value: User::STEP_UP_THRESHOLD,
+          webauthn_options_url_value: options_step_up_path, webauthn_enabled_value: current_user.passkeys?, webauthn_verify_url_value: step_up_path,
+          webauthn_purpose_value: "transfer", webauthn_threshold_value: params[:step_up] == "1" ? 0 : User::STEP_UP_THRESHOLD, webauthn_target_field_value: "recipient" } do |f| %>
+      <%= hidden_field_tag :idempotency_key, @idempotency_key %>
+      <%= hidden_field_tag :bh, "", id: nil, data: { behaviour_target: "field" } %><%# W8: behaviour hint (behaviour_controller.js) %>
+      <%= hidden_field_tag :step_up, "1", id: nil if params[:step_up] == "1" %>
+      <div class="field">
+        <%= f.label :recipient, "To" %>
+        <%= f.text_field :recipient, required: true, placeholder: "@handle, email or mobile", value: params[:to], autocomplete: "off", autocapitalize: "none", spellcheck: false %>
+      </div>
+      <% if people.any? %>
+        <div class="people mb" role="group" aria-label="Recent people"><% people.each do |u| %><%= link_to quick_pay_path(u.handle, a: nil), class: "person", "aria-label": "Pay #{u.full_name}" do %><%= avatar(u.full_name) %><%= u.first_name %><% end %><% end %></div>
+      <% end %>
+      <%= render "shared/amount_field", value: params[:amount], chips: [500, 1000, 2000, 5000] %>
+      <details class="disclose mt"<%= " open" if params[:step_up] == "1" %>><summary>Add a note<%= " or a 2FA code" if current_user.totp_enabled %></summary>
+        <div class="field mt-s"><%= f.label :note, "Note (optional)", class: "sr-only" %><%= f.text_field :note, maxlength: 140, placeholder: "What's it for?" %></div>
+        <% if current_user.totp_enabled %><div class="field"><%= f.label :totp_code, "2FA code (above Rs #{number_with_delimiter(User::STEP_UP_THRESHOLD / 100)})", class: "small" %><%= f.text_field :totp_code, class: "otp", inputmode: "numeric", maxlength: 6, autocomplete: "one-time-code" %></div><% end %>
+      </details>
+      <p class="hint center" aria-live="polite">Available <b class="num"><%= rs(wallet.balance_minor) %></b><% if current_user.passkeys? %> · above Rs <%= number_with_delimiter(User::STEP_UP_THRESHOLD / 100) %> you approve with your passkey. <span data-webauthn-target="status"></span><% end %></p>
+      <%= f.submit "Send", class: "btn primary block xl mt", data: { amount_target: "button", hold_target: "button", turbo_submits_with: "Sending…",
+            action: "pointerdown->hold#down pointerup->hold#up pointerleave->hold#up click->hold#click" } %>
+      <%= render "shared/confirm_sheet" %>
+    <% end %>
+  </section>
+  <aside class="card soft" aria-labelledby="why-h">
+    <h2 id="why-h">Behind the one button</h2>
+    <ul class="timeline">
+      <li class="info"><div class="t">One-time key</div><div class="s">A double tap or resubmit is ignored (idempotency key).</div></li>
+      <li class="info"><div class="t">Locked in id order</div><div class="s">Both wallets are row-locked — no race, no deadlock.</div></li>
+      <li class="info"><div class="t">Rules under the lock</div><div class="s">Limits and AML checks run on the locked balance.</div></li>
+      <li class="ok"><div class="t">One balanced entry</div><div class="s"><span class="dr">Dr</span> you, <span class="cr">Cr</span> them — in a savepoint.</div></li>
+      <li class="ok"><div class="t">Sealed in ~5 s</div><div class="s">Hashed into a block, then anchored on QasidChain.</div></li>
+    </ul>
+  </aside>
+</div>

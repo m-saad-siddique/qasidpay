@@ -1,0 +1,9 @@
+[10:17:33] == W8 load drill spike  k6 args: -e PROFILE=spike -e BASE_RATE=15 -e PEAK_RATE=120 -e PRE=90s -e HOLD=60s -e POST=150s -e MAXVUS=1500  pool: w8lspike1517  host load 42.00 33.69 29.96
+[10:18:50] fixtures: 1000 customers, 24 instant-merchant keys
+[10:18:50] k6 start (load 33.67 33.58 30.29)
+[10:24:39] k6 done (load 41.33 38.70 33.69)
+analysis: {"requests": 9072, "duration_s": 341.2, "rps": 26.6, "status": {"0": 4324, "200": 1956, "201": 2746, "402": 23, "409": 1, "429": 22}, "latency_ms_all": {"n": 9072, "p50": 12800, "p95": 34679, "p99": 53504, "max": 122004}, "error_rate_5xx_or_network": 0.47663, "rate_429": 0.00243, "retried_attempts": 3568, "drift": {"p95_first_windows_median": 126, "p95_last_windows_median": 15097, "ratio": 119.82}, "host_load1": {"min": 31.13, "max": 42.98, "avg": 35.0}, "db_deadlocks_during_run": 0, "jobs_ready_max": 38}
+oracle OK {'no_lost': True, 'amounts_match': True, 'no_double_post': True, 'no_ghosts': True, 'sums_match': True, 'settlement_exact': True, 'chain_exact': True, 'backlog_drained': True} acked {'payment': 984, 'transfer': 1491, 'refund': 50} lost 0 orphans {'transfers': 0, 'refunds': 0, 'payments_paid': 0} unacked commits {'transfers': 104, 'payments': 92, 'refunds': 7} drain {'due': 0, 'open_legs': 0, 'waited_s': 1}
+invariants OK test True live True {'duplicate_references': 0, 'negative_wallets': 0, 'unbalanced_entries': 0}
+analysis: {"requests": 9072, "duration_s": 341.2, "rps": 26.6, "status": {"0": 4324, "200": 1956, "201": 2746, "402": 23, "409": 1, "429": 22}, "latency_ms_all": {"n": 9072, "p50": 12800, "p95": 34679, "p99": 53504, "max": 122004}, "error_rate_5xx_or_network": 0.47663, "rate_429": 0.00243, "retried_attempts": 3568, "drift": {"p95_first_windows_median": 126, "p95_last_windows_median": 15097, "ratio": 119.82}, "host_load1": {"min": 31.13, "max": 42.98, "avg": 35.0}, "db_deadlocks_during_run": 0, "jobs_ready_max": 38}
+[10:28:48] done (load 34.66 36.15 33.80)

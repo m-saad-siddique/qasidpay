@@ -1,0 +1,74 @@
+<% m = merchant; days = (0..13).map { |i| (13 - i).days.ago.to_date }; series = days.map { |d| [d, @series[d].to_i] } %>
+<% total14 = series.sum(&:last); sr = @success_rate %>
+<%= page_header(m.name, "Business overview · #{m.public_id} · fee #{m.fee_bps / 100.0}% per successful payment") do %>
+  <%= link_to biz_pos_path, class: "btn" do %><%= icon("pos", cls: "sm") %>Counter<% end %>
+  <%= link_to biz_payment_links_path, class: "btn primary" do %><%= icon("link", cls: "sm") %>New payment link<% end %>
+<% end %>
+
+<div class="grid g4 eq">
+  <div class="card stat"><span class="k"><%= icon("cash", cls: "sm") %> Gross today</span><span class="v"><%= rs(@gross_today) %></span><span class="d"><%= pluralize(@count_today, "payment") %></span>
+    <div class="chart-box spark spark-mt" data-controller="chart" data-chart-kind-value="spark" data-chart-format-value="rs" data-chart-data-value="<%= series.map { |d, v| { l: d.strftime('%-d %b'), v: v } }.to_json %>" aria-label="Volume trend, 14 days">
+      <%= chart_table("Daily volume", series.map { |d, v| [d.to_s, rs(v)] }) %></div></div>
+  <div class="card stat"><span class="k"><%= icon("gauge", cls: "sm") %> Success rate</span>
+    <div class="chart-box gauge" data-controller="chart" data-chart-kind-value="gauge"
+         data-chart-options-value="<%= { value: sr.to_f, center: sr ? "#{sr}%" : '—', sub: 'incl. sandbox declines', tone: (sr.to_f >= 90 ? 'ok' : (sr.to_f >= 70 ? 'warn' : 'bad')), label: 'Payment success rate' }.to_json %>">
+      <%= chart_table("Success rate", [["Successful payments", sr ? "#{sr}%" : "no payments yet"]]) %></div></div>
+  <% if m.instant_settlement? %>
+    <div class="card stat"><span class="k"><%= icon("bolt", cls: "sm") %> Settled · available</span><span class="v"><%= rs(m.settled_account(current_mode).balance_minor) %></span><span class="d">Instant settlement · receipts on <%= link_to "QasidChain", chain_path %></span></div>
+  <% else %>
+    <div class="card stat"><span class="k"><%= icon("clock", cls: "sm") %> Pending payout</span><span class="v"><%= rs(@pending) %></span><span class="d">Settles daily at 23:30</span></div>
+  <% end %>
+  <div class="card stat"><span class="k"><%= icon("chart", cls: "sm") %> 14-day volume</span><span class="v"><%= rs(total14) %></span><span class="d">avg <%= rs(total14 / 14) %> / day</span></div>
+</div>
+
+<div class="grid g-main mt">
+  <div class="stack">
+    <section class="card" aria-labelledby="rev-h">
+      <div class="card-head"><h2 id="rev-h">Revenue · last 14 days</h2><span class="meta"><%= current_mode == "test" ? "sandbox book" : "live book" %></span></div>
+      <div class="chart-box wide" data-controller="chart" data-chart-kind-value="area" data-chart-format-value="rs"
+           data-chart-data-value="<%= series.map { |d, v| { l: d.strftime('%-d %b'), v: v, h: (d == Date.current ? 'today' : nil) } }.to_json %>" aria-label="Revenue per day, last 14 days">
+        <%= chart_table("Revenue per day", series.map { |d, v| [d.strftime("%-d %b"), rs(v)] }) %></div>
+    </section>
+    <section class="card" aria-labelledby="pay-h">
+      <div class="card-head"><h2 id="pay-h">Recent payments</h2><span class="meta">refund, capture or void in place</span></div>
+      <% if @payments.empty? %>
+        <%= empty_state("cash", "No payments yet", "Share a payment link or open the counter to take your first payment.", action: link_to("Create a payment link", biz_payment_links_path, class: "btn primary sm")) %>
+      <% else %>
+      <div class="table-wrap">
+      <table class="rtable">
+        <thead><tr><th>Payment</th><th>Status</th><th class="r">Amount · fee</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+        <% @payments.each do |p| %>
+          <tr><td><div class="row"><%= icon_avatar("cash", incoming: p.status == "succeeded") %><div class="grow"><span class="mono small"><%= p.public_id[0, 12] %>…</span><div class="small muted truncate"><%= p.description.presence || "Payment" %> · <%= time_ago_in_words(p.created_at) %> ago</div></div></div></td>
+            <td><%= status_badge(p.status) %><% if p.failure_code && p.status == "requires_payment" %><div class="small muted"><%= p.failure_code.humanize %></div><% end %><div class="mt-s"><%= chain_receipt_link(p) %></div></td>
+            <td class="r num"><b><%= rs(p.amount_minor) %></b><div class="small muted"><%= rs(p.fee_minor) %></div></td>
+            <td class="r"><div class="td-actions">
+              <% if %w[succeeded partially_refunded].include?(p.status) %><%= button_to "Refund", refund_biz_payment_path(p.public_id), class: "btn sm danger", form: { data: { turbo_confirm: "Refund #{rs(p.amount_minor - p.refunded_minor)}?" } } %><% end %>
+              <% if p.status == "requires_capture" %><%= button_to "Capture", capture_biz_payment_path(p.public_id), class: "btn sm primary" %><%= button_to "Void", void_biz_payment_path(p.public_id), class: "btn sm ghost" %><% end %></div></td></tr>
+        <% end %>
+        </tbody>
+      </table>
+      </div>
+      <% end %>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="card" aria-labelledby="ql-h">
+      <h2 id="ql-h">Quick charge</h2>
+      <%= form_with url: biz_payments_path, data: { controller: "amount", amount_verb_value: "Charge" } do |f| %>
+        <div class="field"><%= f.label :amount, "Amount (Rs)" %><%= f.text_field :amount, required: true, placeholder: "1,500.00", inputmode: "decimal", data: { amount_target: "input", action: "input->amount#update" } %></div>
+        <div class="field"><%= f.label :description %><%= f.text_field :description, placeholder: "Order #1042" %></div>
+        <%= f.submit "Create & open checkout", class: "btn primary block", data: { amount_target: "button" } %>
+      <% end %>
+    </section>
+    <section class="card" aria-labelledby="st-h">
+      <div class="card-head"><h2 id="st-h">Payouts</h2><%= link_to "Balance", biz_payouts_path, class: "small" %></div>
+      <% if @batches.empty? %><p class="muted small m0">No settlements yet — they appear here after the nightly run.</p><% else %>
+      <ul class="timeline">
+        <% @batches.each do |b| %>
+          <li class="<%= { 'paid' => 'ok', 'completed' => 'ok', 'failed' => 'bad' }.fetch(b.status, 'warn') %>"><div class="t"><span><%= b.business_date.strftime("%a %-d %b") %></span><span class="num"><%= rs(b.net_minor) %></span></div><div class="s"><%= b.status.humanize %></div></li>
+        <% end %>
+      </ul><% end %>
+    </section>
+  </div>
+</div>

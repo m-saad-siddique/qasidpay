@@ -1,0 +1,54 @@
+# W12 Android build evidence (2026-12-21 09:22 PKT)
+Toolchain: RN 0.86.3 (New Arch, Hermes), Gradle 9.3.1, JDK temurin-25, NDK 27.1.12297006, ABIs arm64-v8a + x86_64
+
+## APKs
+115302085 app/build/outputs/apk/debug/app-debug.apk
+66629511 app/build/outputs/apk/release/app-release.apk
+
+## Release signature (sandbox release keystore)
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+
+## R8 (minifyEnabled + shrinkResources) - mapping files
+224 .
+96 ..
+50119 configuration.txt
+36795687 mapping.txt
+518883 resources.txt
+1164331 seeds.txt
+3324831 usage.txt
+classes.dex in release: 4192212 bytes; debug: 20476816 bytes
+obfuscated security classes (mapping):
+app.qasidpay.sandbox.security.BiometricGate -> R8$$REMOVED$$CLASS$$198:
+app.qasidpay.sandbox.security.Encoding -> q.qj:
+app.qasidpay.sandbox.security.IntegritySignals -> q.Qr:
+app.qasidpay.sandbox.security.IntegrityTokens -> q.Sr:
+app.qasidpay.sandbox.security.KeyManager -> q.lt:
+app.qasidpay.sandbox.security.LocalNotifications -> R8$$REMOVED$$CLASS$$199:
+app.qasidpay.sandbox.security.NativeQasidSecuritySpec -> app.qasidpay.sandbox.security.NativeQasidSecuritySpec:
+app.qasidpay.sandbox.security.Passkeys -> q.Lz:
+app.qasidpay.sandbox.security.PinnedOkHttpFactory -> q.bA:
+app.qasidpay.sandbox.security.QasidSecurityModule -> app.qasidpay.sandbox.security.QasidSecurityModule:
+app.qasidpay.sandbox.security.QasidSecurityPackage -> app.qasidpay.sandbox.security.QasidSecurityPackage:
+app.qasidpay.sandbox.security.SecureStore -> q.KJ:
+
+## Manifest checks (release)
+   1 A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false
+  15 A: http://schemas.android.com/apk/res/android:exported(0x01010010)=false
+   3 A: http://schemas.android.com/apk/res/android:exported(0x01010010)=true
+   1 A: http://schemas.android.com/apk/res/android:networkSecurityConfig(0x01010527)=@0x7f120002
+   1 A: http://schemas.android.com/apk/res/android:usesCleartextTraffic(0x010104ec)=false
+
+## JVM unit tests (SecurityUnitTest)
+name="app.qasidpay.sandbox.security.SecurityUnitTest" tests="7" failures="0" errors="0" 
+
+Notes: "R8$$REMOVED$$CLASS" = R8 inlined that small class into its only caller (QasidSecurityModule), behaviour kept.
+The 3 exported=true components are MainActivity (launcher) and AndroidX/profileinstaller receivers guarded by
+signature permissions; the camera activities (QR, liveness, document) are exported=false.
+v2 signature only: minSdk 24+ does not need v1; Play would re-sign with the upload/app-signing key.
+Emulator: NOT run (system image + AVD needs ~6-8 GB; disk had 5-9 GB free, under the brief's safety margin).

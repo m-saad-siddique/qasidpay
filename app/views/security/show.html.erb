@@ -1,0 +1,89 @@
+<%= page_header("Security", "Passkeys, two-factor codes and every device signed in to your wallet.", back: ["More", more_path]) %>
+<% @new_devices.each do |s| %>
+  <div class="callout bad mb" role="alert"><%= icon("alert") %><div>New sign-in from <b><%= s.device&.label || "a new browser" %></b> (<%= s.ip_address %>, <%= time_ago_in_words(s.created_at) %> ago). Not you? Revoke it below and change your password.</div></div>
+<% end %>
+<div class="grid g2">
+  <section class="card pad-l" aria-labelledby="pk-h" data-controller="webauthn" data-webauthn-options-url-value="<%= options_passkeys_path %>" data-webauthn-verify-url-value="<%= passkeys_path %>">
+    <div class="card-head"><h2 id="pk-h"><%= icon("passkey") %> Passkeys</h2><%= @passkeys.any? ? status_badge("active") : tag.span("Recommended", class: "badge warn") %></div>
+    <p class="small muted">Sign in and approve big payments with your fingerprint, face or device PIN. A passkey only works on QasidPay's real address, so a fake site can't steal it.</p>
+    <div class="list">
+      <% @passkeys.each do |p| %>
+        <div class="li"><%= icon_avatar("passkey") %><div class="li-main"><span class="t"><%= p.nickname %></span><span class="s">added <%= time_ago_in_words(p.created_at) %> ago<%= " · synced" if p.backup_eligible %><%= " · last used #{time_ago_in_words(p.last_used_at)} ago" if p.last_used_at %></span></div>
+          <%= button_to "Remove", passkey_path(p), method: :delete, class: "btn sm danger", form: { data: { turbo_confirm: "Remove this passkey?" } } %></div>
+      <% end %>
+    </div>
+    <div class="input-group mt"><input type="text" maxlength="60" placeholder="Name (e.g. My phone)" data-webauthn-target="nickname" aria-label="Passkey name">
+      <button type="button" class="btn primary" data-action="webauthn#register"><%= icon("plus", cls: "sm") %>Add a passkey</button></div>
+    <p class="hint" data-webauthn-target="status" aria-live="polite"></p>
+  </section>
+  <section class="card pad-l" aria-labelledby="totp-h">
+    <div class="card-head"><h2 id="totp-h"><%= icon("shield") %> Two-factor codes</h2><%= @user.totp_enabled ? status_badge("active") : tag.span("Off", class: "badge") %></div>
+    <% if @user.totp_enabled %>
+      <div class="callout ok"><%= icon("check") %><div><b>On.</b> Codes from your authenticator app work at sign-in, for large transfers and for withdrawals — a fallback if your passkey device isn't with you.</div></div>
+    <% else %>
+      <ol class="steps"><li class="on">Scan</li><li>Enter code</li></ol>
+      <p class="small">Scan with Google Authenticator, 1Password or Authy, then enter the 6-digit code.</p>
+      <div class="qr"><%= @qr_svg.html_safe %></div>
+      <%= form_with url: enable_2fa_security_path, class: "mt" do |f| %>
+        <div class="field"><%= f.label :code, "6-digit code", class: "sr-only" %><%= f.text_field :code, class: "otp", inputmode: "numeric", maxlength: 6, required: true, autocomplete: "one-time-code" %></div>
+        <%= f.submit "Turn on 2FA", class: "btn primary block lg" %>
+      <% end %>
+    <% end %>
+  </section>
+</div>
+<section class="card mt" aria-labelledby="dev-h">
+  <div class="card-head"><h2 id="dev-h">Devices &amp; sessions</h2>
+    <%= button_to sessions_security_path, method: :delete, class: "btn sm danger", form: { data: { turbo_confirm: "Sign out every other browser and API token?" } } do %><%= icon("logout", cls: "sm") %>Sign out all other devices<% end %></div>
+  <div class="table-wrap">
+  <table class="rtable">
+    <thead><tr><th>Device</th><th>Signed in</th><th>Last active</th><th>How</th><th><span class="sr-only">Action</span></th></tr></thead>
+    <tbody>
+    <% @sessions.each do |s| %>
+      <tr><td><div class="row"><%= icon_avatar(s.user_agent.to_s =~ /Mobile|iPhone|Android/ ? "phone" : "monitor") %><div><b><%= s.device&.label || Device.label_for(s.user_agent) %></b><%= tag.span(" this browser", class: "badge info") if s.id == Current.session.id %>
+              <div class="small muted"><%= s.ip_address %><%= " · new device" if s.new_device %></div></div></div></td>
+          <td class="small nowrap"><%= time_ago_in_words(s.created_at) %> ago</td>
+          <td class="small nowrap"><%= time_ago_in_words(s.last_seen_at || s.created_at) %> ago</td>
+          <td><%= status_badge(s.auth_method) %></td>
+          <td class="r"><%= button_to (s.id == Current.session.id ? "Sign out" : "Revoke"), session_security_path(s.id), method: :delete, class: "btn sm" %></td></tr>
+    <% end %>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Sessions end after <%= Session::IDLE_TIMEOUT.in_minutes.to_i %> minutes idle or <%= Session::ABSOLUTE_TIMEOUT.in_hours.to_i %> hours total. API tokens are sessions too — revoking one kills the token.</p>
+</section>
+<section class="card mt" aria-labelledby="mdev-h">
+  <div class="card-head"><h2 id="mdev-h"><%= icon("phone") %> Mobile app devices</h2><%= tag.span("#{@mobile_devices.size} active", class: "badge info") %></div>
+  <p class="small muted">Phones with the QasidPay app. Each one holds its own key in its secure hardware and signs every request with it; revoking a phone ends all of its sign-ins at once.</p>
+  <% if @mobile_devices.empty? %>
+    <p class="small">No phones yet.</p>
+  <% else %>
+  <div class="table-wrap">
+  <table class="rtable">
+    <thead><tr><th>Phone</th><th>Key storage</th><th>Integrity</th><th>Last active</th><th><span class="sr-only">Action</span></th></tr></thead>
+    <tbody>
+    <% @mobile_devices.each do |d| %>
+      <tr><td><div class="row"><%= icon_avatar("phone") %><div><b><%= d.label %></b><div class="small muted">added <%= time_ago_in_words(d.created_at) %> ago<%= " · new device (24 h limits)" if d.cooling_off? %></div></div></div></td>
+          <td><%= status_badge(d.security_level) %></td>
+          <td><%= status_badge(d.attestation_verdict) %> <%= tag.span("risk #{d.risk_level}", class: "badge #{{ 'low' => 'ok', 'medium' => 'warn', 'high' => 'bad' }[d.risk_level]}") %></td>
+          <td class="small nowrap"><%= d.last_seen_at ? "#{time_ago_in_words(d.last_seen_at)} ago" : "never" %></td>
+          <td class="r"><%= button_to "Revoke", mobile_device_security_path(d.public_id), method: :delete, class: "btn sm danger", form: { data: { turbo_confirm: "Sign out #{d.label}? The app on it will need a new sign-in." } } %></td></tr>
+    <% end %>
+    </tbody>
+  </table>
+  </div>
+  <% end %>
+</section>
+<section class="card mt" aria-labelledby="close-h">
+  <h2 id="close-h">Close account</h2>
+  <% blockers = AccountClosureService.blockers(current_user) %>
+  <p class="small">Closing signs you out everywhere and closes your cards. Your transaction history stays in the ledger (the law requires it).
+    Identity records are kept for <%= (AccountClosureService::RETENTION / 1.year.to_i).round %> years, then their encryption key is destroyed so nobody, including us, can read them again.</p>
+  <% if blockers.any? %>
+    <div class="callout warn mt-s"><%= icon("info") %><div>Not possible yet: <%= blockers.to_sentence %>.</div></div>
+  <% else %>
+    <%= form_with url: account_closure_path, class: "stack-form mt-s", data: { turbo_confirm: "Close your QasidPay account? This cannot be undone." } do |f| %>
+      <div class="field"><%= f.label :password, "Your password" %><%= f.password_field :password, required: true, autocomplete: "current-password" %></div>
+      <%= f.submit "Close my account", class: "btn danger" %>
+    <% end %>
+  <% end %>
+</section>

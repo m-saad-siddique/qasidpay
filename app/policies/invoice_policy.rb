@@ -1,0 +1,1 @@
+class InvoicePolicy < MerchantOwnedPolicy; end

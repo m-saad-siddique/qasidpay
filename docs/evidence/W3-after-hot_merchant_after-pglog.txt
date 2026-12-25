@@ -1,0 +1,40 @@
+db-1  | 2026-12-19 10:16:36.421 UTC [2714] LOG:  process 2714 detected deadlock while waiting for ShareLock on transaction 1736829 after 200.045 ms
+db-1  | 2026-12-19 10:16:36.421 UTC [2714] ERROR:  deadlock detected
+db-1  | 2026-12-19 10:16:36.422 UTC [3566] LOG:  process 3566 still waiting for ShareLock on transaction 1736828 after 200.047 ms
+db-1  | 2026-12-19 10:17:36.991 UTC [3556] LOG:  duration: 250.484 ms  plan:
+db-1  | 2026-12-19 10:17:36.994 UTC [2713] LOG:  duration: 253.330 ms  plan:
+db-1  | 2026-12-19 10:17:36.997 UTC [3565] LOG:  duration: 255.885 ms  plan:
+db-1  | 2026-12-19 10:17:37.012 UTC [3568] LOG:  duration: 253.925 ms  plan:
+db-1  | 2026-12-19 10:17:37.024 UTC [2709] LOG:  duration: 267.732 ms  plan:
+db-1  | 2026-12-19 10:17:37.031 UTC [2710] LOG:  duration: 277.126 ms  plan:
+db-1  | 2026-12-19 10:17:37.046 UTC [3571] LOG:  duration: 292.882 ms  plan:
+db-1  | 2026-12-19 10:17:37.055 UTC [3557] LOG:  duration: 261.012 ms  plan:
+db-1  | 2026-12-19 10:17:43.153 UTC [3558] LOG:  duration: 260.988 ms  plan:
+db-1  | 2026-12-19 10:17:43.159 UTC [2719] LOG:  duration: 266.613 ms  plan:
+db-1  | 2026-12-19 10:17:43.167 UTC [3562] LOG:  duration: 274.034 ms  plan:
+db-1  | 2026-12-19 10:17:43.175 UTC [2715] LOG:  duration: 282.161 ms  plan:
+db-1  | 2026-12-19 10:17:43.184 UTC [3571] LOG:  duration: 291.049 ms  plan:
+db-1  | 2026-12-19 10:17:43.195 UTC [3570] LOG:  duration: 293.882 ms  plan:
+db-1  | 2026-12-19 10:17:43.205 UTC [3563] LOG:  duration: 303.465 ms  plan:
+db-1  | 2026-12-19 10:17:43.212 UTC [3560] LOG:  duration: 309.730 ms  plan:
+db-1  | 2026-12-19 10:17:43.220 UTC [2716] LOG:  duration: 316.194 ms  plan:
+db-1  | 2026-12-19 10:17:43.263 UTC [3568] LOG:  duration: 356.947 ms  plan:
+db-1  | 2026-12-19 10:17:43.271 UTC [3557] LOG:  duration: 354.965 ms  plan:
+db-1  | 2026-12-19 10:17:43.281 UTC [3567] LOG:  duration: 328.619 ms  plan:
+db-1  | 2026-12-19 10:19:30.861 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 200.034 ms
+db-1  | 2026-12-19 10:19:30.867 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 205.884 ms
+db-1  | 2026-12-19 10:19:30.873 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 211.982 ms
+db-1  | 2026-12-19 10:19:30.877 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 216.378 ms
+db-1  | 2026-12-19 10:19:30.885 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 224.380 ms
+db-1  | 2026-12-19 10:19:30.887 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 226.420 ms
+db-1  | 2026-12-19 10:19:30.890 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 229.377 ms
+db-1  | 2026-12-19 10:19:30.893 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 231.687 ms
+db-1  | 2026-12-19 10:19:30.900 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 239.040 ms
+db-1  | 2026-12-19 10:19:30.904 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 243.273 ms
+db-1  | 2026-12-19 10:19:30.916 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 255.012 ms
+db-1  | 2026-12-19 10:19:30.925 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 263.786 ms
+db-1  | 2026-12-19 10:19:30.930 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 269.052 ms
+db-1  | 2026-12-19 10:19:30.938 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 277.316 ms
+db-1  | 2026-12-19 10:19:30.941 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 280.448 ms
+db-1  | 2026-12-19 10:19:30.943 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 282.022 ms
+db-1  | 2026-12-19 10:19:30.945 UTC [3508] LOG:  process 3508 still waiting for ShareLock on transaction 1895864 after 283.971 ms

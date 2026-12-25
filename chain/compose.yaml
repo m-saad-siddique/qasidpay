@@ -1,0 +1,120 @@
+# QasidChain - a separate, permissioned settlement chain for QasidPay.
+#
+#   4 x Hyperledger Besu validators, QBFT consensus (Byzantine fault tolerant,
+#   immediate finality, tolerates f=1 faulty node of 4), 1 s blocks, zero gas.
+#   Validators peer only with each other on the private "chain" network
+#   (static IPs, discovery off, node + account allowlists). The app reaches
+#   their JSON-RPC on the existing "internal" network; nothing is published
+#   to the host. W8: RPC moved to its own network chain_rpc (validators are no longer
+#   on "internal"); admin RPC methods need authentication. Explorer: https://localhost:8443/chain
+#
+#   chain-init     one-shot: genesis, node keys, operator key, allowlists (idempotent)
+#   chain-node-N   validators (JVM heap 384 MB, 896 MB container limit each: heap + RocksDB native)
+#   chain-dev      single-node dev chain for contract tests / CI (tests deploy fresh contracts)
+#   chain-relayer  the ONLY holder of the operator key: instant-settlement worker,
+#                  anchor + settlement tx submitter (single writer), chain indexer
+
+x-besu: &besu
+  image: hyperledger/besu:26.12.0
+  user: "1000:1000"
+  entrypoint: ["/chain/scripts/node.sh"]
+  environment:
+    BESU_OPTS: "-Xms128m -Xmx384m -XX:+UseG1GC -XX:MaxMetaspaceSize=160m"
+  depends_on:
+    chain-init: { condition: service_completed_successfully }
+  restart: unless-stopped
+  mem_limit: 896m
+  cpus: 1.0
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  healthcheck: { test: ["CMD", "/chain/scripts/healthcheck.sh"], interval: 5s, timeout: 4s, retries: 30, start_period: 20s }
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "2" } }
+
+services:
+  chain-init:
+    image: hyperledger/besu:26.12.0
+    user: "0:0"
+    entrypoint: ["/chain/scripts/init.sh"]
+    volumes:
+      - ./config:/chain/src:ro
+      - ./scripts:/chain/scripts:ro
+      - chain_config:/chain/config
+      - chain_signer:/chain/signer
+      - chain_admin:/chain/admin        # W8: RPC admin password (plaintext) - no long-running service mounts it
+      - chain_data_1:/data/node1
+      - chain_data_2:/data/node2
+      - chain_data_3:/data/node3
+      - chain_data_4:/data/node4
+      - chain_dev_data:/data/dev
+    network_mode: none
+    restart: "no"
+
+  chain-node-1:
+    <<: *besu
+    command: ["1"]
+    volumes: [./scripts:/chain/scripts:ro, chain_config:/chain/config:ro, chain_data_1:/data]
+    networks: { chain: { ipv4_address: 10.77.0.11 }, chain_rpc: { ipv4_address: 10.78.0.11 } }
+  chain-node-2:
+    <<: *besu
+    command: ["2"]
+    volumes: [./scripts:/chain/scripts:ro, chain_config:/chain/config:ro, chain_data_2:/data]
+    networks: { chain: { ipv4_address: 10.77.0.12 }, chain_rpc: { ipv4_address: 10.78.0.12 } }
+  chain-node-3:
+    <<: *besu
+    command: ["3"]
+    volumes: [./scripts:/chain/scripts:ro, chain_config:/chain/config:ro, chain_data_3:/data]
+    networks: { chain: { ipv4_address: 10.77.0.13 }, chain_rpc: { ipv4_address: 10.78.0.13 } }
+  chain-node-4:
+    <<: *besu
+    command: ["4"]
+    volumes: [./scripts:/chain/scripts:ro, chain_config:/chain/config:ro, chain_data_4:/data]
+    networks: { chain: { ipv4_address: 10.77.0.14 }, chain_rpc: { ipv4_address: 10.78.0.14 } }
+
+  chain-dev:
+    <<: *besu
+    entrypoint: ["/chain/scripts/dev.sh"]
+    environment:
+      BESU_OPTS: "-Xms96m -Xmx256m -XX:+UseG1GC -XX:MaxMetaspaceSize=128m"
+    mem_limit: 512m
+    volumes: [./scripts:/chain/scripts:ro, chain_config:/chain/config:ro, chain_dev_data:/data]
+    networks: [internal]
+
+  chain-relayer:
+    extends: { file: ../compose.yaml, service: jobs }
+    command: ["./bin/rails", "runner", "Chain::Relayer.run"]
+    environment:
+      CHAIN_SIGNER_KEY_FILE: /run/chain-signer/key
+      OTEL_SERVICE_NAME: qasidpay-relayer
+      OTEL_TRACES_SAMPLER: parentbased_always_off   # only continue sampled payment traces (no noise from the 10 Hz loops)
+      CHAIN_NODES_FILE: /chain/config/nodes.json
+      RAILS_MAX_THREADS: 4
+    volumes:
+      - chain_signer:/run/chain-signer:ro
+      - chain_config:/chain/config:ro
+    depends_on:
+      chain-init: { condition: service_completed_successfully }
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      vault: { condition: service_healthy }
+    mem_limit: 512m
+    healthcheck: { test: ["CMD-SHELL", "find /tmp/chain-relayer.alive -mmin -1 | grep -q ."], interval: 15s, retries: 4, start_period: 60s }
+
+volumes:
+  chain_admin:
+  chain_config:
+  chain_signer:
+  chain_data_1:
+  chain_data_2:
+  chain_data_3:
+  chain_data_4:
+  chain_dev_data:
+
+networks:
+  chain:                 # validator P2P (devp2p 30303) only
+    internal: true
+    ipam:
+      config: [{ subnet: 10.77.0.0/24 }]
+  chain_rpc:             # W8: validator JSON-RPC only; members: the 4 nodes, web, jobs, chain-relayer (+ redteam-chain)
+    internal: true
+    ipam:
+      config: [{ subnet: 10.78.0.0/24 }]

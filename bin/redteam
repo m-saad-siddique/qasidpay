@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# W8 red team. Runs one attack suite from the attacker's container, then the ground-truth
+# money checks inside web, then regenerates the scoreboard.
+#
+#   bin/redteam <suite> [args]     suites: redteam/suites/*.rb   (bin/redteam list)
+#   bin/redteam all                every suite in order
+#   bin/redteam report             only rebuild docs/upgrade/W8-redteam.md scoreboard + summary json
+#
+# Evidence: docs/evidence/W8-redteam-<suite>.{json,txt} (+ -invariants.json, -oracle.json).
+# The attacker box (`redteam` service) has NO vault AppRole and no secrets.
+# Suites that drive load or chaos take the docker lock themselves (bin/dlock) where needed.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+EV=docs/evidence
+mkdir -p redteam/tmp
+load() { sysctl -n vm.loadavg 2>/dev/null | tr -d '{}' | awk '{print $1" "$2" "$3}' || uptime; }
+# unique temp file per call: several agents run bin/redteam at once and share web's /tmp (W8-chain fix)
+export RT_SINCE=${RT_SINCE:-$(date -u -v-5M +%FT%TZ 2>/dev/null || date -u +%FT%TZ)}   # suite start (minus 5 min): the invariants' incremental scans start here
+runner() { docker compose exec -T -e RT_SINCE="$RT_SINCE" web sh -c 'f=/tmp/rt-$$-$(date +%s%N).rb; cat > "$f" && bin/rails runner "$f"; rc=$?; rm -f "$f"; exit $rc' < "$1" 2>/dev/null | grep '^[{[]' | tail -1; }
+
+suite=${1:-list}; shift || true
+case "$suite" in
+  list) ls redteam/suites | sed 's/\.rb$//'; exit 0 ;;
+  report) docker compose --profile redteam run --rm -q redteam report.rb; exit $? ;;
+  all) rc=0; for s in $(ls redteam/suites | sed 's/\.rb$//'); do env -u RT_SINCE "$0" "$s" "$@" || rc=1; done; exit $rc ;;
+esac
+[ -f "redteam/suites/$suite.rb" ] || { echo "no such suite: $suite (bin/redteam list)"; exit 2; }
+
+before=$(load)
+echo "host load before: $before"
+runner redteam/fixtures.rb > redteam/tmp/fixtures.json
+grep -q '"tokens"' redteam/tmp/fixtures.json || { echo "fixtures failed:"; cat redteam/tmp/fixtures.json; exit 2; }
+[ -f "redteam/checks/$suite.pre.rb" ] && runner "redteam/checks/$suite.pre.rb" > "redteam/tmp/$suite.pre.json"
+# W8 layers: attacks that need a DATABASE-OWNER attacker run in the ci container against the ci TEST
+# database (never the live stack); the suite reports their verdicts. redteam/ci/<suite>.rb -> tmp/<suite>.ci.json
+if [ -f "redteam/ci/$suite.rb" ]; then
+  echo "ci phase: redteam/ci/$suite.rb (ci test database)"
+  bin/dlock docker compose --profile tools run --rm -q -v "$PWD:/rails" ci bash -c \
+    "bin/rails db:create db:schema:load >/dev/null 2>&1; bin/rails db:migrate >/dev/null 2>&1; bin/rails runner redteam/ci/$suite.rb" 2>"redteam/tmp/$suite.ci.err" \
+    | grep '^{' | tail -1 > "redteam/tmp/$suite.ci.json"
+  [ -s "redteam/tmp/$suite.ci.json" ] || python3 -c "import json,sys; print(json.dumps({'error': 'ci phase failed', 'output': open(sys.argv[1]).read()[-1500:]}))" "redteam/tmp/$suite.ci.err" > "redteam/tmp/$suite.ci.json"
+fi
+
+# Attacker position: chain* suites run in redteam-chain (also on the validators' networks);
+# a suite can pin its box with a "# rt-service: <service>" line; RT_SERVICE overrides both.
+svc=$(sed -n 's/^# rt-service: *//p' "redteam/suites/$suite.rb" | head -1)
+[[ -z $svc && $suite == chain* ]] && svc=redteam-chain
+svc=${RT_SERVICE:-${svc:-redteam}}
+echo "attacker box: $svc"
+docker compose --profile redteam run --rm -q -e RT_LOAD_BEFORE="$before" "$svc" "suites/$suite.rb" "$@"
+rc=$?
+
+# The oracle may read the setup + the attacker's results: RT_PRE / RT_SUITE (parsed JSON, {} if absent).
+if [ -f "redteam/checks/$suite.rb" ]; then
+  o=redteam/tmp/$suite.oracle.rb
+  { echo 'require "json"'
+    echo "RT_PRE = JSON.parse(<<~'RT_PRE_JSON')"; cat "redteam/tmp/$suite.pre.json" 2>/dev/null || echo '{}'; echo; echo 'RT_PRE_JSON'
+    echo "RT_SUITE = JSON.parse(<<~'RT_SUITE_JSON')"; cat "$EV/W8-redteam-$suite.json" 2>/dev/null || echo '{}'; echo; echo 'RT_SUITE_JSON'
+    cat "redteam/checks/$suite.rb"; } > "$o"
+  runner "$o" > "$EV/W8-redteam-$suite-oracle.json"
+  python3 -c "import json,sys; d=json.load(open('$EV/W8-redteam-$suite-oracle.json')); print('oracle:', 'OK' if d.get('ok') else 'FAIL', [k for k,v in d.get('checks',{}).items() if not (v.get('ok') if isinstance(v,dict) else v)]); sys.exit(0 if d.get('ok') else 1)" || rc=1
+fi
+runner redteam/checks/invariants.rb > "$EV/W8-redteam-$suite-invariants.json"
+after=$(load)
+echo "{\"before\":\"$before\",\"after\":\"$after\"}" > "$EV/W8-redteam-$suite-load.json"
+echo "host load after: $after"
+python3 -c "import json,sys; d=json.load(open('$EV/W8-redteam-$suite-invariants.json')); print('invariants:', 'OK' if d.get('ok') else 'BROKEN', {k: d[k] for k in ('duplicate_references','negative_wallets','unbalanced_entries')}); sys.exit(0 if d.get('ok') else 1)" || rc=1
+docker compose --profile redteam run --rm -q redteam report.rb >/dev/null || true
+exit $rc

@@ -1,0 +1,9 @@
+otel=off load1=7.29 p50=26.8 p95=422.1 rps=299.5 dropped=0
+otel=on load1=8.80 p50=21.7 p95=862.0 rps=283.1 dropped=156
+otel=off load1=9.16 p50=22.9 p95=272.5 rps=299.8 dropped=0
+otel=on load1=7.44 p50=72.6 p95=710.1 rps=291.7 dropped=154
+# after dropping Rails + ActiveRecord instrumentation (Rack, PG, Net::HTTP, ActiveJob only)
+otel=on load1=6.71 p50=35.6 p95=573.6 rps=297.7 dropped=22
+otel=off load1=6.63 p50=25.9 p95=242.9 rps=299.8 dropped=0
+otel=on load1=7.93 p50=18.5 p95=262.9 rps=293.6 dropped=0
+otel=off load1=6.83 p50=16.5 p95=361.7 rps=299.9 dropped=0

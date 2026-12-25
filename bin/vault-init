@@ -1,0 +1,350 @@
+#!/usr/bin/env bash
+# Bootstrap + operate the OpenBao secrets vault. Idempotent: safe to run again any time.
+#
+#   bin/dlock bin/vault-init                 # first run / repair: init, policies, keys, DB roles, AppRoles
+#   bin/dlock bin/vault-init status          # what is configured (never prints a secret)
+#   bin/dlock bin/vault-init rotate-ar-key   # new Active Record Encryption primary key (old kept for reads)
+#   bin/dlock bin/vault-init retire-ar-keys  # drop previous AR keys (after: bin/rails qasidpay:encryption:reencrypt)
+#   bin/dlock bin/vault-init rotate-bank-secret   # new bank callback HMAC secret, old one still accepted
+#   bin/dlock bin/vault-init retire-bank-secret   # stop accepting the old one
+#   bin/dlock bin/vault-init rotate-transit  # new version of the PAN key-encryption key (then: qasidpay:cards:rewrap)
+#   bin/dlock bin/vault-init rotate-approle <app|migrator|banksim|ci|chain|pgbouncer>
+#   bin/dlock bin/vault-init tls             # W8: internal CA (PKI engine) + Postgres server cert (re-run = renew)
+#   bin/dlock bin/vault-init audit           # W8: ledger-audit transit keys (MAC + ed25519 signer) + policies
+#   bin/dlock bin/vault-init redis           # W8 appsec: Redis ACL (users + passwords in the vault)
+#
+# What it never does: store a root token. Each run mints a short-lived root token
+# from the recovery key (loopback-only break-glass listener inside the vault
+# container) and revokes it on exit. Secrets travel on stdin, never on a command line.
+#
+# Files it keeps on the host (dir .vault/, mode 700, git- and docker-ignored):
+#   unseal.key          32-byte static auto-unseal key (DEV TRADE-OFF: production = cloud KMS/HSM seal)
+#   recovery.key        recovery share (production: 5 shares, threshold 3, held by different people)
+#   approle-<role>.json role_id + secret_id for each workload, mounted by Docker as a secret
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+
+DC=(docker compose)
+VD=.vault
+ROLES=(app migrator banksim ci chain pgbouncer)
+DBS=(qasidpay_production qasidpay_production_cache qasidpay_production_queue qasidpay_production_cable)
+ROOT=""
+FRESH=0
+
+say()  { printf '\033[1m== %s\033[0m\n' "$*"; }
+rand() { openssl rand -hex "$1"; }
+envval() { if [ -f .env ]; then grep -E "^$1=" .env | tail -1 | cut -d= -f2- || true; fi; }
+json_field() { python3 -c 'import json,sys; d=json.load(sys.stdin)
+for k in sys.argv[1].split("."): d=d[k]
+print(d)' "$1"; }
+
+# bao with the root token: token on the first stdin line, never in argv/env of the host
+bt()   { printf '%s\n' "$ROOT" | "${DC[@]}" exec -T vault sh -c 'read -r BAO_TOKEN; export BAO_TOKEN; exec bao "$@"' sh "$@"; }
+btin() { { printf '%s\n' "$ROOT"; cat; } | "${DC[@]}" exec -T vault sh -c 'read -r BAO_TOKEN; export BAO_TOKEN; exec bao "$@"' sh "$@"; }
+kv_has() { bt kv get -format=json "secret/$1" >/dev/null 2>&1; }
+kv_field() { bt kv get -field="$2" "secret/$1" 2>/dev/null || true; }
+psql_su() { "${DC[@]}" exec -T db psql -X -q -U qasidpay -d "${1:-postgres}" -v ON_ERROR_STOP=1; }
+
+revoke_root() { [ -n "$ROOT" ] && bt token revoke -self >/dev/null 2>&1 || true; ROOT=""; }
+trap revoke_root EXIT
+
+vault_status_json() { "${DC[@]}" exec -T vault bao status -format=json 2>/dev/null || true; }
+
+start_vault() {
+  mkdir -p "$VD"; chmod 700 "$VD"
+  [ -s "$VD/unseal.key" ] || openssl rand -out "$VD/unseal.key" 32
+  for r in "${ROLES[@]}"; do [ -e "$VD/approle-$r.json" ] || echo '{}' > "$VD/approle-$r.json"; done
+  "${DC[@]}" up -d vault db >/dev/null 2>&1
+  for _ in $(seq 1 60); do
+    s=$(vault_status_json)
+    [ -n "$s" ] && break
+    sleep 1
+  done
+  [ -n "$s" ] || { echo "vault did not start"; "${DC[@]}" logs --tail 20 vault; exit 1; }
+}
+
+initialize_or_login() {
+  if [ "$(vault_status_json | json_field initialized)" = "False" ]; then
+    say "initializing vault (1 recovery share for the sandbox)"
+    out=$("${DC[@]}" exec -T vault bao operator init -recovery-shares=1 -recovery-threshold=1 -format=json)
+    printf '%s' "$out" | json_field recovery_keys_b64.0 > "$VD/recovery.key"
+    ROOT=$(printf '%s' "$out" | json_field root_token)
+    FRESH=1
+  else
+    ROOT=$(mint_root)
+  fi
+  for _ in $(seq 1 30); do
+    [ "$(vault_status_json | json_field sealed)" = "False" ] && return
+    sleep 1
+  done
+  echo "vault is still sealed (wrong .vault/unseal.key?)"; exit 1
+}
+
+# Break-glass root token from the recovery key, via the loopback-only listener.
+mint_root() {
+  [ -s "$VD/recovery.key" ] || { echo "missing $VD/recovery.key - cannot administer the vault" >&2; exit 1; }
+  local A="http://127.0.0.1:8210/v1/sys/generate-root"
+  post() { "${DC[@]}" exec -T vault wget -qO- --header "Content-Type: application/json" --post-file=/dev/stdin "$A/$1"; }
+  "${DC[@]}" exec -T vault wget -qO- --header "X-HTTP-Method-Override: DELETE" "$A/attempt" >/dev/null 2>&1 || true
+  local init nonce otp upd
+  init=$(echo '{}' | post attempt)
+  nonce=$(printf '%s' "$init" | json_field nonce)
+  otp=$(printf '%s' "$init" | json_field otp)
+  upd=$(python3 -c 'import json,sys; print(json.dumps({"key": open(sys.argv[1]).read().strip(), "nonce": sys.argv[2]}))' "$VD/recovery.key" "$nonce" | post update)
+  printf '%s' "$upd" | OTP="$otp" python3 -c '
+import json, sys, base64, os
+d = json.load(sys.stdin); e = d.get("encoded_token") or d["encoded_root_token"]
+b = base64.b64decode(e + "=" * (-len(e) % 4)); o = os.environ["OTP"].encode()
+print(bytes(x ^ y for x, y in zip(b, o)).decode())'
+}
+
+configure_engines() {
+  say "engines, audit, policies, transit keys"
+  # (lists captured first: `cmd | grep -q` under pipefail fails with SIGPIPE when grep exits early)
+  local mounts auths; mounts=$(bt secrets list -format=json); auths=$(bt auth list -format=json)
+  grep -q '"secret/"' <<<"$mounts" || bt secrets enable -path=secret -version=2 kv >/dev/null
+  grep -q '"transit/"' <<<"$mounts" || bt secrets enable transit >/dev/null
+  grep -q '"approle/"' <<<"$auths" || bt auth enable approle >/dev/null
+  # PAN key-encryption key: AES-256-GCM, rotated every 90 days (PCI DSS v4 3.6/3.7 cryptoperiod), never exportable
+  bt write -f transit/keys/qasidpay-pan type=aes256-gcm96 >/dev/null
+  bt write transit/keys/qasidpay-pan/config auto_rotate_period=2160h deletion_allowed=false exportable=false >/dev/null
+  bt write -f transit/keys/ci-pan type=aes256-gcm96 >/dev/null
+  # W6 per-user PII data keys are wrapped by this KEK; deleting a user's wrapped key = crypto-shredding
+  bt write -f transit/keys/qasidpay-pii type=aes256-gcm96 >/dev/null
+  bt write transit/keys/qasidpay-pii/config auto_rotate_period=2160h deletion_allowed=false exportable=false >/dev/null
+  bt write -f transit/keys/ci-pii type=aes256-gcm96 >/dev/null
+  bt write -f transit/keys/qasidpay-chain type=ed25519 >/dev/null     # W2 chain signer (private key stays in the vault)
+  # W8 layers: ledger audit - per-entry MAC key (derived in the vault, transit/hmac) + the ed25519 key that
+  # signs the audit hash chain (app/services/ledger_audit.rb). Never exportable, never deletable.
+  for k in qasidpay-audit-mac ci-audit-mac; do bt write -f "transit/keys/$k" type=hmac key_size=32 >/dev/null; done
+  for k in qasidpay-audit-sign ci-audit-sign; do bt write -f "transit/keys/$k" type=ed25519 >/dev/null; done
+  for k in qasidpay-audit-mac qasidpay-audit-sign; do bt write "transit/keys/$k/config" deletion_allowed=false exportable=false >/dev/null; done
+  for f in deploy/openbao/policies/*.hcl; do
+    btin policy write "$(basename "$f" .hcl)" - < "$f" >/dev/null
+  done
+}
+
+# W8 layers (docs/upgrade/W8-parts/layers-egress-mtls.md): an internal CA in the vault's PKI
+# engine (EC P-256, the CA key is generated inside the vault and never exported) + one issuing
+# role per identity, so each AppRole can only get a certificate for its OWN name.
+configure_pki() {
+  say "internal CA (PKI engine) for database mTLS"
+  local mounts; mounts=$(bt secrets list -format=json)
+  grep -q '"pki/"' <<<"$mounts" || bt secrets enable -max-lease-ttl=87600h pki >/dev/null
+  if [ -z "$(bt read -field=certificate pki/cert/ca 2>/dev/null || true)" ]; then
+    bt write -field=certificate pki/root/generate/internal common_name="QasidPay Internal CA" issuer_name=qasidpay-internal \
+      key_type=ec key_bits=256 ttl=87600h >/dev/null
+  fi
+  mkdir -p deploy/tls
+  bt read -field=certificate pki/cert/ca > deploy/tls/qasidpay-internal-ca.crt   # public: lets operators verify with psql
+  chmod 644 deploy/tls/qasidpay-internal-ca.crt
+  local common="key_type=ec key_bits=256 allow_bare_domains=true allow_subdomains=false allow_glob_domains=false allow_ip_sans=false allow_localhost=false"
+  # servers: exact host names only
+  bt write pki/roles/pg-server  $common allowed_domains=db        server_flag=true client_flag=false max_ttl=8760h >/dev/null
+  bt write pki/roles/pgbouncer-server $common allowed_domains=pgbouncer server_flag=true client_flag=false max_ttl=8760h >/dev/null
+  # clients: CN = the database user (underscores -> enforce_hostnames=false), client auth only
+  for r in app:qasidpay_app migrator:qasidpay_migrator ci:qasidpay_ci pgbouncer:qasidpay_pgbouncer; do
+    bt write "pki/roles/pg-client-${r%%:*}" $common allowed_domains="${r#*:}" enforce_hostnames=false \
+      server_flag=false client_flag=true max_ttl=720h >/dev/null
+  done
+}
+
+# Postgres server certificate -> docker volume qasidpay_pgtls (uid 70 = postgres in the alpine
+# image, key 0600). The key travels vault -> this pipe -> the volume; it never touches the host disk.
+issue_db_tls() {
+  say "Postgres server certificate (CN=db, 1 year)"
+  docker volume inspect qasidpay_pgtls >/dev/null 2>&1 || docker volume create \
+    --label com.docker.compose.project=qasidpay --label com.docker.compose.volume=pgtls qasidpay_pgtls >/dev/null
+  bt write -format=json pki/issue/pg-server common_name=db ttl=8760h | python3 -c '
+import io, json, sys, tarfile, time
+d = json.load(sys.stdin)["data"]
+buf = io.BytesIO()
+with tarfile.open(fileobj=buf, mode="w") as t:
+    for name, pem, mode in (("server.key", d["private_key"], 0o600), ("server.crt", d["certificate"], 0o644),
+                            ("ca.crt", "\n".join(d.get("ca_chain") or [d["issuing_ca"]]), 0o644)):
+        b = (pem.rstrip("\n") + "\n").encode(); i = tarfile.TarInfo(name)
+        i.size, i.mode, i.uid, i.gid, i.mtime = len(b), mode, 70, 70, int(time.time())
+        t.addfile(i, io.BytesIO(b))
+sys.stdout.buffer.write(buf.getvalue())' | docker run --rm -i --network none -v qasidpay_pgtls:/tls postgres:17-alpine \
+    sh -c 'tar -x -C /tls && chown -R 70:70 /tls && chmod 600 /tls/server.key && ls -l /tls | tail -n +2 | awk "{print \"   \" \$1, \$NF}"'
+  # a running server picks the new files up without a restart
+  if [ "$("${DC[@]}" exec -T db psql -X -At -U qasidpay -d postgres -c 'SHOW ssl' 2>/dev/null)" = on ]; then
+    echo 'SELECT pg_reload_conf();' | psql_su postgres >/dev/null && echo "   db reloaded (new certificate active)"
+  fi
+}
+
+json_from_env() {  # json_from_env key=ENVVAR ... -> JSON object on stdout (values read from env, not argv)
+  python3 -c 'import json,os,sys; print(json.dumps({a.split("=")[0]: os.environ.get(a.split("=")[1], "") for a in sys.argv[1:]}))' "$@"
+}
+
+seed_secrets() {
+  say "application secrets"
+  if ! kv_has qasidpay/app; then
+    export SKB AR_P AR_D AR_S BANK_K BANK_W APP_PW PAN_KEY=qasidpay-pan DB_APP=qasidpay_app EMPTY=""
+    SKB=$(envval SECRET_KEY_BASE);            [ -n "$SKB" ]    || SKB=$(rand 64)
+    AR_P=$(envval AR_ENC_PRIMARY_KEY);        [ -n "$AR_P" ]   || AR_P=$(rand 32)
+    AR_D=$(envval AR_ENC_DETERMINISTIC_KEY);  [ -n "$AR_D" ]   || AR_D=$(rand 32)
+    AR_S=$(envval AR_ENC_SALT);               [ -n "$AR_S" ]   || AR_S=$(rand 32)
+    BANK_K=$(envval BANK_API_KEY);            [ -n "$BANK_K" ] || BANK_K="bank_$(rand 20)"
+    BANK_W=$(envval BANK_WEBHOOK_SECRET);     [ -n "$BANK_W" ] || BANK_W="whsec_$(rand 24)"
+    APP_PW=$(rand 24)
+    json_from_env secret_key_base=SKB active_record_primary_key=AR_P active_record_previous_primary_keys=EMPTY \
+      active_record_deterministic_key=AR_D active_record_key_derivation_salt=AR_S \
+      bank_api_key=BANK_K bank_webhook_secret=BANK_W bank_webhook_previous_secret=EMPTY \
+      db_user=DB_APP db_password=APP_PW pan_transit_key=PAN_KEY | btin kv put secret/qasidpay/app - >/dev/null
+    echo "   secret/qasidpay/app created ($( [ -f .env ] && echo 'imported from .env' || echo 'generated'))"
+  fi
+  if ! kv_has banksim; then
+    export BANK_K BANK_W
+    BANK_K=$(kv_field qasidpay/app bank_api_key); BANK_W=$(kv_field qasidpay/app bank_webhook_secret)
+    json_from_env bank_api_key=BANK_K bank_webhook_secret=BANK_W | btin kv put secret/banksim - >/dev/null
+  fi
+  if ! kv_has qasidpay/db-migrator; then
+    export MPW DB_M=qasidpay_migrator; MPW=$(rand 24)
+    json_from_env db_user=DB_M db_password=MPW | btin kv put secret/qasidpay/db-migrator - >/dev/null
+  fi
+  if ! kv_has qasidpay/ci; then
+    export CPW DB_C=qasidpay_ci CI_KEY=ci-pan; CPW=$(rand 24)
+    json_from_env db_user=DB_C db_password=CPW pan_transit_key=CI_KEY | btin kv put secret/qasidpay/ci - >/dev/null
+  fi
+  if ! kv_has qasidpay/chain; then   # placeholder for W2: signing goes through transit key qasidpay-chain
+    export K=qasidpay-chain N="chain signer: use transit/sign/qasidpay-chain (ed25519); add config here"
+    json_from_env transit_signing_key=K note=N | btin kv put secret/qasidpay/chain - >/dev/null
+  fi
+  if ! kv_has qasidpay/pgbouncer; then   # W3: PgBouncer auth_user (auth_query only)
+    export PPW DB_P=qasidpay_pgbouncer; PPW=$(rand 24)
+    json_from_env auth_user=DB_P auth_password=PPW | btin kv put secret/qasidpay/pgbouncer - >/dev/null
+  fi
+  if ! kv_has qasidpay/db-admin; then
+    export SPW DB_S=qasidpay; SPW=$(rand 24)
+    printf "ALTER ROLE qasidpay PASSWORD '%s';\n" "$SPW" | psql_su postgres
+    json_from_env db_user=DB_S db_password=SPW | btin kv put secret/qasidpay/db-admin - >/dev/null
+    echo "   superuser password rotated into secret/qasidpay/db-admin (break-glass only)"
+  fi
+}
+
+configure_db_roles() {
+  say "least-privilege database roles"
+  local mpw apw cpw ppw
+  mpw=$(kv_field qasidpay/db-migrator db_password); apw=$(kv_field qasidpay/app db_password); cpw=$(kv_field qasidpay/ci db_password)
+  ppw=$(kv_field qasidpay/pgbouncer auth_password)
+  { printf "\\set migrator_pw '%s'\n\\set app_pw '%s'\n\\set ci_pw '%s'\n\\set pgbouncer_pw '%s'\n" "$mpw" "$apw" "$cpw" "$ppw"; cat deploy/postgres/roles.sql; } | psql_su postgres
+  for db in "${DBS[@]}"; do psql_su "$db" < deploy/postgres/grants.sql; done
+  psql_su qasidpay_production < deploy/postgres/pgbouncer.sql   # W3: auth_query function for PgBouncer
+  echo "   qasidpay_migrator owns ${#DBS[@]} databases; qasidpay_app has DML only"
+}
+
+configure_approles() {
+  say "AppRoles (bound to the Docker internal network)"
+  local subnet; subnet=$(docker network inspect qasidpay_internal -f '{{(index .IPAM.Config 0).Subnet}}')
+  for r in "${ROLES[@]}"; do
+    bt write "auth/approle/role/qasidpay-$r" token_policies="qasidpay-$r" token_type=service \
+      token_ttl=1h token_max_ttl=4h secret_id_ttl=0 secret_id_num_uses=0 \
+      secret_id_bound_cidrs="$subnet" token_bound_cidrs="$subnet" >/dev/null
+    local f="$VD/approle-$r.json" valid=0
+    if [ "$FRESH" = 0 ] && grep -q secret_id "$f" 2>/dev/null; then
+      python3 -c 'import json,sys; print(json.dumps({"secret_id": json.load(open(sys.argv[1]))["secret_id"]}))' "$f" \
+        | btin write -format=json "auth/approle/role/qasidpay-$r/secret-id/lookup" - 2>/dev/null | grep -q secret_id_accessor && valid=1
+    fi
+    [ "$valid" = 1 ] || issue_secret_id "$r"
+  done
+}
+
+issue_secret_id() {
+  local r=$1 rid out
+  rid=$(bt read -field=role_id "auth/approle/role/qasidpay-$r/role-id")
+  out=$(bt write -f -format=json "auth/approle/role/qasidpay-$r/secret-id")
+  printf '%s' "$out" | RID="$rid" python3 -c 'import json,os,sys
+d = json.load(sys.stdin)["data"]
+json.dump({"role_id": os.environ["RID"], "secret_id": d["secret_id"]}, open(sys.argv[1], "w"))
+print(d["secret_id_accessor"])' "$VD/approle-$r.json"
+  chmod 600 "$VD/approle-$r.json"
+}
+
+scrub_env() {
+  [ "${KEEP_ENV:-0}" = 1 ] && { echo "   (KEEP_ENV=1: .env left untouched)"; return; }
+  if [ -f .env ] && grep -qE '^(SECRET_KEY_BASE|DB_PASSWORD|AR_ENC_[A-Z_]+|BANK_[A-Z_]+)=' .env; then
+    grep -vE '^(SECRET_KEY_BASE|DB_PASSWORD|AR_ENC_[A-Z_]+|BANK_[A-Z_]+)=' .env > .env.tmp || true
+    echo "# secrets moved into OpenBao by bin/vault-init on $(date -u +%F); this file holds no secrets now" >> .env.tmp
+    mv .env.tmp .env; chmod 600 .env
+    say ".env scrubbed (secrets now live only in the vault)"
+  fi
+}
+
+patch_app() { btin kv patch "secret/$1" - >/dev/null; }
+
+# W8 appsec (rr-01): Redis ACL. The default user is OFF; each workload has its own ACL user whose
+# password lives in its own vault path (app -> secret/qasidpay/app, ci -> secret/qasidpay/ci).
+# Only SHA-256 hashes go into the ACL file (docker volume qasidpay_redisacl, read by the redis
+# container); the plaintext stays in the vault. Re-run = same passwords (ROTATE_REDIS=1 = new ones,
+# then recreate redis web jobs).
+configure_redis() {
+  say "Redis ACL (default user off, per-workload users from the vault)"
+  export RPW CPW
+  RPW=$(kv_field qasidpay/app redis_password); CPW=$(kv_field qasidpay/ci redis_password)
+  if [ -z "$RPW" ] || [ "${ROTATE_REDIS:-0}" = 1 ]; then RPW=$(rand 24); json_from_env redis_password=RPW | patch_app qasidpay/app; fi
+  if [ -z "$CPW" ] || [ "${ROTATE_REDIS:-0}" = 1 ]; then CPW=$(rand 24); json_from_env redis_password=CPW | patch_app qasidpay/ci; fi
+  docker volume inspect qasidpay_redisacl >/dev/null 2>&1 || docker volume create \
+    --label com.docker.compose.project=qasidpay --label com.docker.compose.volume=redisacl qasidpay_redisacl >/dev/null
+  python3 -c '
+import hashlib, os
+h = lambda v: hashlib.sha256(os.environ[v].encode()).hexdigest()
+print("user default off")
+print("user health on nopass -@all +ping")
+print("user app on #%s ~* &* +@all -@dangerous +info" % h("RPW"))
+print("user ci on #%s ~bots-test:* +@all -@dangerous +info" % h("CPW"))' | docker run --rm -i --network none -v qasidpay_redisacl:/acl redis:7-alpine \
+    sh -c 'cat > /acl/users.acl.new && chown 999:1000 /acl/users.acl.new && chmod 640 /acl/users.acl.new && mv /acl/users.acl.new /acl/users.acl && echo "   $(wc -l < /acl/users.acl) ACL users written (hashes only)"'
+  echo "   redis loads the file at start: docker compose up -d --force-recreate redis web jobs"
+}
+
+cmd=${1:-setup}
+start_vault
+initialize_or_login
+case "$cmd" in
+  setup)
+    configure_engines; seed_secrets; configure_db_roles; configure_approles; configure_pki; issue_db_tls; configure_redis; scrub_env
+    say "done. Next: docker compose up -d   (migrations run in the one-off 'migrate' service)" ;;
+  status)
+    bt status | grep -E 'Seal Type|Initialized|Sealed|Version|Storage'
+    echo "policies: $(bt policy list | tr '\n' ' ')"
+    echo "approles: $(bt list auth/approle/role | tail -n +3 | tr '\n' ' ')"
+    echo "transit:  $(bt list transit/keys | tail -n +3 | tr '\n' ' ')"
+    echo "kv:       $(bt kv list secret/qasidpay | tail -n +3 | tr '\n' ' ') banksim" ;;
+  rotate-ar-key)
+    export NEW CUR PREV
+    NEW=$(rand 32); CUR=$(kv_field qasidpay/app active_record_primary_key); PREV=$(kv_field qasidpay/app active_record_previous_primary_keys)
+    PREV=$(python3 -c 'import os; print(",".join([k for k in [os.environ["CUR"]] + os.environ["PREV"].split(",") if k]))')
+    json_from_env active_record_primary_key=NEW active_record_previous_primary_keys=PREV | patch_app qasidpay/app
+    say "new AR primary key active; old keys still decrypt. Restart web+jobs, then: docker compose exec web bin/rails qasidpay:encryption:reencrypt" ;;
+  retire-ar-keys)
+    export EMPTY=""; json_from_env active_record_previous_primary_keys=EMPTY | patch_app qasidpay/app
+    say "previous AR keys removed. Restart web+jobs." ;;
+  rotate-bank-secret)
+    export NEW CUR; NEW="whsec_$(rand 24)"; CUR=$(kv_field qasidpay/app bank_webhook_secret)
+    json_from_env bank_webhook_secret=NEW bank_webhook_previous_secret=CUR | patch_app qasidpay/app
+    json_from_env bank_webhook_secret=NEW | patch_app banksim
+    say "bank callback secret rotated (old one accepted until retire-bank-secret). Restart web jobs banksim." ;;
+  retire-bank-secret)
+    export EMPTY=""; json_from_env bank_webhook_previous_secret=EMPTY | patch_app qasidpay/app
+    say "old bank callback secret no longer accepted. Restart web+jobs." ;;
+  rotate-transit)
+    bt write -f transit/keys/qasidpay-pan/rotate >/dev/null
+    say "PAN KEK rotated. Re-wrap stored data keys: docker compose exec web bin/rails qasidpay:cards:rewrap" ;;
+  audit) # W8 layers: transit keys + policies for the signed ledger audit (additive; nothing else changes)
+    configure_engines
+    say "done. Restart web jobs chain-relayer (policies apply to new tokens at once)." ;;
+  tls)   # W8: (re)create the internal CA roles + renew the Postgres server certificate
+    configure_engines; configure_pki; issue_db_tls
+    say "done. Clients get their own certs at boot (DB_TLS=verify-full)." ;;
+  redis)   # W8 appsec: Redis ACL users + passwords (ROTATE_REDIS=1 for new passwords)
+    configure_redis
+    say "done. docker compose up -d --force-recreate redis web jobs" ;;
+  rotate-approle)
+    r=${2:?role name}; acc=$(issue_secret_id "$r")
+    for a in $(bt list -format=json "auth/approle/role/qasidpay-$r/secret-id" 2>/dev/null | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))'); do
+      [ "$a" = "$acc" ] || bt write "auth/approle/role/qasidpay-$r/secret-id-accessor/destroy" secret_id_accessor="$a" >/dev/null
+    done
+    say "new secret_id for $r written to $VD/approle-$r.json; old ones destroyed. Recreate its containers." ;;
+  *) sed -n 2,14p "$0"; exit 1 ;;
+esac

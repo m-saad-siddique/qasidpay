@@ -1,0 +1,17 @@
+<%= page_header("Get paid", "Sandbox time travel: subscribe your own test wallet on a clock, then jump forward to watch renewals and dunning.") %>
+<%= get_paid_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="c-h"><h2 id="c-h">Test clocks</h2>
+    <% if @clocks.empty? %><%= empty_state("clock", "No clocks") %><% else %>
+    <div class="list"><% @clocks.each do |c| %>
+      <div class="li"><%= icon_avatar("clock") %><div class="li-main"><span class="t"><%= c.name %></span><span class="s">now <%= c.frozen_time.strftime("%d %b %Y") %> · <%= pluralize(c.subscriptions.count, "subscription") %></span></div>
+        <div class="btn-row" role="group" aria-label="Advance <%= c.name %>"><% [1, 7, 30, 35].each do |d| %><%= button_to "+#{d}d", advance_biz_test_clock_path(c.public_id, days: d), class: "btn sm", "aria-label": "Advance #{d} days" %><% end %></div></div>
+    <% end %></div><% end %></section>
+  <section class="card" aria-labelledby="nc-h"><h2 id="nc-h">New clock</h2>
+    <%= form_with url: biz_test_clocks_path, class: "stack-form" do |f| %>
+      <label>Name <%= f.text_field :name, maxlength: 60, placeholder: "Renewal test", required: true %></label>
+      <label>Subscribe my sandbox wallet to <%= f.select :plan, [["— nothing —", ""]] + @plans.map { [_1.name, _1.public_id] } %></label>
+      <%= f.submit "Create clock", class: "btn primary" %>
+    <% end %>
+    <p class="hint">Empty your sandbox wallet before advancing to see a failed renewal go past_due → retries → unpaid.</p></section>
+</div>

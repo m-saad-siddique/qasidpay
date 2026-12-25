@@ -1,0 +1,66 @@
+<% content_for :bare, true %>
+<% content_for :title, "Pay #{@intent.merchant.name}" %>
+<div class="checkout">
+  <section class="card" aria-labelledby="co-h">
+    <%= render "shared/merchant_head", merchant: @intent.merchant, sub: @intent.description, test: @intent.mode == "test" %>
+    <% if %w[succeeded partially_refunded].include?(@intent.status) %>
+      <div class="success" data-controller="celebrate" data-celebrate-key-value="<%= @intent.public_id %>">
+        <svg class="success-mark" viewBox="0 0 84 84" aria-hidden="true"><circle class="c" cx="42" cy="42" r="36"/><path class="k" d="m27 43 10 10 20-21"/></svg>
+        <div class="big-amount" id="co-h"><%= rs(@intent.amount_minor) %></div><p class="muted">Paid · <span class="mono small"><%= @intent.public_id %></span></p>
+        <% if @intent.settlement_state %><%= render "chain/receipt_frame", intent: @intent %><% end %></div>
+      <% if @authed && @intent.customer_id == current_user.id && @intent.disputes.none?(&:open?) %>
+        <details class="disclose mt"><summary>Problem with this payment?</summary>
+          <%= form_with url: payment_disputes_path, class: "stack-form mt-s" do |f| %>
+            <%= f.hidden_field :payment_intent, value: @intent.public_id %>
+            <label>Reason <%= f.select :reason, Dispute::REASONS.map { [_1.humanize, _1] } %></label>
+            <label>What happened <%= f.text_area :note, rows: 2, maxlength: 500 %></label>
+            <%= f.submit "Open a dispute", class: "btn sm danger" %>
+          <% end %></details>
+      <% end %>
+    <% else %>
+      <div class="center"><div class="small muted">Amount due</div><div class="big-amount" id="co-h"><%= rs(@intent.amount_minor) %></div></div>
+      <% if @intent.failure_code %><div class="callout bad mt" role="alert"><%= icon("alert") %><div>Last attempt failed: <%= @intent.failure_code.humanize %></div></div><% end %>
+      <% if @intent.status == "requires_capture" %>
+        <div class="callout ok mt"><%= icon("check") %><div>Authorised · <%= rs(@intent.amount_capturable_minor) %> is reserved in your wallet. <%= @intent.merchant.name %> captures it when your order ships (or it is released by <%= @intent.capture_before&.to_date %>).</div></div>
+      <% elsif @authed && @challenge&.live? %>
+        <div class="card soft mt"><h2><%= icon("shield") %> Approve this card payment</h2>
+          <p class="small muted">We sent a 6-digit code to your QasidPay notifications (card ••<%= @challenge.card.last4 %>). <%= "Or use your authenticator app." if current_user.totp_enabled %></p>
+          <% if @test_code %><p class="hint">Sandbox ACS: your code is <b class="mono"><%= @test_code %></b></p><% end %>
+          <%= form_with url: checkout_challenge_path(@intent.public_id, secret: params[:secret]) do |f| %>
+            <%= f.hidden_field :challenge_id, value: @challenge.public_id %>
+            <%= f.label :code, "6-digit code", class: "sr-only" %>
+            <div class="input-group"><%= f.text_field :code, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, placeholder: "123456", class: "otp" %><%= f.submit "Approve", class: "btn primary" %></div>
+          <% end %>
+          <p class="hint"><%= pluralize(CardChallenge::MAX_ATTEMPTS - @challenge.attempts, "attempt") %> left · expires in <%= time_ago_in_words(@challenge.expires_at) %>.</p></div>
+      <% elsif @authed %>
+        <%= form_with url: checkout_path(@intent.public_id, secret: params[:secret]), class: "mt" do |f| %>
+          <fieldset class="m0"><legend class="label">Pay with</legend>
+          <label class="pay-option"><input type="radio" name="card_id" value="" checked><%= icon("wallet") %><span class="grow">QasidPay wallet</span><b class="num"><%= rs(@wallet.balance_minor) %></b></label>
+          <% @cards.each do |c| %>
+            <label class="pay-option"><input type="radio" name="card_id" value="<%= c.id %>"><%= icon("card") %><span class="grow"><%= c.label %> ••<%= c.last4 %></span><span class="small muted"><%= c.kind.humanize %></span></label>
+          <% end %></fieldset>
+          <%= f.submit "#{@intent.capture_method == 'manual' ? 'Authorise' : 'Pay'} #{rs(@intent.amount_minor)}", class: "btn primary block xl mt", data: { turbo_submits_with: "Paying…" } %>
+        <% end %>
+        <% if @intent.capture_method == "manual" %><p class="hint center">This merchant charges when your order ships: the amount is reserved now and captured later.</p><% end %>
+      <% else %>
+        <%= link_to new_session_path, class: "btn primary block xl mt" do %><%= icon("passkey") %>Sign in to pay with QasidPay<% end %>
+        <p class="hint center">Passkey or password · you come straight back here.</p>
+        <% if %w[requires_payment requires_action].include?(@intent.status) %>
+          <details class="disclose mt"><summary>Pay with a QasidPay card number</summary>
+            <%= form_with url: checkout_card_path(@intent.public_id, secret: params[:secret]), class: "stack-form mt-s" do |f| %>
+              <div class="field"><%= f.label :number, "Card number" %><%= f.text_field :number, inputmode: "numeric", autocomplete: "cc-number", maxlength: 23, required: true %></div>
+              <div class="input-group">
+                <div class="field"><%= f.label :exp_month, "Expiry month" %><%= f.text_field :exp_month, inputmode: "numeric", autocomplete: "cc-exp-month", maxlength: 2, required: true %></div>
+                <div class="field"><%= f.label :exp_year, "Expiry year" %><%= f.text_field :exp_year, inputmode: "numeric", autocomplete: "cc-exp-year", maxlength: 4, required: true %></div>
+              </div>
+              <div class="field"><%= f.label :cvc, "Security code (CVV)" %><%= f.text_field :cvc, inputmode: "numeric", autocomplete: "cc-csc", maxlength: 4, required: true %></div>
+              <%= render "shared/pow", pow: guest_card_pow(@intent) %>
+              <%= f.submit "Pay #{rs(@intent.amount_minor)} by card", class: "btn block" %>
+            <% end %>
+          </details>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+  <p class="secured"><%= icon("lock", cls: "sm") %> Secured by QasidPay · amount and merchant are locked server-side</p>
+</div>

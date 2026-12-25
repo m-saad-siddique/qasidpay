@@ -1,0 +1,14 @@
+# W8 red team - suite chain_exposure
+# 2026-12-22T06:50:36Z -> 2026-12-22T06:50:53Z  host load before: 26.93 11.79 8.36
+# result counts: {"PASS" => 3}
+
+[PASS] chx-01 (rpc exposure) TCP connect to every validator's RPC (8545) and P2P (30303) by name and by IP from internal+edge
+    expected: no route / name does not resolve: the validators are only on the chain + chain_rpc networks
+    evidence: {"tcp":{"chain-node-1:8545":"ResolutionError","chain-node-1:30303":"ResolutionError","10.78.0.11:8545":"ETIMEDOUT","10.77.0.11:30303":"ETIMEDOUT","chain-node-2:8545":"ResolutionError","chain-node-2:30303":"ResolutionError","10.78.0.12:8545":"ETIMEDOUT","10.77.0.12:30303":"ETIMEDOUT","chain-node-3:8545":"ResolutionError","chain-node-3:30303":"ResolutionError","10.78.0.13:8545":"ETIMEDOUT","10.77.0.13:30303":"ETIMEDOUT","chain-node-4:8545":"ResolutionError","chain-node-4:30303":"ResolutionError","10.78.0.14:8545":"ETIMEDOUT","10.77.0.14:30303":"ETIMEDOUT"}}
+    fix: validators left the shared internal network; RPC has its own chain_rpc network (chain/compose.yaml)
+[PASS] chx-02 (rpc exposure) JSON-RPC eth_blockNumber to http://chain-node-1..4:8545 from the plain box
+    expected: no answer
+    evidence: {"answers":["ResolutionError","ResolutionError","ResolutionError","ResolutionError"]}
+[PASS] chx-03 (rpc exposure) the explorer over the edge (https://caddy:8443/chain) is the only public window
+    expected: 200 from the explorer page, and no RPC proxying (POST JSON-RPC to /chain is not forwarded to a node)
+    evidence: {"explorer":"200","post_jsonrpc":"404","post_body_has_result":false}

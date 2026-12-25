@@ -1,0 +1,51 @@
+<% show_amounts = @ops %>
+<div class="cx-tx card <%= 'flat' if compact %>">
+  <div class="row between wrap">
+    <div class="row">
+      <%= chain_kind_badge(t[:record]&.kind || (t[:call] ? (t[:call][:name] == "anchor" ? "anchor" : "settlement") : (t[:created] ? "deploy" : "other")), t[:record]&.items_count || 1) %>
+      <%= link_to hex_short(t[:hash], 12, 8), chain_tx_path(t[:hash]), class: "mono" %>
+    </div>
+    <div class="row"><%= chain_status_badge(t[:status] || "sent") %><span class="small muted">nonce <%= t[:nonce] %> · <%= number_with_delimiter(t[:gas_used].to_i) %> gas</span></div>
+  </div>
+  <div class="small muted mt">from <span class="hash"><%= t[:from] %></span> → <%= t[:contract] ? tag.b(t[:contract]) : "" %> <span class="hash"><%= t[:to] || t[:created] %></span></div>
+  <% if t[:revert] %><div class="callout bad mt" role="alert">Reverted: <%= t[:revert] %></div><% end %>
+  <% if (call = t[:call]) %>
+    <div class="cx-call mt"><code><%= call[:name] %>(…)</code></div>
+    <% if call[:name] == "anchor" %>
+      <% a = call[:args]; mode = Chain::MODES.key(a["mode"]) %>
+      <dl class="cx-dl mt">
+        <dt>Ledger book</dt><dd><%= mode %> · height <b>#<%= a["height"] %></b> · <%= a["entriesCount"] %> journal entries</dd>
+        <dt>Block hash</dt><dd class="hash"><%= a["blockHash"] %></dd>
+        <dt>Prev hash</dt><dd class="hash"><%= a["prevHash"] %></dd>
+        <dt>Merkle root</dt><dd class="hash"><%= a["merkleRoot"] %></dd>
+        <dt>Sealed at</dt><dd><%= Time.zone.at(a["sealedAt"]).strftime("%H:%M:%S") %></dd>
+      </dl>
+      <turbo-frame id="verify-<%= mode %>-<%= a['height'] %>">
+        <%= link_to "Verify against the Postgres ledger", chain_verify_path(mode, a["height"]), class: "btn sm primary mt" %>
+      </turbo-frame>
+    <% elsif call[:args]["legs"] %>
+      <table class="cx-table mt">
+        <thead><tr><th>Leg ref (sha256)</th><th>Kind</th><th>Book</th><th>Merchant (hash)</th><th class="r">Amount</th></tr></thead>
+        <tbody>
+        <% call[:args]["legs"].each do |l| %>
+          <tr class="<%= 'hl' if @highlight && l['ref'].end_with?(@highlight) %>">
+            <td class="hash"><%= hex_short(l["ref"], 10, 6) %></td>
+            <td><%= Chain::KINDS.key(l["kind"]) %></td><td><%= Chain::MODES.key(l["mode"]) %></td>
+            <td class="hash"><%= hex_short(l["merchant"], 6, 4) %></td>
+            <td class="r num"><%= show_amounts ? rs(l["amountMinor"]) : tag.span("hidden", class: "muted", title: "amounts are visible to operators only") %></td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+  <% if t[:events].any? && !compact %>
+    <h3 class="mt">Events</h3>
+    <% t[:events].each do |e| %>
+      <div class="cx-event"><b><%= e[:event] %></b> <span class="small muted"><%= e[:contract] %> · log #<%= e[:log_index] %></span>
+        <div class="small mono"><%= e[:args].except("amountMinor").map { |k, v| "#{k}=#{v.is_a?(String) && v.start_with?('0x') ? hex_short(v, 6, 4) : v}" }.join("  ") %><%= "  amountMinor=#{e[:args]['amountMinor']}" if show_amounts && e[:args]["amountMinor"] %></div></div>
+    <% end %>
+  <% elsif t[:events].any? %>
+    <div class="small muted mt"><%= t[:events].map { |e| e[:event] }.tally.map { |k, v| "#{v}× #{k}" }.join(" · ") %></div>
+  <% end %>
+</div>

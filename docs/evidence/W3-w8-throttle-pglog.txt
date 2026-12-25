@@ -1,0 +1,15 @@
+db-1  | 2026-12-21 13:45:45.347 UTC [78059] LOG:  process 78059 still waiting for ShareLock on transaction 7020071 after 200.751 ms
+db-1  | 2026-12-21 13:46:00.820 UTC [75319] LOG:  duration: 278.678 ms  plan:
+db-1  | 2026-12-21 13:46:10.685 UTC [75201] LOG:  duration: 258.814 ms  plan:
+db-1  | 2026-12-21 13:46:24.442 UTC [78286] LOG:  duration: 306.680 ms  plan:
+db-1  | 2026-12-21 13:46:26.585 UTC [78286] LOG:  duration: 1443.248 ms  plan:
+db-1  | 2026-12-21 13:46:27.430 UTC [78286] LOG:  duration: 553.779 ms  plan:
+db-1  | 2026-12-21 13:46:27.727 UTC [78286] LOG:  duration: 253.108 ms  plan:
+db-1  | 2026-12-21 13:46:28.122 UTC [78286] LOG:  duration: 373.255 ms  plan:
+db-1  | 2026-12-21 13:46:28.759 UTC [78286] LOG:  duration: 369.838 ms  plan:
+db-1  | 2026-12-21 13:47:19.170 UTC [75320] LOG:  duration: 549.487 ms  plan:
+db-1  | 2026-12-21 13:47:19.664 UTC [75320] LOG:  duration: 484.412 ms  plan:
+db-1  | 2026-12-21 13:47:21.814 UTC [75320] LOG:  duration: 340.535 ms  plan:
+db-1  | 2026-12-21 13:47:22.301 UTC [75320] LOG:  duration: 478.892 ms  plan:
+db-1  | 2026-12-21 13:47:27.256 UTC [75320] LOG:  duration: 539.945 ms  plan:
+db-1  | 2026-12-21 13:47:51.106 UTC [75202] LOG:  duration: 302.504 ms  plan:

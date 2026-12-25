@@ -1,0 +1,1 @@
+class PaymentIntentPolicy < MerchantOwnedPolicy; end

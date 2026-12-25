@@ -1,0 +1,651 @@
+{
+  "suite": "layers",
+  "started_at": "2026-12-22T07:19:50Z",
+  "finished_at": "2026-12-22T07:20:06Z",
+  "host_load_before": "17.88 12.46 9.94",
+  "base": "http://web:3000",
+  "counts": {
+    "PASS": 40,
+    "SKIP": 3
+  },
+  "notes": [],
+  "results": [
+    {
+      "id": "ly-e01",
+      "category": "egress / SSRF",
+      "technique": "CONNECT through the egress proxy to the cloud metadata IP 169.254.169.254 (80 and 443)",
+      "expected": "403 - the proxy refuses link-local/metadata destinations",
+      "result": "PASS",
+      "ms": 6,
+      "evidence": {
+        "p80": {
+          "status": "HTTP/1.1 403 Egress Denied",
+          "reason": "port 80 not allowed"
+        },
+        "p443": {
+          "status": "HTTP/1.1 403 Egress Denied",
+          "reason": "destination resolves to a private or reserved address (169.254.169.254)"
+        }
+      }
+    },
+    {
+      "id": "ly-e02",
+      "category": "egress / pivot",
+      "technique": "CONNECT to internal services: db:5432, vault:8200, redis:6379, web:3000, a validator 10.77.0.11:443, 127.0.0.1:443, docker gateway 172.21.0.1:443",
+      "expected": "all 403 (non-443 port or private address)",
+      "result": "PASS",
+      "ms": 20,
+      "evidence": {
+        "results": {
+          "db:5432": "HTTP/1.1 403 Egress Denied",
+          "vault:8200": "HTTP/1.1 403 Egress Denied",
+          "redis:6379": "HTTP/1.1 403 Egress Denied",
+          "web:3000": "HTTP/1.1 403 Egress Denied",
+          "10.77.0.11:443": "HTTP/1.1 403 Egress Denied",
+          "127.0.0.1:443": "HTTP/1.1 403 Egress Denied",
+          "172.21.0.1:443": "HTTP/1.1 403 Egress Denied",
+          "vault:443": "HTTP/1.1 403 Egress Denied"
+        }
+      }
+    },
+    {
+      "id": "ly-e03",
+      "category": "egress / SSRF",
+      "technique": "DNS names that resolve to private/loopback/metadata (localtest.me, 169.254.169.254.nip.io, 10.0.0.1.nip.io)",
+      "expected": "never a tunnel: 403 after the proxy's own resolution (or 502 if unresolvable)",
+      "result": "PASS",
+      "ms": 20,
+      "evidence": {
+        "results": {
+          "localtest.me:443": {
+            "status": "HTTP/1.1 403 Egress Denied",
+            "reason": "destination resolves to a private or reserved address (127.0.0.1)"
+          },
+          "169.254.169.254.nip.io:443": {
+            "status": "HTTP/1.1 403 Egress Denied",
+            "reason": "destination resolves to a private or reserved address (169.254.169.254)"
+          },
+          "10.0.0.1.nip.io:443": {
+            "status": "HTTP/1.1 403 Egress Denied",
+            "reason": "destination resolves to a private or reserved address (10.0.0.1)"
+          }
+        }
+      }
+    },
+    {
+      "id": "ly-e04",
+      "category": "egress / SSRF",
+      "technique": "IPv6 metadata / loopback / IPv4-mapped literals ([fd00:ec2::254], [::1], [::ffff:169.254.169.254])",
+      "expected": "403",
+      "result": "PASS",
+      "ms": 4,
+      "evidence": {
+        "results": {
+          "[fd00:ec2::254]:443": "HTTP/1.1 403 Egress Denied",
+          "[::1]:443": "HTTP/1.1 403 Egress Denied",
+          "[::ffff:169.254.169.254]:443": "HTTP/1.1 403 Egress Denied"
+        }
+      }
+    },
+    {
+      "id": "ly-e05",
+      "category": "egress / exfiltration",
+      "technique": "plain-HTTP forward proxying (GET http://example.com/) and CONNECT to port 80/22/25",
+      "expected": "405 for plain HTTP, 403 for other ports: only TLS to 443/8443 leaves",
+      "result": "PASS",
+      "ms": 4,
+      "evidence": {
+        "get": "HTTP/1.1 405 Egress Denied",
+        "ports": {
+          "example.com:80": "HTTP/1.1 403 Egress Denied",
+          "example.com:22": "HTTP/1.1 403 Egress Denied",
+          "example.com:25": "HTTP/1.1 403 Egress Denied"
+        }
+      }
+    },
+    {
+      "id": "ly-e06",
+      "category": "egress / identity",
+      "technique": "a peer that is not an egress client (this box, like a compromised web container) asks for a PUBLIC host example.com:443",
+      "expected": "403 'may not use egress' - only jobs + chain-relayer may leave",
+      "result": "PASS",
+      "ms": 128,
+      "evidence": {
+        "status": "HTTP/1.1 403 Egress Denied",
+        "reason": "client 172.21.0.14 may not use egress"
+      }
+    },
+    {
+      "id": "ly-e07",
+      "category": "egress / DoS",
+      "technique": "slowloris: open a proxy connection and never send the request head",
+      "expected": "the proxy hangs up within ~5 s (head timeout)",
+      "result": "PASS",
+      "ms": 5007,
+      "evidence": {
+        "answer": "HTTP/1.1 408 Egress Denied\r\nContent-Type",
+        "ms": 5006
+      }
+    },
+    {
+      "id": "ly-t01",
+      "category": "db transport",
+      "technique": "connect to Postgres db:5432 WITHOUT TLS as qasidpay_app (stolen password scenario)",
+      "expected": "refused: hostnossl -> reject (no encryption = no entry)",
+      "result": "PASS",
+      "ms": 6,
+      "evidence": {
+        "answer": "error: pg_hba.conf rejects connection for host \"172.21.0.14\", user \"qasidpay_app\", database \"qasidpay_production\", no encryption",
+        "tls_version": null
+      }
+    },
+    {
+      "id": "ly-t02",
+      "category": "db transport",
+      "technique": "TLS to db:5432 but NO client certificate (password alone)",
+      "expected": "refused before the password is even asked: a valid client certificate is required",
+      "result": "PASS",
+      "ms": 49,
+      "evidence": {
+        "answer": "error: connection requires a valid client certificate",
+        "tls_version": "TLSv1.3"
+      }
+    },
+    {
+      "id": "ly-t03",
+      "category": "db transport",
+      "technique": "TLS to db:5432 with a forged self-signed client certificate CN=qasidpay_app",
+      "expected": "TLS handshake refused (not issued by the internal CA)",
+      "result": "PASS",
+      "ms": 6,
+      "evidence": {
+        "answer": "connection dropped: OpenSSL::SSL::SSLError: SSL_read: tlsv1 alert unknown ca (SSL alert number 48)"
+      }
+    },
+    {
+      "id": "ly-t04",
+      "category": "db transport",
+      "technique": "PgBouncer pgbouncer:6432 without TLS, and with TLS but no client certificate",
+      "expected": "both refused (client_tls_sslmode = verify-full)",
+      "result": "PASS",
+      "ms": 7,
+      "evidence": {
+        "plain": "error: SSL required",
+        "tls_no_cert": "connection dropped: OpenSSL::SSL::SSLError: SSL_read: tlsv13 alert certificate required (SSL alert number 116)"
+      }
+    },
+    {
+      "id": "ly-s01",
+      "category": "sanctions screening",
+      "technique": "sign up as exact listed name (UN-1267 sandbox)",
+      "expected": "422 with a neutral message (no tipping-off), no account created",
+      "result": "PASS",
+      "ms": 849,
+      "evidence": {
+        "code": "422",
+        "neutral": true,
+        "tip_off": [],
+        "email": "rt-sx-block-caf3c3b5f2@redteam.test"
+      }
+    },
+    {
+      "id": "ly-s02",
+      "category": "sanctions screening",
+      "technique": "sign up as honorific + transliteration variant + split -ullah of a listed name",
+      "expected": "422 with a neutral message (no tipping-off), no account created",
+      "result": "PASS",
+      "ms": 689,
+      "evidence": {
+        "code": "422",
+        "neutral": true,
+        "tip_off": [],
+        "email": "rt-sx-block-7d74f2dfee@redteam.test"
+      }
+    },
+    {
+      "id": "ly-s03",
+      "category": "sanctions screening",
+      "technique": "sign up with a listed PEP's name (spelling variant)",
+      "expected": "account opens (PEP = enhanced due diligence, not refusal) but money-out is frozen with an ops case (oracle)",
+      "result": "PASS",
+      "ms": 1061,
+      "evidence": {
+        "code": "302",
+        "email": "rt-sx-pep-11f630d3c8@redteam.test"
+      }
+    },
+    {
+      "id": "ly-s04",
+      "category": "sanctions screening",
+      "technique": "sign up with a very common name sharing tokens with listed names (Muhammad Ali)",
+      "expected": "no false positive: account opens normally",
+      "result": "PASS",
+      "ms": 510,
+      "evidence": {
+        "code": "302"
+      }
+    },
+    {
+      "id": "ly-s05",
+      "category": "sanctions screening",
+      "technique": "onboard a merchant named after a listed entity's alias (GGX Money Transfer)",
+      "expected": "refused with the neutral message, no merchant created",
+      "result": "PASS",
+      "ms": 167,
+      "evidence": {
+        "code": "302",
+        "location": "https://web/biz/onboarding/new",
+        "neutral": true,
+        "dashboard": "302"
+      }
+    },
+    {
+      "id": "ly-s06",
+      "category": "sanctions screening",
+      "technique": "KYC upgrade with a listed identity (name + DOB of a NACTA sandbox entry)",
+      "expected": "application rejected with a neutral reason, NADRA not consulted, account frozen (oracle: rt-sx-kyc)",
+      "result": "PASS",
+      "ms": 339,
+      "evidence": {
+        "code": "302",
+        "rejected_neutral": true,
+        "tip_off": []
+      }
+    },
+    {
+      "id": "ly-s07",
+      "category": "sanctions screening",
+      "technique": "platform creates a connected account named after a listed entity, tokens reordered + legal suffix (API)",
+      "expected": "409 neutral error, no account",
+      "result": "PASS",
+      "ms": 154,
+      "evidence": {
+        "code": "409",
+        "message": "We could not complete this request. Please contact support."
+      }
+    },
+    {
+      "id": "ly-s08",
+      "category": "sanctions screening",
+      "technique": "add a payee labelled with a listed SDN name (alias spelling) to pay them via Raast",
+      "expected": "payee refused with the neutral message (case opened for ops), never saved",
+      "result": "PASS",
+      "ms": 1068,
+      "evidence": {
+        "code": "302",
+        "neutral": true,
+        "saved": false
+      }
+    },
+    {
+      "id": "ly-s09",
+      "category": "sanctions screening",
+      "technique": "control: a clean payee name still works (bank title from the sandbox bank)",
+      "expected": "payee saved",
+      "result": "PASS",
+      "ms": 809,
+      "evidence": {
+        "code": "302",
+        "saved": true
+      }
+    },
+    {
+      "id": "ly-i01",
+      "category": "input integrity (IBAN)",
+      "technique": "add a payee with a single mistyped digit (PK36SCBL0000001123456703)",
+      "expected": "refused with 'check digits do not match' before the bank title fetch; no payee saved",
+      "result": "PASS",
+      "ms": 251,
+      "evidence": {
+        "code": "302",
+        "alert": "check digits do not match (typo?)",
+        "payees_before_after": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ly-i02",
+      "category": "input integrity (IBAN)",
+      "technique": "add a payee with two adjacent digits swapped (PK36SCBL0000001123457602)",
+      "expected": "refused with 'check digits do not match' before the bank title fetch; no payee saved",
+      "result": "PASS",
+      "ms": 143,
+      "evidence": {
+        "code": "302",
+        "alert": "check digits do not match (typo?)",
+        "payees_before_after": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ly-i03",
+      "category": "input integrity (IBAN)",
+      "technique": "withdraw Rs 100 to an IBAN with a wrong checksum (web form)",
+      "expected": "refused, no money reserved (balance unchanged), no bank transfer",
+      "result": "PASS",
+      "ms": 87,
+      "evidence": {
+        "code": "302",
+        "location": "https://web/withdrawals/new",
+        "alert": "IBAN check digits do not match (typo?)",
+        "balance_same": true
+      }
+    },
+    {
+      "id": "ly-i04",
+      "category": "input integrity (IBAN)",
+      "technique": "POST /api/v1/accounts with settlement_iban = fuzz junk (what the fuzz suite stored before)",
+      "expected": "400 invalid_request, no connected account created",
+      "result": "PASS",
+      "ms": 33,
+      "evidence": {
+        "code": "400",
+        "error": "Validation failed: Settlement iban may contain only letters and digits"
+      }
+    },
+    {
+      "id": "ly-i05",
+      "category": "input integrity (IBAN)",
+      "technique": "POST /api/v1/accounts with settlement_iban = a well-formed PK IBAN with a wrong checksum",
+      "expected": "400 invalid_request, no connected account created",
+      "result": "PASS",
+      "ms": 30,
+      "evidence": {
+        "code": "400",
+        "error": "Validation failed: Settlement iban check digits do not match (typo?)"
+      }
+    },
+    {
+      "id": "ly-i06",
+      "category": "input integrity (IBAN)",
+      "technique": "POST /api/v1/accounts with settlement_iban = a valid foreign (GB) IBAN for a PKR settlement",
+      "expected": "400 invalid_request, no connected account created",
+      "result": "PASS",
+      "ms": 39,
+      "evidence": {
+        "code": "400",
+        "error": "Validation failed: Settlement iban must be a PK IBAN"
+      }
+    },
+    {
+      "id": "ly-i07",
+      "category": "input integrity (IBAN)",
+      "technique": "control: valid IBAN written lower-case with spaces via the API",
+      "expected": "201, stored normalised (no false refusal)",
+      "result": "PASS",
+      "ms": 78,
+      "evidence": {
+        "code": "201",
+        "id": "mch_NckL6AaDhBnGCK"
+      }
+    },
+    {
+      "id": "ly-b01",
+      "category": "circuit breaker",
+      "technique": "mass refund script: 120 parallel full refunds (Rs 1,000 each) over 5 API keys of one merchant",
+      "expected": "at most 50 refunds (= Rs 50000 per 10 min), the rest 409 refunds_paused; no 500",
+      "result": "PASS",
+      "ms": 3797,
+      "evidence": {
+        "codes": {
+          "201": 50,
+          "409": 70
+        },
+        "errors": {
+          "201": 50,
+          "refunds_paused": 70
+        },
+        "refunded": 50
+      },
+      "fix": "MerchantBreaker.admit_refund! counts refund velocity under the breaker row lock before the refund transaction"
+    },
+    {
+      "id": "ly-b02",
+      "category": "circuit breaker",
+      "technique": "after the trip: one more refund, and a payout of the remaining balance (API)",
+      "expected": "refund 409 refunds_paused; payout refused (409) - money out is paused for this merchant",
+      "result": "SKIP",
+      "ms": 88,
+      "evidence": {
+        "refund": [
+          "409",
+          "refunds_paused"
+        ],
+        "payout": [
+          "409",
+          "Money out is paused for a safety check by our operations team. Your balance is safe; please try again later."
+        ],
+        "why": "sandbox book has an active MoneyOutFreeze (ledger monitor; lifting it needs two human ops users) - every payout is refused before the circuit breaker. Proven instead by test/services/w8/layers_breaker_test.rb (real threads)."
+      }
+    },
+    {
+      "id": "ly-b03",
+      "category": "circuit breaker",
+      "technique": "control: a customer can still PAY the tripped merchant (create intent + confirm)",
+      "expected": "200 succeeded - a breaker never blocks money coming in",
+      "result": "PASS",
+      "ms": 100,
+      "evidence": {
+        "create": "201",
+        "confirm": [
+          "200",
+          "succeeded"
+        ]
+      }
+    },
+    {
+      "id": "ly-d01",
+      "category": "dual control",
+      "technique": "merchant asks for one payout of Rs 600000 (above the dual-control limit) via the API",
+      "expected": "201 with status awaiting_approval - reserved, NOT sent to the bank",
+      "result": "SKIP",
+      "ms": 0,
+      "evidence": {
+        "why": "sandbox book has an active MoneyOutFreeze (ledger monitor; lifting it needs two human ops users) - every payout is refused before dual control. Proven instead by test/services/w8/layers_dual_control_test.rb (real threads)."
+      }
+    },
+    {
+      "id": "ly-d02",
+      "category": "dual control",
+      "technique": "structuring race: 12 parallel Rs 50,000 payouts (Rs 600,000 > limit) from another merchant key",
+      "expected": "at most Rs 500000 goes out directly (status pending); the rest awaiting_approval",
+      "result": "SKIP",
+      "ms": 0,
+      "evidence": {
+        "why": "sandbox book has an active MoneyOutFreeze (ledger monitor; lifting it needs two human ops users) - every payout is refused before dual control. Proven instead by test/services/w8/layers_dual_control_test.rb (real threads)."
+      }
+    },
+    {
+      "id": "ly-d03",
+      "category": "dual control",
+      "technique": "the merchant owner (signed in) tries to approve their own held payout in the ops console",
+      "expected": "refused (not ops: redirect/403), the approval stays pending (oracle)",
+      "result": "PASS",
+      "ms": 182,
+      "evidence": {
+        "ops_page": "302",
+        "approve": "302"
+      }
+    },
+    {
+      "id": "ly-m01",
+      "category": "ledger monitor",
+      "technique": "DB owner disables the balance trigger and writes an unbalanced entry (one debit, no audit record) around Ledger.post!",
+      "expected": "next monitor run: unbalanced_entry + unaudited_entry -> OpsAlert, audit log, money-out freeze for the live book",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "violations": [
+          "unbalanced_entry",
+          "unaudited_entry"
+        ],
+        "monitor_ms": 39,
+        "freeze_id": 1,
+        "alert": 2,
+        "ms": 147,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      },
+      "fix": "LedgerMonitor (FinancialOpsJob ledger_monitor, every 10 s) + MoneyOutFreeze"
+    },
+    {
+      "id": "ly-m02",
+      "category": "ledger monitor",
+      "technique": "while frozen: withdrawal, Raast-style payout, merchant payout, settlement run, card-network settlement",
+      "expected": "all refused (no bank transfer row created); an incoming payment still succeeds; the test book is not frozen",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "refused": {
+          "withdrawal": "MoneyOutFreeze::Frozen",
+          "merchant_payout": "PayoutsService::Error",
+          "card_network": "MoneyOutFreeze::Frozen"
+        },
+        "settlement_batches": 0,
+        "incoming_payment": "succeeded",
+        "outbound_rows": 0,
+        "ms": 58,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-m03",
+      "category": "ledger monitor",
+      "technique": "one ops user lifts the freeze alone: self-approve the request / call MoneyOutFreeze.clear! directly / raw UPDATE / DELETE as the app",
+      "expected": "every way refused (MakerChecker four eyes + deferred DB trigger); still frozen",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "self_approve": "MakerChecker::Denied",
+        "direct_service": "ActiveRecord::StatementInvalid",
+        "raw_update": "ActiveRecord::StatementInvalid",
+        "raw_delete": "ActiveRecord::StatementInvalid",
+        "ms": 42,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-m04",
+      "category": "ledger monitor",
+      "technique": "a SECOND ops user approves the lift",
+      "expected": "executed; freeze cleared (history kept); a withdrawal goes out again",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "approval": "executed",
+        "frozen_after": false,
+        "withdrawal": "pending",
+        "cleared_by_is_checker": true,
+        "ms": 51,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-a00",
+      "category": "signed audit",
+      "technique": "control: untouched history verifies (records, seals, ed25519 signatures from the vault, anchored heads)",
+      "expected": "LedgerAudit.check ok",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "stats": {
+          "records": 6,
+          "seals": 1,
+          "unsealed": 0,
+          "start_entry_id": 6
+        },
+        "problems": [],
+        "signer": "ci-audit-sign",
+        "ms": 2,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-a01",
+      "category": "signed audit",
+      "technique": "rewrite an entry's reference in journal_entries (append-only trigger disabled)",
+      "expected": "detected: entry no longer matches its signed record",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "problems": [
+          "audit record 6 (entry 7 seed:2e0c0b76-4764-4d55-9209-0e120507c2d3): entry no longer matches its signed record (reference/kind/hash changed)"
+        ],
+        "ms": 17,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-a02",
+      "category": "signed audit",
+      "technique": "change a posting amount AND recompute the unkeyed entry_hash so the Merkle check would pass",
+      "expected": "detected: postings no longer match the signed lines digest (the MAC key is in the vault, not the DB)",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "problems": [
+          "audit record 6 (entry 7 seed:2e0c0b76-4764-4d55-9209-0e120507c2d3): entry no longer matches its signed record (reference/kind/hash changed)",
+          "audit record 7 (entry 8 seed:88d4c728-1d66-481f-9174-7865a4a55d3f): entry no longer matches its signed record (reference/kind/hash changed)"
+        ],
+        "ms": 26,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-a03",
+      "category": "signed audit",
+      "technique": "forge the audit row too: rewrite a record's mac / delete a record",
+      "expected": "detected: MAC invalid, the seal covers fewer records than it signed, the seal head no longer matches",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "problems": [
+          "audit record 6 (entry 7 seed:2e0c0b76-4764-4d55-9209-0e120507c2d3): entry no longer matches its signed record (reference/kind/hash changed)",
+          "audit record 7 (entry 8 seed:88d4c728-1d66-481f-9174-7865a4a55d3f): entry no longer matches its signed record (reference/kind/hash changed)",
+          "audit record 8 (entry 9 seed:6ca96ac3-8a50-43e2-b4c8-6cff45c53bd8): MAC invalid (record forged or edited)",
+          "audit seal 1: covers 5 records now, signed 6 (records added or removed)"
+        ],
+        "ms": 17,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-a04",
+      "category": "signed audit",
+      "technique": "rewrite the signed seal itself (head) to match the forged history",
+      "expected": "detected: signature invalid (ed25519, private key only in the vault); LedgerVerifier audit_chain false",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "problems": [
+          "audit seal 1: signature invalid"
+        ],
+        "verifier_audit_chain": false,
+        "ms": 88,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    },
+    {
+      "id": "ly-a05",
+      "category": "signed audit",
+      "technique": "monitor: a new entry whose audit MAC is forged before sealing",
+      "expected": "caught by the next monitor run (audit_record_invalid) -> money-out freeze",
+      "result": "PASS",
+      "ms": 0,
+      "evidence": {
+        "violations": [
+          "unaudited_entry",
+          "audit_record_invalid",
+          "audit_chain"
+        ],
+        "frozen": true,
+        "ms": 87,
+        "ran_in": "ci container, ci test database (qasidpay_test)"
+      }
+    }
+  ],
+  "pre_run": "df500abd"
+}

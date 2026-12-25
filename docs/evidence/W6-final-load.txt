@@ -1,0 +1,36 @@
+2026-12-20T10:21:04Z throttle start load1=5.14 [5.14 7.89 12.11]
+2026-12-20T10:22:06Z throttle end   load1=8.14
+2026-12-20T10:22:06Z double_spend waiting for load < 6 (now 8.14)
+2026-12-20T10:22:46Z double_spend start load1=5.40 [5.40 7.63 11.57]
+2026-12-20T10:23:41Z double_spend end   load1=6.17
+2026-12-20T10:23:41Z idempotency_storm waiting for load < 6 (now 6.17)
+2026-12-20T10:24:01Z idempotency_storm start load1=5.79 [5.79 7.31 11.12]
+2026-12-20T10:24:53Z idempotency_storm end   load1=6.68
+2026-12-20T10:24:53Z p2p_throughput waiting for load < 6 (now 6.68)
+2026-12-20T10:26:13Z p2p_throughput start load1=5.79 [5.79 6.98 10.45]
+2026-12-20T10:28:08Z p2p_throughput end   load1=13.25
+2026-12-20T10:28:08Z hot_merchant_after waiting for load < 6 (now 13.25)
+2026-12-20T10:31:28Z hot_merchant_after start load1=5.93 [5.93 8.15 10.17]
+2026-12-20T10:33:09Z hot_merchant_after end   load1=16.34
+2026-12-20T10:33:09Z instant_settlement waiting for load < 6 (now 16.34)
+2026-12-20T10:36:49Z instant_settlement start load1=5.42 [5.42 8.84 10.25]
+2026-12-20T10:39:04Z instant_settlement end   load1=11.35
+# second final run (W6final2): Rails/AR instrumentation removed + finality index
+2026-12-20T10:47:39Z throttle waiting for load < 6 (now 6.39)
+2026-12-20T10:48:19Z throttle start load1=5.44 [5.44 7.38 8.83]
+2026-12-20T10:49:22Z throttle end   load1=7.57
+2026-12-20T10:49:22Z double_spend waiting for load < 6 (now 7.57)
+2026-12-20T10:50:22Z double_spend start load1=5.20 [5.20 6.90 8.46]
+2026-12-20T10:51:14Z double_spend end   load1=5.53
+2026-12-20T10:51:14Z idempotency_storm start load1=5.53 [5.53 6.72 8.30]
+2026-12-20T10:52:05Z idempotency_storm end   load1=7.95
+2026-12-20T10:52:05Z p2p_throughput waiting for load < 6 (now 7.95)
+2026-12-20T10:53:05Z p2p_throughput start load1=5.22 [5.22 6.48 8.02]
+2026-12-20T10:54:59Z p2p_throughput end   load1=13.14
+2026-12-20T10:54:59Z hot_merchant_after waiting for load < 6 (now 13.14)
+2026-12-20T11:25:02Z hot_merchant_after: host never quiet, running anyway at load 11.53
+2026-12-20T11:25:02Z hot_merchant_after start load1=11.53 [11.53 10.90 11.23]
+2026-12-20T11:33:13Z hot_merchant_after end   load1=27.05
+2026-12-20T11:33:13Z instant_settlement waiting for load < 6 (now 27.05)
+2026-12-20T12:55:14Z instant_settlement start load1=5.42 [5.42 14.06 19.74]
+2026-12-20T12:58:26Z instant_settlement end   load1=18.88

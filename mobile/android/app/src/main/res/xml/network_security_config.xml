@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W12 transport security (release). MASVS-NETWORK-1/2.
+     * No cleartext anywhere.
+     * The sandbox API (https://localhost:8443 through `adb reverse tcp:8443 tcp:8443`) is trusted ONLY
+       through Caddy's local root CA bundled in the app (public cert, res/raw) - user-installed CAs
+       are never trusted, so a proxy CA added in Settings cannot intercept.
+     * Public-key pinning: SPKI SHA-256 of that root (Caddy rotates leaf keys every 12 h and the
+       intermediate every 7 days, so the long-lived anchor is pinned) + a BACKUP pin for a key kept
+       offline. The pin-set expires so an old app cannot brick itself; ship new pins before then.
+     * The same pins are enforced again in OkHttp (PinnedOkHttpFactory). -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false">
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+  <domain-config cleartextTrafficPermitted="false">
+    <domain includeSubdomains="false">localhost</domain>
+    <domain includeSubdomains="false">sandbox.qasidpay.example</domain>
+    <trust-anchors>
+      <certificates src="@raw/qasidpay_sandbox_ca" />
+    </trust-anchors>
+    <pin-set expiration="2028-12-31">
+      <!-- Caddy Local Authority - 2026 ECC Root (valid to 2036-10-26) -->
+      <pin digest="SHA-256">Tm5s7Dg8VrKYwU4CeIgRJl31sosZ5et8mGMFJz2H6Qg=</pin>
+      <!-- backup: placeholder for an offline-generated backup CA key (see mobile/docs/ANDROID.md) -->
+      <pin digest="SHA-256">5sFeKJ5rWKbM7bNoiy+SRMGIirUcJi0hJkhzOmHPhlQ=</pin>
+    </pin-set>
+  </domain-config>
+</network-security-config>

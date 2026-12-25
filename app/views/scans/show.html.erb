@@ -1,0 +1,11 @@
+<%= page_header("Scan to pay", nil, back: ["Pay", pay_hub_path]) %>
+<div class="pay-card">
+  <section class="card pad-l" data-controller="scanner">
+    <div class="scanner"><video data-scanner-target="video" playsinline muted aria-label="Camera preview"></video><div class="frame"></div><div class="beam" aria-hidden="true"></div></div>
+    <p class="center muted mt" data-scanner-target="status" aria-live="polite">Starting camera…</p>
+    <%= form_with url: scan_path do |f| %>
+      <%= f.label :code, "Or paste a payment link or @handle", class: "small" %>
+      <div class="input-group mt-s"><%= f.text_field :code, placeholder: "https://… or @handle", required: true, autocapitalize: "none" %><%= f.submit "Go", class: "btn primary" %></div>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,7 @@
+archived 1 refused live endpoint(s); sandbox endpoints: 1
+ id | mode |                  url                  | enabled | archived |                   disabled_reason                   
+----+------+---------------------------------------+---------+----------+-----------------------------------------------------
+  1 | test | http://banksim:4000/hooks/chai-corner | t       | f        | 
+  2 | live | http://banksim:4000/hooks/chai-corner | f       | t        | archived: ssrf_guard: live endpoints must use https
+(2 rows)
+

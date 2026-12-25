@@ -1,0 +1,59 @@
+<%= page_header("Approvals", "Four eyes: dangerous actions need two different ops people — one requests, another approves. Everything is in the audit log.") %>
+<section class="card" aria-labelledby="pd-h">
+  <div class="card-head"><h2 id="pd-h">Waiting for a second person</h2><span class="badge <%= @pending.any? ? 'warn' : 'ok' %>"><%= @pending.size %> pending</span></div>
+  <% if @pending.empty? %><%= empty_state("approvals", "Nothing pending", "Requests from other ops users appear here.") %><% else %>
+  <div class="list"><% @pending.each do |a| %>
+    <div class="li"><%= avatar(a.requested_by.email_address) %>
+      <div class="li-main"><span class="t"><%= a.summary %></span><span class="s"><%= a.reason %> · by <%= a.requested_by.email_address %> · expires in <%= time_ago_in_words(a.expires_at) %> · <span class="mono"><%= a.public_id %></span></span></div>
+      <% if a.requested_by_id == current_user.id %><span class="badge">needs another approver</span>
+      <% else %><div class="btn-row"><%= button_to "Reject", reject_ops_approval_path(a), class: "btn sm danger" %><%= button_to "Approve", approve_ops_approval_path(a), class: "btn sm primary", form: { data: { turbo_confirm: "Approve and execute: #{a.summary}?" } } %></div><% end %></div>
+  <% end %></div><% end %>
+</section>
+<% if @freezes.any? || @breakers.any? %>
+<section class="card mt" aria-labelledby="sc-h"><div class="card-head"><h2 id="sc-h">Safety stops</h2><span class="badge bad"><%= @freezes.size + @breakers.size %> active</span></div>
+  <div class="list">
+  <% @freezes.each do |f| %>
+    <div class="li"><div class="li-main"><span class="t">Money out frozen · <%= f.mode %> book</span>
+      <span class="s"><%= f.reason %> · <%= f.violations_count %> violation(s) since <%= time_ago_in_words(f.engaged_at) %> ago · two ops people must clear it</span>
+      <%= form_with url: ops_approvals_path, class: "mt-s" do %><%= hidden_field_tag :approval_action, "freeze_clear" %><%= hidden_field_tag "p[freeze_id]", f.id %>
+        <div class="input-group"><%= text_field_tag :reason, nil, required: true, minlength: 10, maxlength: 500, placeholder: "What was found and fixed", "aria-label": "Reason for lifting freeze #{f.id}" %><%= submit_tag "Request lift", class: "btn sm" %></div><% end %></div></div>
+  <% end %>
+  <% @breakers.each do |b| %>
+    <div class="li"><div class="li-main"><span class="t">Circuit breaker <%= b.state.humanize.downcase %> · <%= b.merchant.name %> (<%= b.mode %>)</span>
+      <span class="s"><%= b.reason %> · refunds + payouts paused, payments still accepted · cool-down until <%= b.cooldown_until&.strftime("%H:%M") %></span></div>
+      <%= button_to "Reset", reset_ops_merchant_breaker_path(b), class: "btn sm", form: { data: { turbo_confirm: "Reset the breaker for #{b.merchant.name}? This is audited." } } %></div>
+  <% end %>
+  </div>
+</section>
+<% end %>
+<div class="grid g2 mt">
+  <section class="card" aria-labelledby="kt-h"><h2 id="kt-h">Change a KYC tier</h2>
+    <%= form_with url: ops_approvals_path, class: "stack-form" do |f| %>
+      <%= hidden_field_tag :approval_action, "kyc_tier_change" %>
+      <label>Customer email <%= email_field_tag "p[email]", nil, required: true %></label>
+      <label>New tier <%= select_tag "p[to_tier]", options_for_select([["0 · blocked", 0], ["1 · basic", 1], ["2 · full", 2]]) %></label>
+      <label>Reason (min 10 chars) <%= text_field_tag :reason, nil, required: true, minlength: 10, maxlength: 500 %></label>
+      <%= submit_tag "Request change", class: "btn primary" %>
+    <% end %></section>
+  <section class="card" aria-labelledby="se-h"><h2 id="se-h">Settlement</h2>
+    <%= form_with url: ops_approvals_path, class: "stack-form" do |f| %>
+      <%= hidden_field_tag :approval_action, "settlement_rerun" %><%= hidden_field_tag "p[mode]", current_mode %>
+      <label>Reason <%= text_field_tag :reason, nil, required: true, minlength: 10, maxlength: 500, placeholder: "Why run settlement now" %></label>
+      <%= submit_tag "Request settlement run (#{current_mode})", class: "btn" %>
+    <% end %>
+    <h3 class="mt">Failed batches</h3>
+    <% if @failed_batches.empty? %><p class="muted small m0">No failed batches.</p><% else %>
+    <div class="list"><% @failed_batches.each do |b| %>
+      <div class="li"><div class="li-main"><span class="t"><%= b.merchant.name %></span><span class="s"><%= b.mode %> · <%= b.business_date %> · <%= rs(b.net_minor) %></span>
+        <%= form_with url: ops_approvals_path, class: "mt-s" do %><%= hidden_field_tag :approval_action, "settlement_rerun" %><%= hidden_field_tag "p[batch_id]", b.id %>
+          <div class="input-group"><%= text_field_tag :reason, nil, required: true, minlength: 10, placeholder: "Reason", "aria-label": "Reason for re-running #{b.merchant.name}" %><%= submit_tag "Request re-run", class: "btn sm" %></div><% end %></div></div>
+    <% end %></div><% end %>
+    <p class="hint">Ledger reversals are requested from the <%= link_to "Ledger", ops_ledger_path %> page.</p></section>
+</div>
+<section class="card mt" aria-labelledby="dc-h"><h2 id="dc-h">Decided</h2>
+  <% if @recent.empty? %><p class="muted small m0">Nothing decided yet.</p><% else %>
+  <ul class="timeline"><% @recent.each do |a| %>
+    <li class="<%= { 'executed' => 'ok', 'approved' => 'ok', 'rejected' => 'bad', 'failed' => 'bad' }.fetch(a.status, 'info') %>"><div class="t"><span><%= a.summary %></span><%= status_badge(a.status) %></div>
+      <div class="s"><%= a.requested_by.email_address %> → <%= a.decided_by&.email_address %> · <span class="mono"><%= a.public_id %></span> · <%= a.result.to_json.truncate(100) %></div></li>
+  <% end %></ul><% end %>
+</section>

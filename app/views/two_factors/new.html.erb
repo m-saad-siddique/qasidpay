@@ -1,0 +1,8 @@
+<% content_for :title, "Two-step verification · QasidPay" %>
+<div class="center"><span class="av lg icon"><%= icon("shield", cls: "lg") %></span></div>
+<h1 class="center mt">Two-step verification</h1>
+<p class="muted center">Enter the 6-digit code from your authenticator app.</p>
+<%= form_with url: two_factor_path, class: "mt" do |f| %>
+  <div class="field"><%= f.label :code, "Code", class: "sr-only" %><%= f.text_field :code, class: "otp", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", required: true, autofocus: true %></div>
+  <%= f.submit "Verify", class: "btn primary block lg" %>
+<% end %>

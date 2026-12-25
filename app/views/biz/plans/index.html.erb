@@ -1,0 +1,20 @@
+<%= page_header("Get paid", "Recurring prices. Share the subscribe link; customers sign a wallet mandate once and are billed each period.") %>
+<%= get_paid_tabs %>
+<div class="grid g-main">
+  <section class="card" aria-labelledby="p-h"><h2 id="p-h">Plans</h2>
+    <% if @plans.empty? %><%= empty_state("repeat", "No plans yet") %><% else %>
+    <div class="list"><% @plans.each do |p| %>
+      <div class="li" data-controller="clipboard" data-clipboard-text-value="<%= subscribe_page_url(p.public_id) %>"><%= icon_avatar("repeat") %>
+        <div class="li-main"><span class="t"><%= p.name %></span><span class="s"><%= p.label %><%= " · #{p.trial_days}-day trial" if p.trial_days.positive? %> · <%= link_to "subscribe page", subscribe_page_path(p.public_id) %></span></div>
+        <div class="li-end"><span class="badge info"><%= p.subscriptions.where.not(status: "canceled").count %> active</span></div>
+        <button type="button" class="btn sm icon" data-action="clipboard#copy" aria-label="Copy subscribe link for <%= p.name %>"><%= icon("copy", cls: "sm") %></button></div>
+    <% end %></div><% end %></section>
+  <section class="card" aria-labelledby="np-h"><h2 id="np-h">New plan</h2>
+    <%= form_with url: biz_plans_path, class: "stack-form" do |f| %>
+      <label>Name <%= f.text_field :name, maxlength: 80, placeholder: "Gym membership", required: true %></label>
+      <div class="form-grid"><label>Price <%= f.text_field :amount, inputmode: "decimal", placeholder: "3,000", required: true %></label>
+        <label>Every <%= f.select :interval, %w[day week month year], selected: "month" %></label></div>
+      <label>Free trial days <%= f.number_field :trial_days, value: 0, min: 0, max: 90 %></label>
+      <%= f.submit "Create plan", class: "btn primary lg" %>
+    <% end %></section>
+</div>

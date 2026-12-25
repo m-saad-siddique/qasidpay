@@ -1,0 +1,48 @@
+ calls | total_ms | mean_ms | max_ms | rows |  hit  | read |                                                                                                            query                                                                                                             
+-------+----------+---------+--------+------+-------+------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+     5 |    210.7 |  42.145 |  140.3 |    5 | 16495 |    0 | SELECT percentile_cont($1) WITHIN GROUP (ORDER BY v) AS p50, percentile_cont($2) WITHIN GROUP (ORDER BY v) AS p95, count(*) AS n FROM (SELECT finality_ms AS v FROM "chain_settlements" WHERE "chain_settlements"."chain_id"
+   550 |    130.7 |   0.238 |    3.4 |  550 | 87450 |    0 | SELECT a.id, COALESCE(c.balance_minor, $1) + COALESCE(SUM(CASE WHEN (p.direction = $2) = (a.kind = $3) THEN p.amount_minor ELSE -p.amount_minor END), $4) FROM accounts a LEFT JOIN LATERAL (SELECT balance_minor, txid_hori
+     5 |     84.8 |  16.959 |   62.4 |    5 | 11335 |    0 | SELECT COUNT(*) FROM "chain_txs" WHERE "chain_txs"."chain_id" = $1 AND "chain_txs"."status" = $2
+     5 |     81.5 |  16.310 |   22.6 |    5 | 16495 |    0 | SELECT COUNT(*) FROM "chain_settlements" WHERE "chain_settlements"."chain_id" = $1 AND "chain_settlements"."status" = $2
+   111 |     44.9 |   0.405 |    2.9 |    0 | 30747 |    0 | SELECT "payment_intents"."id" FROM "payment_intents" WHERE "payment_intents"."settlement_state" = $1 ORDER BY "payment_intents"."id" ASC LIMIT $2
+   327 |     34.5 |   0.106 |    0.7 |  654 |  7300 |    0 | INSERT INTO "solid_cable_messages" ("created_at","channel","payload","channel_hash") VALUES ($1, $2, $3, $4), ($5, $6, $7, $8) ON CONFLICT DO NOTHING RETURNING "id"
+  1000 |     31.8 |   0.032 |    0.5 | 1000 |  4014 |    0 | DELETE FROM "sessions" WHERE "sessions"."id" = $1
+   550 |     28.9 |   0.052 |    1.7 |  550 |  1650 |    0 | SELECT "accounts".* FROM "accounts" WHERE "accounts"."code" = $1 LIMIT $2
+   346 |     28.8 |   0.083 |    0.7 |  346 |  3872 |    0 | INSERT INTO "solid_cable_messages" ("created_at","channel","payload","channel_hash") VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING "id"
+     5 |     28.4 |   5.679 |   12.1 |    5 |  3545 |    0 | SELECT COUNT(*) FROM "chain_blocks" WHERE "chain_blocks"."chain_id" = $1 AND (minted_at > $2)
+   550 |     28.0 |   0.051 |    0.6 |  550 |  1100 |    0 | SELECT "api_keys".* FROM "api_keys" WHERE "api_keys"."revoked_at" IS NULL AND (api_keys.expires_at IS NULL OR api_keys.expires_at > $1) AND "api_keys"."token_digest" = $2 LIMIT $3
+  1000 |     27.7 |   0.028 |    0.1 | 1000 |  3000 |    0 | SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2
+   550 |     25.3 |   0.046 |    2.6 |  550 |   550 |    0 | SELECT "merchants".* FROM "merchants" WHERE "merchants"."id" = $1 LIMIT $2
+    23 |     21.2 |   0.920 |   18.8 |   23 |   217 |    0 | INSERT INTO "solid_cache_entries" ("key","value","key_hash","byte_size","created_at") VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP) ON CONFLICT ("key_hash") DO UPDATE SET "key"=excluded."key","value"=excluded."value","byte_
+    13 |     20.7 |   1.596 |    3.4 |   13 |   248 |    4 | INSERT INTO "solid_queue_jobs" ("queue_name", "class_name", "arguments", "priority", "active_job_id", "scheduled_at", "finished_at", "concurrency_key", "created_at", "updated_at", "batch_id") VALUES ($1, $2, $3, $4, $5, 
+     7 |     17.4 |   2.481 |    5.9 |   77 |   444 |    0 | SELECT a.attname, format_type(a.atttypid, a.atttypmod), pg_get_expr(d.adbin, d.adrelid), a.attnotnull, a.atttypid, a.atttypmod, c.collname, col_description(a.attrelid, a.attnum) AS comment, attidentity AS identity, attge
+    11 |     16.0 |   1.456 |    6.3 |   11 |   132 |    0 | INSERT INTO "solid_queue_ready_executions" ("job_id", "queue_name", "priority", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id"
+    21 |     12.7 |   0.603 |    1.3 | 2100 |  4901 |  121 | SELECT "solid_cable_messages"."id" FROM "solid_cable_messages" WHERE "solid_cable_messages"."created_at" < $1 LIMIT $2 FOR UPDATE SKIP LOCKED
+     1 |     10.2 |  10.247 |   10.2 | 1000 |   634 |    0 | SELECT "sessions".* FROM "sessions" WHERE ((created_at <= $1) OR (last_seen_at <= $2)) LIMIT $3
+    11 |      8.5 |   0.775 |    2.1 |    0 |  1353 |    0 | INSERT INTO chain_anchors (ledger_block_id, chain_id, mode, height, block_hash, status, sealed_at, created_at, updated_at) SELECT lb.id, $1, lb.mode, lb.height, lb.block_hash, $2, lb.sealed_at, now(), now() FROM ledger_b
+     9 |      6.6 |   0.737 |    2.6 |   36 |   426 |    0 | INSERT INTO "solid_cable_messages" ("created_at","channel","payload","channel_hash") VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12), ($13, $14, $15, $16) ON CONFLICT DO NOTHING RETURNING "id"
+     6 |      6.5 |   1.091 |    4.6 |    6 |     6 |    0 | SELECT usename, passwd FROM pgbouncer.get_auth($1)
+   127 |      6.0 |   0.047 |    0.6 |  127 |   263 |    0 | SELECT "solid_cache_entries"."key", "solid_cache_entries"."value" FROM "solid_cache_entries" WHERE "solid_cache_entries"."key_hash" IN ($1)
+     1 |      5.8 |   5.798 |    5.8 |    1 |     0 |    0 | SELECT pg_stat_statements_reset()
+   216 |      5.7 |   0.026 |    3.6 |    0 |     0 |    0 | SET application_name='/rails/bin/rails'
+(25 rows)
+
+      relname      | seq_scan | seq_tup_read | idx_scan | n_tup_ins | n_tup_upd | n_tup_hot_upd 
+-------------------+----------+--------------+----------+-----------+-----------+---------------
+ chain_settlements |       10 |       743090 |      113 |         0 |         0 |             0
+ chain_blocks      |        5 |       105548 |       11 |         3 |         0 |             0
+ chain_txs         |        5 |        75665 |      225 |         0 |         0 |             0
+ ledger_blocks     |       12 |        12252 |       24 |         0 |         0 |             0
+ chain_anchors     |       10 |        10210 |      247 |         0 |         0 |             0
+ accounts          |        3 |         6210 |      996 |         0 |         0 |             0
+ sessions          |        1 |         3008 |     1000 |         0 |         0 |             0
+ merchants         |      493 |          493 |        0 |         0 |         0 |             0
+ inbound_webhooks  |        2 |           20 |        0 |         0 |         0 |             0
+ bank_transfers    |        1 |           15 |        0 |         0 |         0 |             0
+ subscriptions     |        0 |            0 |        0 |         0 |         0 |             0
+ postings          |        0 |            0 |      517 |         0 |         0 |             0
+ schema_migrations |        0 |            0 |        0 |         0 |         0 |             0
+ cards             |        0 |            0 |        0 |         0 |         0 |             0
+ notifications     |        0 |            0 |       46 |         0 |         0 |             0
+(15 rows)
+

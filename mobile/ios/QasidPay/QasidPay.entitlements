@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  W12 capabilities. Switch to the production values for App Store / TestFlight builds:
+    aps-environment                                  development -> production
+    com.apple.developer.devicecheck.appattest-environment  development -> production
+  webcredentials: the passkey relying-party domain; it must serve /.well-known/apple-app-site-association
+  listing "<TEAMID>.app.qasidpay.sandbox" under "webcredentials.apps" (see BUILD-IOS.md). "localhost"
+  cannot be associated, so platform passkeys work only on a real domain; the device-bound Secure Enclave
+  keys + Face ID cover sign-in on localhost.
+-->
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.developer.devicecheck.appattest-environment</key>
+	<string>development</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:sandbox.qasidpay.example</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)app.qasidpay.sandbox</string>
+	</array>
+</dict>
+</plist>
