@@ -1,17 +1,128 @@
 # QasidPay
 
-A sandbox Pakistani **e-money wallet + merchant payment gateway**, built from scratch on
-Rails 8.1 / Ruby 4.0 / Postgres 17. Customers top up from a (simulated) bank, send money, scan and
-pay QR codes, hold a virtual card, use pay-later credit and pots. Merchants get API keys, payment
-intents, hosted checkout, counter QR, webhooks, refunds, disputes and settlement. Ops get a console
-with risk cases, KYC, maker-checker approvals and a ledger verifier. Underneath is a double-entry
-ledger in integer paisa that Postgres itself protects (balanced-entry trigger, append-only triggers,
-a no-overdraft CHECK, unique references). It is sealed every 5 s into SHA-256 Merkle blocks, and those
-blocks are anchored on **QasidChain**, a private 4-validator Besu network. **Everything runs in
-Docker**, and nothing touches a real bank, card network or NADRA: `banksim` and the sandbox services
-stand in for them.
+**A sandbox Pakistani e-money wallet and merchant payment gateway, built on a double-entry ledger that Postgres itself protects, with every ledger block anchored on a private 4-validator blockchain.**
 
-## 1. Architecture
+![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000)
+![Ruby 4.0](https://img.shields.io/badge/Ruby-4.0-CC342D)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
+![Docker Compose](https://img.shields.io/badge/runs%20in-Docker%20Compose-2496ED)
+![Hyperledger Besu QBFT](https://img.shields.io/badge/chain-Besu%20QBFT%20%C3%974-6E56CF)
+![React Native 0.86](https://img.shields.io/badge/mobile-React%20Native%200.86-61DAFB)
+![tests 468 runs, 0 failures](https://img.shields.io/badge/tests-468%20runs%2C%200%20failures-2E7D32)
+![red team 256/263 pass, 0 fail](https://img.shields.io/badge/red%20team-256%2F263%20pass%2C%200%20fail-2E7D32)
+![sandbox only](https://img.shields.io/badge/money-sandbox%20only-F9A825)
+
+<p align="center">
+  <img src="docs/screenshots/web-wallet-1440.png" alt="Customer wallet home, desktop 1440 px" width="68%">
+  &nbsp;
+  <img src="docs/screenshots/web-wallet-390.png" alt="Customer wallet home, phone 390 px" width="23%">
+</p>
+
+## What it is
+
+QasidPay is a complete payments system that runs on one laptop. Customers sign up, pass a
+simulated NADRA identity check, top up from a simulated bank, send money, scan and pay QR codes,
+hold a virtual card, split bills, save in pots and use pay-later credit. Merchants get API keys,
+payment intents, hosted checkout, a counter QR, payment links, invoices, subscriptions, refunds,
+disputes, payouts and signed webhooks. Ops people get a console with risk cases, KYC review,
+four-eyes approvals, a ledger verifier and a chain explorer. Under all of it is a double-entry ledger
+in integer paisa that the database guards with triggers, a no-overdraft CHECK and unique references.
+The ledger is sealed every 5 seconds into SHA-256 Merkle blocks, and each block is anchored on
+**QasidChain**, a private Hyperledger Besu network. Everything runs in Docker. Nothing touches a real
+bank, card network or NADRA: a chaos bank simulator and sandbox services stand in for them.
+
+## Features
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/web-send-1440.png" alt="Send money"><br><b>Send money</b><br>Idempotent, row-locked, one balanced entry, sealed into a block.</td>
+    <td width="33%" valign="top"><img src="docs/screenshots/web-receipt-1440.png" alt="Receipt with ledger proof"><br><b>Receipts with proof</b><br>Entry hash, block hash and the chain anchor on every receipt.</td>
+    <td width="33%" valign="top"><img src="docs/screenshots/web-card-1440.png" alt="Virtual card"><br><b>Virtual card</b><br>Freeze, limits, holds, capture and 3-D Secure.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/biz-dashboard-1440.png" alt="Merchant dashboard"><br><b>Merchant console</b><br>Revenue, counter QR, links, invoices, plans, payouts, disputes.</td>
+    <td valign="top"><img src="docs/screenshots/checkout-1440.png" alt="Hosted checkout"><br><b>Hosted checkout</b><br>Amount and merchant locked on the server. Wallet or card.</td>
+    <td valign="top"><img src="docs/screenshots/biz-api-docs-1440.png" alt="Developer docs"><br><b>Stripe-shaped API</b><br>Payment intents, Idempotency-Key, dated versions, OpenAPI 3.1.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/ops-console-1440.png" alt="Ops console"><br><b>Ops console</b><br>Safeguarding, chain health, reconciliation, risk heat-map.</td>
+    <td valign="top"><img src="docs/screenshots/chain-explorer-1440.png" alt="Public chain explorer"><br><b>QasidChain explorer</b><br>Blocks, validators, anchors and settlement receipts.</td>
+    <td valign="top"><img src="docs/screenshots/mobile-confirm.png" alt="Mobile app confirm screen" width="60%"><br><b>Mobile app</b><br>Every request signed by a hardware key; biometrics for money-out.</td>
+  </tr>
+</table>
+
+The full screenshot tour is in [docs/FEATURES.md](docs/FEATURES.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  user["Browser / mobile app"] -->|"HTTPS :8443, TLS 1.3, HTTP/3"| caddy["Caddy"]
+  caddy -->|dmz network| web["web: Rails 8.1 on Puma<br/>8 workers x 5 threads, YJIT"]
+  web --> pgb["PgBouncer<br/>transaction pooling, mTLS"]
+  jobs["jobs: Solid Queue<br/>outbox sweeps, recurring ops"] --> pgb
+  pgb --> db[("Postgres 17<br/>production, cache, queue, cable")]
+  web --> redis[("Redis 7<br/>rate limits, bot defences")]
+  web -.->|AppRole| vault["OpenBao vault<br/>secrets, transit keys, PKI"]
+  jobs -.->|AppRole| vault
+  jobs -->|"webhooks via CONNECT"| egress["egress proxy<br/>public hosts, TLS ports only"] --> net(("internet"))
+  web <-->|"requests, HMAC-signed callbacks"| bank["banksim<br/>chaos bank"]
+  relayer["chain-relayer<br/>only holder of the signer key"] -->|direct :5432| db
+  relayer --> chain["QasidChain<br/>4 Besu QBFT validators, 1 s blocks"]
+  web -->|read-only JSON-RPC| chain
+```
+
+Three rules shape the design:
+
+- **The ledger is the book of record.** Money moves only through `Ledger.post!`. The chain holds anchors
+  and settlement receipts, and the ledger never waits for it.
+- **No secrets in env, compose or the image.** Each container logs in to the vault with its own AppRole.
+  The web and jobs containers use a database role that can only read and write rows, never change the schema.
+- **No background job per payment.** Webhooks, notifications and chain writes are rows in an outbox that
+  workers sweep in batches.
+
+The deep dive, with more diagrams, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Headline numbers
+
+All measured on one laptop (Docker Desktop VM with 10 CPUs and 14 GB). Each number links to the file it comes from.
+
+| What | Result | Evidence |
+|---|---|---|
+| Test suite | **468 runs, 6,485 assertions, 0 failures, 0 errors**; Brakeman: no warnings | [`W8-web-money-out-ci.txt`](docs/evidence/W8-web-money-out-ci.txt) |
+| LedgerVerifier | **17/17 checks green** in both books (test and live) | [`W8-web-money-out-verifier.txt`](docs/evidence/W8-web-money-out-verifier.txt), [`W12-verifier-final.txt`](docs/evidence/W12-verifier-final.txt) |
+| Red team | **263 attacks: 256 pass, 0 fail, 0 error, 7 skip**; ledger invariants green after every suite | [`W8-redteam.md`](docs/upgrade/W8-redteam.md), [`W8-redteam-summary.json`](docs/evidence/W8-redteam-summary.json) |
+| P2P transfers, 450/s for 60 s | **27,001 requests, p50 16.1 ms, p95 44.5 ms**, 0 dropped | [`W3-p2p-450rps-60s-timeseries.txt`](docs/evidence/W3-p2p-450rps-60s-timeseries.txt), [`FINAL-report.md`](docs/upgrade/FINAL-report.md) §5 |
+| Perf guard, 300 transfers/s (current build) | **p95 43.6 ms and 56.3 ms**, 0 dropped, in quiet minutes | [`W8-perf-check-final2.txt`](docs/evidence/W8-perf-check-final2.txt) |
+| 30-minute soak | **35,061 requests, 0 errors, p95 57 ms**, 0 money lost, doubled or orphaned | [`W8-parts/load.md`](docs/upgrade/W8-parts/load.md), `W8-load-soak4*.json` |
+| Instant settlement at 100 payments/s | ledger p95 **1.22 s**, on-chain finality p95 **2.40 s** | [`FINAL-report.md`](docs/upgrade/FINAL-report.md) §5 |
+| Double spend: 50 × Rs 100 from Rs 500 | **exactly 5 succeed, 45 refused** | [`FINAL-report.md`](docs/upgrade/FINAL-report.md) §5 |
+| Real-browser end-to-end run | **43/43 steps**, 0 CSP violations, 0 HTTP 5xx | [`W6-e2e/W6-e2e.txt`](docs/evidence/W6-e2e/W6-e2e.txt) |
+| Mobile API end-to-end run | **29/29 steps** against the live stack | [`W12-api-e2e.txt`](docs/evidence/W12-api-e2e.txt) |
+
+Latency depends on a quiet host. The same build fails the perf guard when other apps on the laptop take
+CPU, so treat the latency numbers as "what this design does on a quiet laptop", not as a promise.
+
+## Documentation
+
+| Document | What is in it |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Containers and networks, request lifecycle, the ledger, idempotency, the outbox, QasidChain, security layers, risk, mobile protocol, performance, testing, known limits |
+| [docs/FEATURES.md](docs/FEATURES.md) | Screenshot tour: customer web, merchant, checkout, ops console, mobile app |
+| [docs/upgrade/FINAL-report.md](docs/upgrade/FINAL-report.md) | The whole build, final numbers, honest limits |
+| [docs/upgrade/W1-security.md](docs/upgrade/W1-security.md) · [W2-chain.md](docs/upgrade/W2-chain.md) · [W3-performance.md](docs/upgrade/W3-performance.md) · [W4-features.md](docs/upgrade/W4-features.md) · [W5-ui.md](docs/upgrade/W5-ui.md) · [W8-redteam.md](docs/upgrade/W8-redteam.md) · [W12-mobile.md](docs/upgrade/W12-mobile.md) | Design notes and decisions per area |
+| [mobile/docs/PROTOCOL.md](mobile/docs/PROTOCOL.md) | The signed-request protocol between the mobile app and the server |
+| [CLAUDE.md](CLAUDE.md) | The rules for anyone (human or AI agent) who changes the code |
+
+---
+
+## Run it
+
+The rest of this file is the operator guide: how to start the full stack, use it, test it and fix it.
+
+### 1. Architecture (text view)
+
+The same picture as the Mermaid diagram above, with networks and ports. More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
   browser / mobile app                     you (ops tools)
@@ -25,7 +136,7 @@ stand in for them.
    [web]  Puma 8 workers x 5 threads, YJIT ----- Redis 7 (Rack::Attack + bot defences only, ACL users)
      |        |                                  [vault]  OpenBao: secrets, transit keys, PKI, AppRoles
      |        +--> [jobs] Solid Queue (outbox sweeps, webhooks, recurring ops) --> [egress] proxy --> internet
-     v                                                                            (allowlisted, egress network)
+     v                                                                            (public hosts only, egress net)
    [pgbouncer] :6432 transaction pooling, mTLS
      v
    [db] Postgres 17, mTLS: qasidpay_production | _cache | _queue | _cable   <-- [migrate] (one-off, schema owner)
@@ -50,7 +161,7 @@ Key ideas, with the long story in `docs/upgrade/`:
 - **Defence layers:** BotGuard, proof-of-work, a behaviour risk score, dual control, merchant circuit breakers,
   a signed ledger audit, MoneyOutFreeze and load shedding (`W8-redteam.md`).
 
-## 2. Prerequisites
+### 2. Prerequisites
 
 | Need | Why |
 |---|---|
@@ -63,7 +174,7 @@ That is all. **Never run Rails, Ruby or bundle on the host.** Every Rails comman
 `bin/ci` and `bin/setup` are Rails' host-side defaults, so don't use them here: use the `ci` container.
 The only host toolchains in this repo belong to the mobile app (section 9).
 
-## 3. First run
+### 3. First run
 
 Run everything from the repo root.
 
@@ -104,7 +215,7 @@ docker compose exec web bin/rails db:seed
 The first `up` takes a while. `chain-init` generates the genesis and keys, and `chain-relayer`
 deploys the contracts. Watch it with `docker compose logs -f chain-relayer`.
 
-### URLs
+#### URLs
 
 | What | URL |
 |---|---|
@@ -119,7 +230,7 @@ To trust Caddy's root (it is a public cert):
 `docker compose exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/caddy-root.crt`,
 then add it to your keychain.
 
-### Demo logins (sandbox only)
+#### Demo logins (sandbox only)
 
 `db/seeds.rb` creates these users. They all share one password, which the seed prints when it
 finishes. It is the default at the top of `db/seeds.rb`, and you can override it with `SEED_PASSWORD`.
@@ -134,7 +245,7 @@ finishes. It is the default at the top of `db/seeds.rb`, and you can override it
 Optional extra demo data (idempotent) is in `db/seeds/w4_demo.rb` and `db/seeds/w6_demo.rb`:
 `docker compose exec -T web sh -c 'cat > /tmp/d.rb && bin/rails runner /tmp/d.rb' < db/seeds/w4_demo.rb`
 
-### Is it healthy?
+#### Is it healthy?
 
 ```sh
 docker compose ps                        # every long-running service "Up (healthy)"; migrate + chain-init "Exited (0)"
@@ -145,7 +256,7 @@ docker compose exec -T web bin/rails runner 'puts LedgerVerifier.call(mode: "liv
 
 The seed ends by printing the live verifier result. It must say `ok: true`.
 
-## 4. Daily use
+### 4. Daily use
 
 ```sh
 docker compose up -d                              # start (or bring back after a reboot)
@@ -182,7 +293,7 @@ get DML grants automatically.
 | `/ops/chain` | live QasidChain explorer + chain audit |
 | `/ops/alerts` | JSON alert feed for a SIEM (bot defences) |
 
-## 5. Tests and checks
+### 5. Tests and checks
 
 ```sh
 # Full suite: Brakeman (-w2, any warning fails), bundler-audit (skipped offline), then all tests.
@@ -206,11 +317,11 @@ bin/dlock bin/security-scan                   # report -> docs/evidence/W1-secur
 After **any** change to money flows, run the ci container, then make sure `LedgerVerifier` in test mode is
 all green. Property-based ledger tests live in `test/services/ledger_property_test.rb` (`SEED=`, `PROP_RUNS=`, `PROP_OPS=`).
 
-Latest results (`docs/evidence/`): ci **452 runs, 6,393 assertions, 0 failures** (`W12-redteam-fixes-ci.txt`).
-The verifier gives **test ok, live ok, 17/17 checks** (`W12-verifier-final.txt`). Brakeman finds no warnings
-(`W8-ci-final.txt`).
+Latest results (`docs/evidence/`): ci **468 runs, 6,485 assertions, 0 failures** (`W8-web-money-out-ci.txt`, the last full run).
+The verifier gives **test ok, live ok, 17/17 checks** (`W12-verifier-final.txt`, `W8-web-money-out-verifier.txt`). Brakeman finds no warnings
+(`W8-web-money-out-ci.txt`).
 
-## 6. Benchmarks and the perf guard
+### 6. Benchmarks and the perf guard
 
 k6 runs in a container (profile `bench`) against `web:3000`. The scenarios are `bench/*.js`.
 
@@ -242,7 +353,7 @@ unusual failures. A few `422 risk_velocity` answers are the AML rule working. Th
 > take 1–4.6 cores (`docs/evidence/W8-perf-check-final2.txt`). A failing run on a busy host is not a code
 > regression, and you must never weaken a defence to make a bench pass.
 
-## 7. Blockchain (QasidChain)
+### 7. Blockchain (QasidChain)
 
 ```sh
 docker compose logs -f chain-relayer          # deploys contracts on first run, then settles + anchors
@@ -257,7 +368,7 @@ the chain. `LedgerVerifier` live mode includes `chain_anchors`, which is nil onl
 Only `chain-relayer` holds the signer key, so never send transactions from web or jobs. To reset the dev
 chain, follow `docs/upgrade/W2-chain.md` §3.
 
-## 8. Red team
+### 8. Red team
 
 The attacks run from attacker containers (`redteam`, `redteam-chain`, `redteam-bots` + `rt-botnet`). These have
 **no vault AppRole and no secrets**, only the network position of an outside attacker or a compromised peer.
@@ -282,7 +393,7 @@ bin/redteam report        # only rebuild the docs/upgrade/W8-redteam.md scoreboa
 - Last full run: **263 attacks: 256 PASS, 0 FAIL, 0 ERROR, 7 SKIP**. The skips are the money-out races
   blocked by an active MoneyOutFreeze on that machine. Each one is proven in ci instead (`W8-redteam.md`).
 
-## 9. Mobile app (React Native 0.86, `mobile/`)
+### 9. Mobile app (React Native 0.86, `mobile/`)
 
 The mobile app is the one part that needs host toolchains. Android needs JDK 25 (or 17), the Android SDK
 and NDK 27.1.12297006. Node 22 is used for the JS.
@@ -310,7 +421,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - The wire protocol is in `mobile/docs/PROTOCOL.md`. Signed requests (QP-SIG-1, ES256 device key),
   5-minute device-bound tokens, rotating refresh tokens and biometric presence for money-out.
 
-## 10. Safety rules
+### 10. Safety rules
 
 - **Money:** only `Ledger.post!` moves money. Amounts are integer paisa, never Float or BigDecimal. Every
   entry has a unique `reference`. Money APIs need an `Idempotency-Key`. Lock first, then check. A reversal is
@@ -326,7 +437,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - **Run heavy Docker commands through `bin/dlock`**: builds, `up`/`restart`, ci, migrations, benchmarks. It
   serialises them between parallel users and agents. Quick reads (`ps`, `logs`, `exec … runner`) don't need it.
 
-## 11. Troubleshooting
+### 11. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
@@ -343,7 +454,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | **web was `docker kill`ed and stays down** | To Docker, a `kill` is a manual stop, so the restart policy doesn't apply. `docker compose start web`. Real crashes restart by themselves (`init: true`). |
 | **Seed says "seeds already loaded"** | That's expected. It is a one-time seed. Use the idempotent `db/seeds/w*_demo.rb` scripts for more data. |
 
-## 12. Repo map and docs
+### 12. Repo map and docs
 
 ```
 app/services/ledger.rb        the only way money moves      app/services/*      one service per money flow (header = its entries)
@@ -360,5 +471,5 @@ docs/upgrade/                 design + decisions per area    docs/evidence/     
 - `W1-security.md` (vault, DB roles, key rotation runbook §6), `W2-chain.md`, `W3-performance.md`, `W4-features.md`,
   `W5-ui.md`, `W8-redteam.md` (+ `W8-parts/*.md`) and `W12-mobile.md`.
 - `mobile/docs/PROTOCOL.md`, `mobile/docs/ANDROID.md` and `mobile/ios/BUILD-IOS.md`.
-- The course, an animated section-by-section walkthrough built from this code, is at [`../qasidpay-course/index.html`](../qasidpay-course/index.html).
-- The guides (concepts, handbook, go-live) are at [`../qasidpay-guides/`](../qasidpay-guides/): `concepts.html`, `handbook.html` and `go-live.html`.
+- `docs/ARCHITECTURE.md` (the deep dive) and `docs/FEATURES.md` (the screenshot tour).
+- A video course and HTML guides built from this code exist next to the repo on the author's machine (`../qasidpay-course/`, `../qasidpay-guides/`). They are not part of this repository.
