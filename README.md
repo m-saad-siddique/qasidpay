@@ -10,6 +10,7 @@
 ![React Native 0.86](https://img.shields.io/badge/mobile-React%20Native%200.86-61DAFB)
 ![tests 468 runs, 0 failures](https://img.shields.io/badge/tests-468%20runs%2C%200%20failures-2E7D32)
 ![red team 256/263 pass, 0 fail](https://img.shields.io/badge/red%20team-256%2F263%20pass%2C%200%20fail-2E7D32)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![sandbox only](https://img.shields.io/badge/money-sandbox%20only-F9A825)
 
 <p align="center">
@@ -473,3 +474,7 @@ docs/upgrade/                 design + decisions per area    docs/evidence/     
 - `mobile/docs/PROTOCOL.md`, `mobile/docs/ANDROID.md` and `mobile/ios/BUILD-IOS.md`.
 - `docs/ARCHITECTURE.md` (the deep dive) and `docs/FEATURES.md` (the screenshot tour).
 - A video course and HTML guides built from this code exist next to the repo on the author's machine (`../qasidpay-course/`, `../qasidpay-guides/`). They are not part of this repository.
+
+## License
+
+[MIT](LICENSE). QasidPay is a sandbox and teaching project, not a licensed payment service: never point it at a real bank or real customer money.

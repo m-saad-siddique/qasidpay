@@ -52,3 +52,7 @@
 
 # W12 mobile app (React Native): node_modules, Gradle output and the app source never go into the Rails image
 /mobile/
+
+# Docs images are for GitHub readers only; nothing in the app or its scripts reads them.
+/docs/screenshots/
+/docs/evidence/**/*.png
