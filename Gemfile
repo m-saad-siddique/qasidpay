@@ -52,7 +52,7 @@ end
 gem "rotp", "~> 6.3"          # TOTP two-factor codes
 gem "rqrcode", "~> 3.0"       # QR for 2FA setup + payment QR
 gem "rack-attack", "~> 6.7"   # throttling / abuse protection
-gem "redis", "~> 5.0"         # shared counters for rack-attack
+gem "redis", "~> 6.1"         # shared counters for rack-attack
 gem "csv", "~> 3.3"          # Ruby 3.4+ no longer ships csv as a default gem
 gem "webauthn", "~> 3.5"     # passkeys (W3C WebAuthn L3) - W1 security
 # --- W3 performance ---
