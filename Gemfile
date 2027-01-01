@@ -56,7 +56,7 @@ gem "redis", "~> 5.0"         # shared counters for rack-attack
 gem "csv", "~> 3.3"          # Ruby 3.4+ no longer ships csv as a default gem
 gem "webauthn", "~> 3.5"     # passkeys (W3C WebAuthn L3) - W1 security
 # --- W3 performance ---
-gem "vernier", "~> 1.8", require: false   # GVL-aware sampling profiler: flame graphs of the hot path (script/perf/profile_transfer.rb)
+gem "vernier", "~> 1.13", require: false  # GVL-aware sampling profiler: flame graphs of the hot path (script/perf/profile_transfer.rb)
 # --- W6 platform ---
 gem "pundit", "~> 2.5"                                   # authorization policies (app/policies), verify_authorized
 gem "opentelemetry-sdk", "~> 1.8"                        # distributed tracing (config/initializers/opentelemetry.rb)
