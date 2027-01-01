@@ -53,7 +53,7 @@ gem "rotp", "~> 6.3"          # TOTP two-factor codes
 gem "rqrcode", "~> 3.0"       # QR for 2FA setup + payment QR
 gem "rack-attack", "~> 6.7"   # throttling / abuse protection
 gem "redis", "~> 5.0"         # shared counters for rack-attack
-gem "csv", "~> 3.3"          # Ruby 3.4+ no longer ships csv as a default gem
+gem "csv", "~> 3.4"          # Ruby 3.4+ no longer ships csv as a default gem
 gem "webauthn", "~> 3.5"     # passkeys (W3C WebAuthn L3) - W1 security
 # --- W3 performance ---
 gem "vernier", "~> 1.8", require: false   # GVL-aware sampling profiler: flame graphs of the hot path (script/perf/profile_transfer.rb)
